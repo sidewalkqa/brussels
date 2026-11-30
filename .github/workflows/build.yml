@@ -1,8 +1,10 @@
 name: Build & Deploy PMTiles
 
 on:
-  schedule:
-    - cron: "0 1 * * *"
+  workflow_run:
+    workflows: ["Compute history"]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -85,6 +87,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_run' && github.event.repository.default_branch || '' }}
 
       - name: Install system dependencies
         run: |
