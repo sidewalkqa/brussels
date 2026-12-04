@@ -29,8 +29,8 @@ export const ENVS = Object.freeze({
   }),
 });
 
-export const APP_NAME = "BrusselsPedestrianNetwork";
-export const APP_VERSION = "0.2.0";
+export const APP_NAME = "SidewalkQA";
+export const APP_VERSION = "0.4.0";
 export const OSM_API_JS_VERSION = "4.0.1";
 export const APP_URL = "https://github.com/sidewalkqa/brussels";
 export const USER_AGENT = `${APP_NAME}/${APP_VERSION} (+${APP_URL})`;
