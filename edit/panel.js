@@ -311,7 +311,6 @@ function uploadFormView(state, i18n, settings) {
         <legend>${t("edit.upload.source")}</legend>
         ${settings.sourcePresets.map(v => html`<label class="edit-check"><input type="checkbox" name="cs-source" value="${v}"${f.sources.includes(v) ? html` checked` : ""}> ${v}</label>`)}
         <input type="text" name="cs-source-other" maxlength="${settings.maxTagLength || 255}" value="${f.sourceOther}" placeholder="${t("edit.upload.sourceOther")}">
-        <p class="edit-help" data-edit-help="streetlevel">${t("edit.upload.streetlevelHelp")}</p>
         ${fieldError("source", state.tooLong, t)}
       </fieldset>
       <label class="edit-check"><input type="checkbox" name="cs-hashtags-on"${f.useHashtags ? html` checked` : ""}> ${t("edit.upload.hashtagsToggle")}</label>

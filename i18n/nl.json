@@ -575,7 +575,6 @@
     "upload": {
       "source": "Bronnen (verplicht)",
       "sourceOther": "Andere bronnen, gescheiden door ;",
-      "streetlevelHelp": "‘streetlevel imagery’: alleen Mapillary, Panoramax of je eigen foto’s. Google Street View en andere beelden zonder uitdrukkelijke toestemming voor OSM zijn verboden.",
       "hashtagsToggle": "Hashtags toevoegen",
       "hashtags": "Hashtags",
       "hashtagsPlaceholder": "#voorbeeld",

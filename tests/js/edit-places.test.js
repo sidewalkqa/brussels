@@ -32,7 +32,7 @@ const street = (fr, nl) => ({ highway: "residential", name: `${fr} - ${nl}`, "na
 
 test("street labels follow the Brussels fr/nl practice", async () => {
   const { streetLabel } = await load("places.js");
-  assert.equal(streetLabel(PAUWELS), "Avenue Henri Pauwels/Henri Pauwelslaan");
+  assert.equal(streetLabel(PAUWELS), "Avenue Henri Pauwels - Henri Pauwelslaan");
   assert.equal(streetLabel({ name: "Rue X", "name:fr": "Rue X", "name:nl": "Rue X" }), "Rue X");
   assert.equal(streetLabel({ name: "Clos du Bois" }), "Clos du Bois");
   assert.equal(streetLabel({ "name:nl": "Bosstraat" }), "Bosstraat");
@@ -56,7 +56,7 @@ test("one street gives the street then the action", async () => {
   const { indexCommunes, describeGroup, composeComment } = await load("places.js");
   const index = indexCommunes(COMMUNES);
   const d = describeGroup([entry(1, PAUWELS, [4.43, 50.86]), entry(2, PAUWELS, [4.431, 50.861])], index);
-  assert.equal(composeComment(d), "Avenue Henri Pauwels/Henri Pauwelslaan - add sidewalk tags");
+  assert.equal(composeComment(d), "Avenue Henri Pauwels - Henri Pauwelslaan : add sidewalk tags");
 });
 
 test("several streets in one municipality give the municipality then the action", async () => {
@@ -79,16 +79,16 @@ test("a group across two municipalities names both, outside Brussels only the ac
   assert.equal(composeComment(outside), "Add sidewalk tags on 2 residential streets");
   const unnamed = describeGroup([entry(1, { highway: "residential" }, [4.59, 50.83])], index);
   assert.equal(composeComment(unnamed), "Add sidewalk tags on 1 residential street");
-  assert.equal(composeComment(describeGroup([entry(1, PAUWELS, [4.43, 50.86])], [])), "Avenue Henri Pauwels/Henri Pauwelslaan - add sidewalk tags");
+  assert.equal(composeComment(describeGroup([entry(1, PAUWELS, [4.43, 50.86])], [])), "Avenue Henri Pauwels - Henri Pauwelslaan : add sidewalk tags");
 });
 
 test("the remark and hashtags follow the generated text without duplicates", async () => {
   const { indexCommunes, describeGroup, composeComment } = await load("places.js");
   const d = describeGroup([entry(1, PAUWELS, [4.43, 50.86])], indexCommunes(COMMUNES));
   assert.equal(composeComment(d, { remark: " vérifié sur place ", hashtags: ["#bpn", "#test"] }),
-    "Avenue Henri Pauwels/Henri Pauwelslaan - add sidewalk tags - vérifié sur place #bpn #test");
+    "Avenue Henri Pauwels - Henri Pauwelslaan : add sidewalk tags - vérifié sur place #bpn #test");
   assert.equal(composeComment(d, { remark: "voir #bpn", hashtags: ["#bpn"] }),
-    "Avenue Henri Pauwels/Henri Pauwelslaan - add sidewalk tags - voir #bpn");
+    "Avenue Henri Pauwels - Henri Pauwelslaan : add sidewalk tags - voir #bpn");
 });
 
 test("a comment never exceeds 255 characters and falls back to shorter forms", async () => {
@@ -111,7 +111,7 @@ test("changesets of one upload each get a comment about their own ways", async (
   const south = [entry(4, street("Rue Sud", "Zuidstraat"), [4.36, 50.81])];
   assert.deepEqual([north, south].map(g => composeComment(describeGroup(g, index), { hashtags: ["#test"] })), [
     "Woluwe-Saint-Lambert - Sint-Lambrechts-Woluwe : add sidewalk tags on 3 residential streets #test",
-    "Rue Sud/Zuidstraat - add sidewalk tags #test",
+    "Rue Sud - Zuidstraat : add sidewalk tags #test",
   ]);
 });
 
@@ -122,12 +122,12 @@ test("the plan shows one comment per changeset and the remark field replaces the
   const out = String(queueView({
     items: [intent], form, busy: false, loggedIn: true, result: null,
     plan: { ready: [{}, {}], groups: [{}, {}], tooMany: false, max: 3, dropped: [] },
-    comments: ["Rue A/Astraat - add sidewalk tags", "Ixelles - Elsene : add sidewalk tags on 3 residential streets <x>"],
+    comments: ["Rue A - Astraat : add sidewalk tags", "Ixelles - Elsene : add sidewalk tags on 3 residential streets <x>"],
   }, i18nFor("fr"), "https://dev", { sourcePresets: [] }));
   assert.match(out, /name="cs-remark"/);
   assert.doesNotMatch(out, /cs-comment/);
   assert.doesNotMatch(out, /<b>ok<\/b>/);
-  assert.match(out, /Commentaire du changeset 1[\s\S]*data-comment-group="0">Rue A\/Astraat - add sidewalk tags</);
+  assert.match(out, /Commentaire du changeset 1[\s\S]*data-comment-group="0">Rue A - Astraat : add sidewalk tags</);
   assert.match(out, /data-comment-group="1">Ixelles - Elsene : add sidewalk tags on 3 residential streets &lt;x&gt;</);
 });
 
@@ -144,21 +144,14 @@ test("results report the automatic retry and the ways dropped for changed geomet
   assert.match(out, /1 changeset vide fermé/);
 });
 
-test("the sources say which street-level imagery may be used, in every language", async () => {
+test("the sources carry no usage note for street-level imagery", async () => {
   const { queueView } = await load("panel.js");
   const intent = { wayId: 5, set: { "sidewalk:both": "no" }, name: "Rue A" };
   const form = { remark: "", sources: [], sourceOther: "", hashtags: "", review: false };
-  for (const lang of ["fr", "nl", "en"]) {
-    const warnings = [];
-    const out = String(queueView({
-      items: [intent], form, busy: false, loggedIn: true, result: null,
-      plan: { ready: [{}], groups: [{}], tooMany: false, max: 3, dropped: [] }, comments: ["x"],
-    }, i18nFor(lang, warnings), "https://dev", { sourcePresets: ["streetlevel imagery"] }));
-    const help = out.match(/data-edit-help="streetlevel">([^<]*)</);
-    assert.ok(help, lang);
-    assert.match(help[1], /Mapillary/);
-    assert.match(help[1], /Panoramax/);
-    assert.match(help[1], /Google Street View/);
-    assert.deepEqual(warnings, []);
-  }
+  const out = String(queueView({
+    items: [intent], form, busy: false, loggedIn: true, result: null,
+    plan: { ready: [{}], groups: [{}], tooMany: false, max: 3, dropped: [] }, comments: ["x"],
+  }, i18nFor("fr"), "https://dev", { sourcePresets: ["streetlevel imagery"] }));
+  assert.match(out, /value="streetlevel imagery"/);
+  assert.doesNotMatch(out, /data-edit-help="streetlevel"|Street View/);
 });

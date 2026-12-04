@@ -575,7 +575,6 @@
     "upload": {
       "source": "Sources (obligatoire)",
       "sourceOther": "Autres sources, séparées par ;",
-      "streetlevelHelp": "« streetlevel imagery » : uniquement Mapillary, Panoramax ou vos propres photos. Google Street View et les autres imageries sans autorisation explicite pour OSM sont interdits.",
       "hashtagsToggle": "Ajouter des hashtags",
       "hashtags": "Hashtags",
       "hashtagsPlaceholder": "#exemple",

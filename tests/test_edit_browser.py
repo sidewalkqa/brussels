@@ -821,7 +821,7 @@ def test_each_changeset_carries_its_own_comment_and_reviewer_tags(session, fake)
     comments = [c["tags"]["comment"] for c in fake.creates]
     assert comments == [
         "Woluwe-Saint-Lambert - Sint-Lambrechts-Woluwe : add sidewalk tags on 3 residential streets - vérifié sur place #test",
-        "Rue Sud/Zuidstraat - add sidewalk tags - vérifié sur place #test",
+        "Rue Sud - Zuidstraat : add sidewalk tags - vérifié sur place #test",
     ]
     tags = fake.creates[0]["tags"]
     assert tags["created_by"] == s.page.evaluate("import('/edit/env.js').then(m => `${m.APP_NAME} ${m.APP_VERSION}`)")
