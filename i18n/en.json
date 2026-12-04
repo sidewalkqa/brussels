@@ -478,6 +478,7 @@
       "logout": "Log out",
       "loggedAs": "Logged in as {{name}}",
       "pending": "A login is already in progress in another tab.",
+      "pendingHelp": "If the login window was closed, wait {{minutes}} minutes and reload the page, or delete bpn.authPending from the browser's localStorage.",
       "waiting": "Finish logging in in the OSM window.",
       "retry": "Restart login",
       "failed": "Login failed or cancelled.",

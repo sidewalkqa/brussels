@@ -478,6 +478,7 @@
       "logout": "Se déconnecter",
       "loggedAs": "Connecté en tant que {{name}}",
       "pending": "Une connexion est déjà en cours dans un autre onglet.",
+      "pendingHelp": "Si la fenêtre de connexion a été fermée, attendez {{minutes}} minutes puis rechargez la page, ou supprimez bpn.authPending dans le localStorage du navigateur.",
       "waiting": "Terminez la connexion dans la fenêtre OSM.",
       "retry": "Relancer la connexion",
       "failed": "Connexion échouée ou annulée.",

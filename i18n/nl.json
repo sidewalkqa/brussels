@@ -478,6 +478,7 @@
       "logout": "Afmelden",
       "loggedAs": "Aangemeld als {{name}}",
       "pending": "Er loopt al een aanmelding in een ander tabblad.",
+      "pendingHelp": "Als het aanmeldvenster gesloten is, wacht dan {{minutes}} minuten en herlaad de pagina, of verwijder bpn.authPending uit de localStorage van de browser.",
       "waiting": "Rond de aanmelding af in het OSM-venster.",
       "retry": "Aanmelding opnieuw starten",
       "failed": "Aanmelden mislukt of geannuleerd.",

@@ -34,6 +34,7 @@ export function authView(state, i18n) {
     <button type="button" class="btn" data-edit-action="login"${state.kind === "pending" ? html` disabled` : ""}>
       ${state.kind === "pending" ? t("edit.auth.pending") : t("edit.auth.login")}
     </button>
+    ${state.kind === "pending" && html`<p class="edit-help" data-edit-auth="pending-help">${t("edit.auth.pendingHelp", { minutes: state.minutes })}</p>`}
   `;
 }
 

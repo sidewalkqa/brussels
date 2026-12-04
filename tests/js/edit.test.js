@@ -309,7 +309,7 @@ test("the panel speaks every published language without a missing key", async ()
     const warnings = [];
     const i18n = i18nFor(lang, warnings);
     const outputs = [
-      ...["disabled", "unconfigured", "anonymous", "pending", "waiting"].map(kind => authView({ kind }, i18n)),
+      ...["disabled", "unconfigured", "anonymous", "pending", "waiting"].map(kind => authView({ kind, minutes: 5 }, i18n)),
       authView({ kind: "logged", name: "x" }, i18n),
       statusView({ kind: "zoom", minZoom: 17 }, i18n),
       statusView({ kind: "loading" }, i18n),
@@ -328,6 +328,9 @@ test("the panel speaks every published language without a missing key", async ()
 test("a login started from another tab disables the button", async () => {
   const { authView } = await load("panel.js");
   assert.match(String(authView({ kind: "pending" }, i18nFor("fr"))), /data-edit-action="login" disabled/);
+  const help = String(authView({ kind: "pending", minutes: 5 }, i18nFor("fr")));
+  assert.match(help, /attendez 5 minutes/);
+  assert.match(help, /bpn\.authPending/);
   assert.doesNotMatch(String(authView({ kind: "waiting" }, i18nFor("fr"))), /disabled/);
 });
 
