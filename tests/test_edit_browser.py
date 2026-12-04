@@ -790,12 +790,31 @@ def test_a_tampered_queue_entry_is_dropped_and_never_uploaded(session, fake):
     assert queue_ids(s.page) == []
 
 
+def test_hashtags_are_off_by_default_and_can_be_switched_back_off(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue Nord", "Noordstraat"))
+    s = session(queue=[intent_for(fake, 101)])
+    prepare(s.page)
+    assert not s.page.is_checked('input[name="cs-hashtags-on"]')
+    s.page.check('input[name="cs-hashtags-on"]')
+    assert not s.page.is_disabled('input[name="cs-hashtags"]')
+    s.page.fill('input[name="cs-hashtags"]', "#test")
+    s.page.uncheck('input[name="cs-hashtags-on"]')
+    assert s.page.is_disabled('input[name="cs-hashtags"]')
+    send(s.page)
+    tags = fake.creates[0]["tags"]
+    assert "hashtags" not in tags
+    assert "#" not in tags["comment"]
+
+
 def test_each_changeset_carries_its_own_comment_and_reviewer_tags(session, fake):
     for i in range(3):
         fake.add_way(101 + i, line_at(CENTER, dy=i * 0.0005), street(f"Rue Nord {i}", f"Noordstraat {i}"))
     fake.add_way(201, line_at(FAR_SOUTH), street("Rue Sud", "Zuidstraat"))
     s = session(queue=[intent_for(fake, w) for w in (101, 102, 103, 201)])
     prepare(s.page)
+    assert s.page.is_disabled('input[name="cs-hashtags"]')
+    assert s.page.input_value('input[name="cs-hashtags"]') == ""
+    s.page.check('input[name="cs-hashtags-on"]')
     s.page.fill('input[name="cs-hashtags"]', "#test")
     s.page.fill('input[name="cs-remark"]', "vérifié sur place")
     send(s.page)
@@ -1284,6 +1303,7 @@ def test_an_over_long_source_is_refused_in_the_form_before_anything_is_sent(sess
     wait(s.page, "() => document.querySelector('[data-field-error=source]').textContent === ''")
     assert not s.page.is_disabled('[data-edit-action="send"]')
     assert s.page.get_attribute('input[name="cs-hashtags"]', "maxlength") == "255"
+    s.page.check('input[name="cs-hashtags-on"]')
     s.page.fill('input[name="cs-hashtags"]', " ".join(f"x{i}" for i in range(70)))
     wait(s.page, "() => document.querySelector('[data-field-error=hashtags]').textContent.includes('Hashtags trop longs')")
     assert s.page.is_disabled('[data-edit-action="send"]')

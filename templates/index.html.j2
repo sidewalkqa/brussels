@@ -28,18 +28,9 @@
     <p class="header-meta"><span id="osm-date">{{ t("common.loading") }}</span> <span id="build-date"></span></p>
 
     <nav class="header-nav" aria-label="{{ t("header.pages") }}">
-      <a href="{{ home }}stats.html">{{ t("common.nav.stats") }}</a>
-      <a href="{{ home }}evolution.html">{{ t("common.nav.evolution") }}</a>
-      <a href="{{ home }}about.html">{{ t("common.nav.about") }}</a>
+      <a href="{{ home }}stats.html">{{ t("common.nav.statsTrends") }}</a>
 {% include "_lang_switch.html.j2" %}
     </nav>
-
-    <div class="flow-filter-wrap">
-      <label class="flow-filter-label" id="flow-threshold-label" for="flow-threshold-slider">
-        {{ t("header.flowThreshold") }} <span id="flow-threshold-val">0 %</span>
-      </label>
-      <input id="flow-threshold-slider" type="range" min="0" max="95" step="5" value="0" />
-    </div>
 
     <div class="header-tools">
       <button id="nav-btn" type="button" class="tool-btn loading" aria-busy="true" aria-live="polite">
@@ -50,7 +41,7 @@
       </button>
       <div id="nav-hint" aria-live="polite"></div>
 {% if edit_env %}
-      <button id="edit-enter" type="button" class="tool-btn">
+      <button id="edit-enter" type="button" class="tool-quiet">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>
         </svg>

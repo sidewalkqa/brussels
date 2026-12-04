@@ -313,8 +313,9 @@ function uploadFormView(state, i18n, settings) {
         <p class="edit-help" data-edit-help="streetlevel">${t("edit.upload.streetlevelHelp")}</p>
         ${fieldError("source", state.tooLong, t)}
       </fieldset>
-      <label class="edit-field">${t("edit.upload.hashtags")}
-        <input type="text" name="cs-hashtags" maxlength="${settings.maxTagLength || 255}" value="${f.hashtags}">
+      <label class="edit-check"><input type="checkbox" name="cs-hashtags-on"${f.useHashtags ? html` checked` : ""}> ${t("edit.upload.hashtagsToggle")}</label>
+      <label class="edit-field${f.useHashtags ? "" : " is-disabled"}" data-hashtags-field>${t("edit.upload.hashtags")}
+        <input type="text" name="cs-hashtags" maxlength="${settings.maxTagLength || 255}" value="${f.hashtags}" placeholder="${t("edit.upload.hashtagsPlaceholder")}"${f.useHashtags ? "" : html` disabled`}>
       </label>
       ${fieldError("hashtags", state.tooLong, t)}
       <label class="edit-check"><input type="checkbox" name="cs-review"${f.review ? html` checked` : ""}> ${t("edit.upload.review")}</label>

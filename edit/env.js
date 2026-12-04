@@ -52,7 +52,6 @@ export const SETTINGS = Object.freeze({
   maxChangesetsPerUpload: 3,
   longWayWarningM: 200,
   maxNodeShiftM: 10,
-  defaultHashtags: Object.freeze(["#BrusselsPedestrianNetwork"]),
   reviewZoom: 18.7,
   fitMinZoom: 17,
   fitMaxZoom: 19,

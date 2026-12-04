@@ -25,7 +25,15 @@ export function installUpload(ctx) {
     .catch(() => {});
 
   function hashtagList() {
+    if (!state.form.useHashtags) return [];
     return normalizeHashtags(state.form.hashtags.split(/[\s;,]+/).filter(Boolean));
+  }
+
+  function syncHashtagsField() {
+    const field = queueEl.querySelector("[data-hashtags-field]");
+    const input = queueEl.querySelector('input[name="cs-hashtags"]');
+    if (field) field.classList.toggle("is-disabled", !state.form.useHashtags);
+    if (input) input.disabled = !state.form.useHashtags;
   }
 
   function commentFor(group) {
@@ -255,11 +263,15 @@ export function installUpload(ctx) {
     if (el.name === "cs-remark") f.remark = el.value;
     else if (el.name === "cs-source-other") f.sourceOther = el.value;
     else if (el.name === "cs-hashtags") f.hashtags = el.value;
+    else if (el.name === "cs-hashtags-on") {
+      f.useHashtags = el.checked;
+      syncHashtagsField();
+    }
     else if (el.name === "cs-review") f.review = el.checked;
     else if (el.name === "cs-source") {
       f.sources = el.checked ? [...new Set([...f.sources, el.value])] : f.sources.filter(v => v !== el.value);
     }
-    if (el.name === "cs-remark" || el.name === "cs-hashtags") refreshCommentPreviews();
+    if (el.name === "cs-remark" || el.name === "cs-hashtags" || el.name === "cs-hashtags-on") refreshCommentPreviews();
     refreshFormChecks();
   });
 

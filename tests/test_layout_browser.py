@@ -216,8 +216,7 @@ def test_controls_work_without_inline_scripts(page, server):
     pg.dispatch_event("#header-toggle", "click")
     assert pg.evaluate(header_open) != header_before
 
-    pg.eval_on_selector("#flow-threshold-slider", "el => { el.value = '50'; el.dispatchEvent(new Event('input')); }")
-    assert re.fullmatch(r"50\s*%", pg.inner_text("#flow-threshold-val"))
+    assert pg.query_selector("#flow-threshold-slider") is None
 
     pg.evaluate(_SHOW)
     pg.dispatch_event("#route-clear", "click")

@@ -109,8 +109,8 @@ def test_every_local_reference_of_the_test_pages_exists(site):
 
 def test_devtest_navigation_reaches_the_french_pages(site):
     html = _html(site / DEVTEST_PAGE)
-    for name in ("stats.html", "evolution.html", "about.html"):
-        assert f'href="../fr/{name}"' in html
+    assert 'href="../fr/stats.html"' in html
+    assert "about.html" not in html
 
 
 def test_land_page_runs_no_inline_script_and_fetches_nothing(site):
