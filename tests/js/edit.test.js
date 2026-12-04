@@ -18,13 +18,13 @@ function fakeOsm({ loginImpl } = {}) {
   };
 }
 
-const DEV_PAGE = "https://pasloin.github.io/Brussels-Pedestrian-Network/test-api/devtest.html#17/50.8/4.5";
+const DEV_PAGE = "https://sidewalkqa.github.io/brussels/test-api/devtest.html#17/50.8/4.5";
 
 test("the dev environment talks to the dev API and lands next to its page", async () => {
   const { resolveEnv } = await load("env.js");
   const env = resolveEnv("dev", DEV_PAGE);
   assert.equal(env.apiUrl, "https://master.apis.dev.openstreetmap.org");
-  assert.equal(env.redirectUrl, "https://pasloin.github.io/Brussels-Pedestrian-Network/test-api/land.html");
+  assert.equal(env.redirectUrl, "https://sidewalkqa.github.io/brussels/test-api/land.html");
   assert.deepEqual([...env.scopes], ["read_prefs", "write_api"]);
   assert.equal(env.candidateMinZoom, 17);
 });
@@ -210,7 +210,7 @@ test("logout clears the token locally before revoking it on the OAuth server", a
 test("prod revokes on www.openstreetmap.org, where osm-api exchanges the code", async () => {
   const { revokeUrl, authorizedAppsUrl } = await load("auth.js");
   const { resolveEnv } = await load("env.js");
-  const prod = resolveEnv("prod", "https://pasloin.github.io/Brussels-Pedestrian-Network/test-api/beta.html");
+  const prod = resolveEnv("prod", "https://sidewalkqa.github.io/brussels/test-api/beta.html");
   assert.equal(revokeUrl(prod), "https://www.openstreetmap.org/oauth2/revoke");
   assert.equal(authorizedAppsUrl(prod), "https://www.openstreetmap.org/oauth2/authorized_applications");
 });

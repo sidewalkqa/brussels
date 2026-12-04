@@ -2,7 +2,7 @@
 
 Carte des flux piétons simulés à Bruxelles à partir d'OpenStreetMap, avec des couches de contrôle qualité pour les contributeurs OSM.
 
-[Carte](https://pasloin.github.io/Brussels-Pedestrian-Network/) · [Statistiques](https://pasloin.github.io/Brussels-Pedestrian-Network/stats.html) · [Évolution](https://pasloin.github.io/Brussels-Pedestrian-Network/evolution.html) · [Méthodologie](https://pasloin.github.io/Brussels-Pedestrian-Network/about.html)
+[Carte](https://sidewalkqa.github.io/brussels/) · [Statistiques](https://sidewalkqa.github.io/brussels/stats.html) · [Évolution](https://sidewalkqa.github.io/brussels/evolution.html) · [Méthodologie](https://sidewalkqa.github.io/brussels/about.html)
 
 ## Utiliser la carte
 

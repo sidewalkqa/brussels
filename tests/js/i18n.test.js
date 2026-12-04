@@ -11,7 +11,7 @@ const DICT = {
   "map.layers_other": "{{count}} layers",
 };
 
-function fakeDocument({ lang = "fr", dataset = {}, dict, hostname = "pasloin.github.io" } = {}) {
+function fakeDocument({ lang = "fr", dataset = {}, dict, hostname = "sidewalkqa.github.io" } = {}) {
   return {
     documentElement: { lang, dataset },
     getElementById: id => (id === "i18n-dict" && dict !== undefined ? { textContent: dict } : null),

@@ -10,7 +10,7 @@ const DEV_API = "https://master.apis.dev.openstreetmap.org";
 const PROD_API = "https://api.openstreetmap.org";
 
 function fakeDocument(dataset) {
-  return { location: { href: "https://pasloin.github.io/Brussels-Pedestrian-Network/test-api/devtest.html" }, documentElement: { dataset: { editEnv: "dev", ...dataset } } };
+  return { location: { href: "https://sidewalkqa.github.io/brussels/test-api/devtest.html" }, documentElement: { dataset: { editEnv: "dev", ...dataset } } };
 }
 
 test("allowed uids are read as positive integers, once each, and anything else is ignored", async () => {

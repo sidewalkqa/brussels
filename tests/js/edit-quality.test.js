@@ -94,7 +94,7 @@ test("every call to the API carries this app's User-Agent, other hosts are left 
   await target.fetch(`${API}/api/0.6/way/2.json`, { headers: { "User-Agent": USER_AGENT } });
   await target.fetch("https://tiles.example/1.pbf", { headers: { "User-Agent": "kept" } });
   assert.deepEqual(seen.map(([, ua]) => ua), [USER_AGENT, USER_AGENT, USER_AGENT, USER_AGENT, "kept"]);
-  assert.match(USER_AGENT, /^BrusselsPedestrianNetwork\/\d+\.\d+\.\d+ \(\+https:\/\/github\.com\/PasLoin\/Brussels-Pedestrian-Network\)$/);
+  assert.match(USER_AGENT, /^BrusselsPedestrianNetwork\/\d+\.\d+\.\d+ \(\+https:\/\/github\.com\/sidewalkqa\/brussels\)$/);
 });
 
 const paceOptions = (storage, clock) => ({ storage, env: "dev", windowMs: 60000, maxMeters: 600, blockMeters: 900, repeatMs: 300000, cooldownMs: 60000, now: () => clock.t });

@@ -1926,7 +1926,7 @@ def test_every_api_call_names_this_app_and_never_osm_api_js(session, fake):
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
     sent = s.page.evaluate("window.__apiHeaders")
     expected = s.page.evaluate("import('/edit/env.js').then(m => m.USER_AGENT)")
-    assert expected.startswith("BrusselsPedestrianNetwork/") and "github.com/PasLoin/Brussels-Pedestrian-Network" in expected
+    assert expected.startswith("BrusselsPedestrianNetwork/") and "github.com/sidewalkqa/brussels" in expected
     kinds = {url.split("/api/0.6/")[1].split("?")[0].split(".")[0].split("/")[0] for url, _ in sent}
     assert {"user", "map", "way"} <= kinds, kinds
     assert all(ua == expected for _, ua in sent), sent

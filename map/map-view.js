@@ -21,7 +21,7 @@ export function initMap(style) {
   map.addControl(
     new maplibregl.AttributionControl({
       compact: false,
-      customAttribution: [String(html`<a href="https://github.com/PasLoin/Brussels-Pedestrian-Network" target="_blank" rel="noopener">${i18n.t("map.sourceCode")}</a>`)]
+      customAttribution: [String(html`<a href="https://github.com/sidewalkqa/brussels" target="_blank" rel="noopener">${i18n.t("map.sourceCode")}</a>`)]
     }),
     "bottom-right"
   );

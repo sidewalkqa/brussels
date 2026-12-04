@@ -447,7 +447,7 @@ test("changeset tags carry everything a reviewer needs", async () => {
     hashtags: ["BrusselsPedestrianNetwork", "#bpn", "#BPN"],
     reviewRequested: true,
     locale: "fr",
-    host: "https://pasloin.github.io/Brussels-Pedestrian-Network/test-api/devtest.html",
+    host: "https://sidewalkqa.github.io/brussels/test-api/devtest.html",
     imageryUsed: ["OpenFreeMap Liberty", "UrbIS Ortho", "UrbIS Ortho"],
     changesetsCount: 12,
   });
@@ -459,7 +459,7 @@ test("changeset tags carry everything a reviewer needs", async () => {
     imagery_used: "OpenFreeMap Liberty;UrbIS Ortho",
     locale: "fr",
     hashtags: "#BrusselsPedestrianNetwork;#bpn",
-    host: "https://pasloin.github.io/Brussels-Pedestrian-Network/test-api/devtest.html",
+    host: "https://sidewalkqa.github.io/brussels/test-api/devtest.html",
     changesets_count: "12",
     review_requested: "yes",
   });

@@ -10,20 +10,20 @@ function fakeDocument(href, editEnv = "dev") {
 
 test("the page environment comes from the html attribute and the landing page sits next to it", async () => {
   const { envFromDocument, SETTINGS } = await load("env.js");
-  const env = envFromDocument(fakeDocument("https://pasloin.github.io/Brussels-Pedestrian-Network/test-api/devtest.html?x=1#17/50.8/4.4"));
+  const env = envFromDocument(fakeDocument("https://sidewalkqa.github.io/brussels/test-api/devtest.html?x=1#17/50.8/4.4"));
   assert.equal(env.name, "dev");
   assert.equal(env.apiUrl, DEV_API);
-  assert.equal(env.redirectUrl, "https://pasloin.github.io/Brussels-Pedestrian-Network/test-api/land.html");
+  assert.equal(env.redirectUrl, "https://sidewalkqa.github.io/brussels/test-api/land.html");
   assert.equal(env.reviewZoom, SETTINGS.reviewZoom);
   assert.ok(Object.isFrozen(env));
 });
 
 test("the prod beta page lands on its own page, next to it, never on the dev one", async () => {
   const { envFromDocument, ENVS } = await load("env.js");
-  const env = envFromDocument(fakeDocument("https://pasloin.github.io/Brussels-Pedestrian-Network/test-api/beta.html#17/50.8/4.4", "prod"));
+  const env = envFromDocument(fakeDocument("https://sidewalkqa.github.io/brussels/test-api/beta.html#17/50.8/4.4", "prod"));
   assert.equal(env.name, "prod");
   assert.equal(env.apiUrl, "https://api.openstreetmap.org");
-  assert.equal(env.redirectUrl, "https://pasloin.github.io/Brussels-Pedestrian-Network/test-api/beta-land.html");
+  assert.equal(env.redirectUrl, "https://sidewalkqa.github.io/brussels/test-api/beta-land.html");
   assert.notEqual(ENVS.dev.landingPage, ENVS.prod.landingPage);
   assert.equal(typeof env.clientId, "string");
   assert.notEqual(env.clientId, ENVS.dev.clientId);

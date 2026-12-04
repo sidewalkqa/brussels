@@ -18,7 +18,7 @@ DEFAULT_PAGE = "PWG_Schema"
 DEFAULT_OUTPUT = Path(__file__).resolve().parent.parent / "pwg" / "schema.yaml"
 USER_AGENT = (
     "Brussels-Pedestrian-Network/pwg-schema "
-    "(+https://github.com/PasLoin/Brussels-Pedestrian-Network)"
+    "(+https://github.com/sidewalkqa/brussels)"
 )
 FORMAT_VERSION = 1
 TIERS = ("bronze", "silver", "gold", "diamond")

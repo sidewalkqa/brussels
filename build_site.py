@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 TEMPLATES_DIR = ROOT / "templates"
 I18N_DIR = ROOT / "i18n"
 LANGUAGES_FILE = I18N_DIR / "languages.json"
-SITE_URL = "https://pasloin.github.io/Brussels-Pedestrian-Network/"
+SITE_URL = "https://sidewalkqa.github.io/brussels/"
 PAGES = ("index.html", "stats.html", "evolution.html", "about.html")
 STATIC = (
     "robots.txt", "favicon.svg", "app.css", "style.json",
