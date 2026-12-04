@@ -36,6 +36,13 @@
     "crossing_value_pct": 0.0,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 0,
+      "partial": 0,
+      "missing": 0
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 0,
     "footway_ways": 0,
     "footway_sidewalk": 0,
@@ -99,6 +106,13 @@
     "crossing_value_pct": 0.0,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 0,
+      "partial": 0,
+      "missing": 0
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 0,
     "footway_ways": 0,
     "footway_sidewalk": 0,
@@ -168,6 +182,13 @@
     "crossing_value_pct": 0.0,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 0,
+      "partial": 0,
+      "missing": 0
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 0,
     "footway_ways": 0,
     "footway_sidewalk": 0,
@@ -272,6 +293,13 @@
     "crossing_value_pct": 0.0,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 0,
+      "partial": 0,
+      "missing": 0
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 0,
     "footway_ways": 119,
     "footway_sidewalk": 0,
@@ -414,6 +442,13 @@
     "crossing_value_pct": 0.0,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 0,
+      "partial": 0,
+      "missing": 1
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 0,
     "footway_ways": 541,
     "footway_sidewalk": 0,
@@ -564,6 +599,13 @@
     "crossing_value_pct": 70.69,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 41,
+      "partial": 0,
+      "missing": 17
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 2,
     "footway_ways": 1564,
     "footway_sidewalk": 0,
@@ -720,6 +762,13 @@
     "crossing_value_pct": 58.23,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 46,
+      "partial": 0,
+      "missing": 33
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 3,
     "footway_ways": 1940,
     "footway_sidewalk": 0,
@@ -878,6 +927,13 @@
     "crossing_value_pct": 44.6,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 351,
+      "partial": 0,
+      "missing": 436
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 2,
     "footway_ways": 2895,
     "footway_sidewalk": 0,
@@ -1044,6 +1100,13 @@
     "crossing_value_pct": 29.76,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 602,
+      "partial": 0,
+      "missing": 1421
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 2,
     "footway_ways": 3530,
     "footway_sidewalk": 0,
@@ -1212,6 +1275,13 @@
     "crossing_value_pct": 28.47,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 874,
+      "partial": 0,
+      "missing": 2196
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 2,
     "footway_ways": 4102,
     "footway_sidewalk": 0,
@@ -1380,6 +1450,13 @@
     "crossing_value_pct": 18.45,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 931,
+      "partial": 0,
+      "missing": 4114
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 2,
     "footway_ways": 5097,
     "footway_sidewalk": 0,
@@ -1548,6 +1625,13 @@
     "crossing_value_pct": 19.82,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 1112,
+      "partial": 0,
+      "missing": 4498
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 3,
     "footway_ways": 5279,
     "footway_sidewalk": 5,
@@ -1714,6 +1798,13 @@
     "crossing_value_pct": 23.77,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 1640,
+      "partial": 0,
+      "missing": 5260
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 15,
     "footway_ways": 6079,
     "footway_sidewalk": 18,
@@ -1880,6 +1971,13 @@
     "crossing_value_pct": 53.88,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 5217,
+      "partial": 0,
+      "missing": 4466
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 83,
     "footway_ways": 12909,
     "footway_sidewalk": 1564,
@@ -2048,6 +2146,13 @@
     "crossing_value_pct": 76.81,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 10512,
+      "partial": 0,
+      "missing": 3173
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 102,
     "footway_ways": 17460,
     "footway_sidewalk": 3666,
@@ -2218,6 +2323,13 @@
     "crossing_value_pct": 85.96,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 12571,
+      "partial": 0,
+      "missing": 2053
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 126,
     "footway_ways": 20175,
     "footway_sidewalk": 4697,
@@ -2388,6 +2500,13 @@
     "crossing_value_pct": 92.36,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 15475,
+      "partial": 0,
+      "missing": 1280
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 130,
     "footway_ways": 25361,
     "footway_sidewalk": 6984,
@@ -2558,6 +2677,13 @@
     "crossing_value_pct": 94.46,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 17391,
+      "partial": 0,
+      "missing": 1020
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 137,
     "footway_ways": 31500,
     "footway_sidewalk": 10302,
@@ -2728,6 +2854,13 @@
     "crossing_value_pct": 94.63,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 17555,
+      "partial": 0,
+      "missing": 997
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 138,
     "footway_ways": 32136,
     "footway_sidewalk": 10755,
@@ -2898,6 +3031,13 @@
     "crossing_value_pct": 94.82,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 17660,
+      "partial": 0,
+      "missing": 965
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 139,
     "footway_ways": 32493,
     "footway_sidewalk": 10981,
@@ -3068,6 +3208,13 @@
     "crossing_value_pct": 94.95,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 17760,
+      "partial": 0,
+      "missing": 945
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 139,
     "footway_ways": 32868,
     "footway_sidewalk": 11183,
@@ -3238,6 +3385,13 @@
     "crossing_value_pct": 95.09,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 17903,
+      "partial": 0,
+      "missing": 924
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 138,
     "footway_ways": 33659,
     "footway_sidewalk": 11553,
@@ -3408,6 +3562,13 @@
     "crossing_value_pct": 95.17,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 17988,
+      "partial": 0,
+      "missing": 912
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 138,
     "footway_ways": 34084,
     "footway_sidewalk": 11732,
@@ -3578,6 +3739,13 @@
     "crossing_value_pct": 95.32,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 18089,
+      "partial": 0,
+      "missing": 888
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 138,
     "footway_ways": 34449,
     "footway_sidewalk": 11887,
@@ -3748,6 +3916,13 @@
     "crossing_value_pct": 95.38,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 18213,
+      "partial": 0,
+      "missing": 883
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 145,
     "footway_ways": 35113,
     "footway_sidewalk": 12230,
@@ -3918,6 +4093,13 @@
     "crossing_value_pct": 95.56,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 18282,
+      "partial": 0,
+      "missing": 849
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 146,
     "footway_ways": 35432,
     "footway_sidewalk": 12372,
@@ -4088,6 +4270,13 @@
     "crossing_value_pct": 95.79,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 18371,
+      "partial": 0,
+      "missing": 808
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 146,
     "footway_ways": 35845,
     "footway_sidewalk": 12524,
@@ -4258,6 +4447,13 @@
     "crossing_value_pct": 96.0,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 18447,
+      "partial": 0,
+      "missing": 769
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 147,
     "footway_ways": 36128,
     "footway_sidewalk": 12653,
@@ -4428,6 +4624,13 @@
     "crossing_value_pct": 95.99,
     "crossing_markings_pct": 0.0,
     "crossing_signals_pct": 0.0,
+    "crossing_status": {
+      "complete": 0,
+      "legacy": 18510,
+      "partial": 0,
+      "missing": 774
+    },
+    "crossing_complete_pct": 0.0,
     "elevator_nodes": 147,
     "footway_ways": 36627,
     "footway_sidewalk": 12902,
@@ -4598,6 +4801,13 @@
     "crossing_value_pct": 96.01,
     "crossing_markings_pct": 0.01,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 1,
+      "legacy": 18532,
+      "partial": 0,
+      "missing": 771
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 147,
     "footway_ways": 36798,
     "footway_sidewalk": 12955,
@@ -4768,6 +4978,13 @@
     "crossing_value_pct": 96.03,
     "crossing_markings_pct": 0.01,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 1,
+      "legacy": 18551,
+      "partial": 0,
+      "missing": 766
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 148,
     "footway_ways": 37125,
     "footway_sidewalk": 13068,
@@ -4938,6 +5155,13 @@
     "crossing_value_pct": 96.11,
     "crossing_markings_pct": 0.01,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 1,
+      "legacy": 18641,
+      "partial": 0,
+      "missing": 754
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 151,
     "footway_ways": 37504,
     "footway_sidewalk": 13230,
@@ -5108,6 +5332,13 @@
     "crossing_value_pct": 96.14,
     "crossing_markings_pct": 0.04,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 1,
+      "legacy": 18666,
+      "partial": 0,
+      "missing": 749
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 156,
     "footway_ways": 38029,
     "footway_sidewalk": 13477,
@@ -5278,6 +5509,13 @@
     "crossing_value_pct": 96.17,
     "crossing_markings_pct": 0.35,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 1,
+      "legacy": 18734,
+      "partial": 0,
+      "missing": 747
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 168,
     "footway_ways": 38374,
     "footway_sidewalk": 13669,
@@ -5448,6 +5686,13 @@
     "crossing_value_pct": 96.21,
     "crossing_markings_pct": 1.01,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 1,
+      "legacy": 18798,
+      "partial": 0,
+      "missing": 740
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 168,
     "footway_ways": 38687,
     "footway_sidewalk": 13840,
@@ -5618,6 +5863,13 @@
     "crossing_value_pct": 96.24,
     "crossing_markings_pct": 1.56,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 1,
+      "legacy": 18859,
+      "partial": 0,
+      "missing": 737
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 170,
     "footway_ways": 39075,
     "footway_sidewalk": 14036,
@@ -5788,6 +6040,13 @@
     "crossing_value_pct": 96.29,
     "crossing_markings_pct": 1.81,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 1,
+      "legacy": 18892,
+      "partial": 0,
+      "missing": 727
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 172,
     "footway_ways": 39236,
     "footway_sidewalk": 14085,
@@ -5958,6 +6217,13 @@
     "crossing_value_pct": 96.38,
     "crossing_markings_pct": 2.76,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 2,
+      "legacy": 18977,
+      "partial": 0,
+      "missing": 712
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 191,
     "footway_ways": 39706,
     "footway_sidewalk": 14248,
@@ -6128,6 +6394,13 @@
     "crossing_value_pct": 96.43,
     "crossing_markings_pct": 3.3,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 2,
+      "legacy": 19028,
+      "partial": 0,
+      "missing": 703
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 191,
     "footway_ways": 40008,
     "footway_sidewalk": 14320,
@@ -6298,6 +6571,13 @@
     "crossing_value_pct": 96.5,
     "crossing_markings_pct": 4.01,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 2,
+      "legacy": 19124,
+      "partial": 0,
+      "missing": 692
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 194,
     "footway_ways": 40476,
     "footway_sidewalk": 14567,
@@ -6468,6 +6748,13 @@
     "crossing_value_pct": 96.57,
     "crossing_markings_pct": 5.26,
     "crossing_signals_pct": 0.02,
+    "crossing_status": {
+      "complete": 2,
+      "legacy": 19306,
+      "partial": 2,
+      "missing": 682
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 194,
     "footway_ways": 41764,
     "footway_sidewalk": 15420,
@@ -6638,6 +6925,13 @@
     "crossing_value_pct": 96.68,
     "crossing_markings_pct": 6.95,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 2,
+      "legacy": 19566,
+      "partial": 3,
+      "missing": 668
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 194,
     "footway_ways": 43079,
     "footway_sidewalk": 16222,
@@ -6808,6 +7102,13 @@
     "crossing_value_pct": 96.77,
     "crossing_markings_pct": 7.68,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 2,
+      "legacy": 19677,
+      "partial": 1,
+      "missing": 655
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 194,
     "footway_ways": 43619,
     "footway_sidewalk": 16573,
@@ -6978,6 +7279,13 @@
     "crossing_value_pct": 96.82,
     "crossing_markings_pct": 8.61,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 2,
+      "legacy": 19818,
+      "partial": 2,
+      "missing": 649
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 194,
     "footway_ways": 44381,
     "footway_sidewalk": 17048,
@@ -7148,6 +7456,13 @@
     "crossing_value_pct": 96.91,
     "crossing_markings_pct": 8.84,
     "crossing_signals_pct": 0.01,
+    "crossing_status": {
+      "complete": 2,
+      "legacy": 19869,
+      "partial": 2,
+      "missing": 631
+    },
+    "crossing_complete_pct": 0.01,
     "elevator_nodes": 196,
     "footway_ways": 44629,
     "footway_sidewalk": 17147,
@@ -7318,6 +7633,13 @@
     "crossing_value_pct": 96.93,
     "crossing_markings_pct": 15.58,
     "crossing_signals_pct": 6.75,
+    "crossing_status": {
+      "complete": 1372,
+      "legacy": 18542,
+      "partial": 17,
+      "missing": 604
+    },
+    "crossing_complete_pct": 6.68,
     "elevator_nodes": 197,
     "footway_ways": 44909,
     "footway_sidewalk": 17244,
@@ -7488,6 +7810,13 @@
     "crossing_value_pct": 96.74,
     "crossing_markings_pct": 84.77,
     "crossing_signals_pct": 79.92,
+    "crossing_status": {
+      "complete": 16437,
+      "legacy": 3545,
+      "partial": 20,
+      "missing": 583
+    },
+    "crossing_complete_pct": 79.85,
     "elevator_nodes": 197,
     "footway_ways": 45258,
     "footway_sidewalk": 17393,
@@ -7658,6 +7987,13 @@
     "crossing_value_pct": 96.74,
     "crossing_markings_pct": 84.97,
     "crossing_signals_pct": 80.04,
+    "crossing_status": {
+      "complete": 16485,
+      "legacy": 3533,
+      "partial": 24,
+      "missing": 573
+    },
+    "crossing_complete_pct": 79.97,
     "elevator_nodes": 198,
     "footway_ways": 45529,
     "footway_sidewalk": 17478,
@@ -7828,6 +8164,13 @@
     "crossing_value_pct": 96.75,
     "crossing_markings_pct": 85.08,
     "crossing_signals_pct": 80.15,
+    "crossing_status": {
+      "complete": 16577,
+      "legacy": 3534,
+      "partial": 26,
+      "missing": 567
+    },
+    "crossing_complete_pct": 80.07,
     "elevator_nodes": 198,
     "footway_ways": 45840,
     "footway_sidewalk": 17599,
@@ -7998,6 +8341,13 @@
     "crossing_value_pct": 96.76,
     "crossing_markings_pct": 85.18,
     "crossing_signals_pct": 80.25,
+    "crossing_status": {
+      "complete": 16625,
+      "legacy": 3532,
+      "partial": 28,
+      "missing": 557
+    },
+    "crossing_complete_pct": 80.15,
     "elevator_nodes": 199,
     "footway_ways": 46034,
     "footway_sidewalk": 17659,
@@ -8168,6 +8518,13 @@
     "crossing_value_pct": 96.77,
     "crossing_markings_pct": 85.29,
     "crossing_signals_pct": 80.39,
+    "crossing_status": {
+      "complete": 16674,
+      "legacy": 3533,
+      "partial": 36,
+      "missing": 535
+    },
+    "crossing_complete_pct": 80.25,
     "elevator_nodes": 199,
     "footway_ways": 46168,
     "footway_sidewalk": 17711,
@@ -8338,6 +8695,13 @@
     "crossing_value_pct": 96.79,
     "crossing_markings_pct": 85.3,
     "crossing_signals_pct": 80.37,
+    "crossing_status": {
+      "complete": 16682,
+      "legacy": 3551,
+      "partial": 37,
+      "missing": 529
+    },
+    "crossing_complete_pct": 80.21,
     "elevator_nodes": 200,
     "footway_ways": 46401,
     "footway_sidewalk": 17819,
@@ -8508,6 +8872,13 @@
     "crossing_value_pct": 96.78,
     "crossing_markings_pct": 85.31,
     "crossing_signals_pct": 80.31,
+    "crossing_status": {
+      "complete": 16698,
+      "legacy": 3570,
+      "partial": 37,
+      "missing": 529
+    },
+    "crossing_complete_pct": 80.15,
     "elevator_nodes": 200,
     "footway_ways": 46632,
     "footway_sidewalk": 17923,
@@ -8678,6 +9049,13 @@
     "crossing_value_pct": 96.78,
     "crossing_markings_pct": 85.47,
     "crossing_signals_pct": 80.43,
+    "crossing_status": {
+      "complete": 16874,
+      "legacy": 3582,
+      "partial": 37,
+      "missing": 532
+    },
+    "crossing_complete_pct": 80.26,
     "elevator_nodes": 200,
     "footway_ways": 46904,
     "footway_sidewalk": 18041,
@@ -8848,6 +9226,13 @@
     "crossing_value_pct": 96.76,
     "crossing_markings_pct": 85.53,
     "crossing_signals_pct": 80.49,
+    "crossing_status": {
+      "complete": 16969,
+      "legacy": 3587,
+      "partial": 39,
+      "missing": 538
+    },
+    "crossing_complete_pct": 80.3,
     "elevator_nodes": 203,
     "footway_ways": 47234,
     "footway_sidewalk": 18237,
@@ -9018,6 +9403,13 @@
     "crossing_value_pct": 96.77,
     "crossing_markings_pct": 85.58,
     "crossing_signals_pct": 80.56,
+    "crossing_status": {
+      "complete": 17026,
+      "legacy": 3586,
+      "partial": 42,
+      "missing": 532
+    },
+    "crossing_complete_pct": 80.36,
     "elevator_nodes": 204,
     "footway_ways": 47810,
     "footway_sidewalk": 18543,
@@ -9188,6 +9580,13 @@
     "crossing_value_pct": 96.83,
     "crossing_markings_pct": 85.81,
     "crossing_signals_pct": 80.65,
+    "crossing_status": {
+      "complete": 17091,
+      "legacy": 3592,
+      "partial": 44,
+      "missing": 514
+    },
+    "crossing_complete_pct": 80.46,
     "elevator_nodes": 205,
     "footway_ways": 48225,
     "footway_sidewalk": 18762,
@@ -9358,6 +9757,13 @@
     "crossing_value_pct": 96.85,
     "crossing_markings_pct": 85.86,
     "crossing_signals_pct": 80.69,
+    "crossing_status": {
+      "complete": 17163,
+      "legacy": 3607,
+      "partial": 47,
+      "missing": 504
+    },
+    "crossing_complete_pct": 80.5,
     "elevator_nodes": 204,
     "footway_ways": 48667,
     "footway_sidewalk": 18930,
@@ -9528,6 +9934,13 @@
     "crossing_value_pct": 96.92,
     "crossing_markings_pct": 86.13,
     "crossing_signals_pct": 80.72,
+    "crossing_status": {
+      "complete": 17332,
+      "legacy": 3645,
+      "partial": 45,
+      "missing": 494
+    },
+    "crossing_complete_pct": 80.55,
     "elevator_nodes": 204,
     "footway_ways": 49689,
     "footway_sidewalk": 19492,
@@ -9698,6 +10111,13 @@
     "crossing_value_pct": 96.95,
     "crossing_markings_pct": 86.3,
     "crossing_signals_pct": 80.89,
+    "crossing_status": {
+      "complete": 17506,
+      "legacy": 3643,
+      "partial": 46,
+      "missing": 493
+    },
+    "crossing_complete_pct": 80.72,
     "elevator_nodes": 204,
     "footway_ways": 50029,
     "footway_sidewalk": 19691,
@@ -9868,6 +10288,13 @@
     "crossing_value_pct": 96.96,
     "crossing_markings_pct": 86.37,
     "crossing_signals_pct": 80.95,
+    "crossing_status": {
+      "complete": 17540,
+      "legacy": 3638,
+      "partial": 47,
+      "missing": 489
+    },
+    "crossing_complete_pct": 80.78,
     "elevator_nodes": 207,
     "footway_ways": 50411,
     "footway_sidewalk": 19833,
@@ -10038,6 +10465,13 @@
     "crossing_value_pct": 96.97,
     "crossing_markings_pct": 86.39,
     "crossing_signals_pct": 80.97,
+    "crossing_status": {
+      "complete": 17552,
+      "legacy": 3636,
+      "partial": 47,
+      "missing": 487
+    },
+    "crossing_complete_pct": 80.8,
     "elevator_nodes": 209,
     "footway_ways": 50602,
     "footway_sidewalk": 19894,
@@ -10208,6 +10642,13 @@
     "crossing_value_pct": 96.99,
     "crossing_markings_pct": 86.54,
     "crossing_signals_pct": 81.05,
+    "crossing_status": {
+      "complete": 17588,
+      "legacy": 3633,
+      "partial": 50,
+      "missing": 479
+    },
+    "crossing_complete_pct": 80.86,
     "elevator_nodes": 210,
     "footway_ways": 51024,
     "footway_sidewalk": 20159,
@@ -10378,6 +10819,13 @@
     "crossing_value_pct": 97.09,
     "crossing_markings_pct": 86.72,
     "crossing_signals_pct": 80.92,
+    "crossing_status": {
+      "complete": 17632,
+      "legacy": 3688,
+      "partial": 44,
+      "missing": 470
+    },
+    "crossing_complete_pct": 80.75,
     "elevator_nodes": 211,
     "footway_ways": 51655,
     "footway_sidewalk": 20555,
@@ -10548,6 +10996,13 @@
     "crossing_value_pct": 97.11,
     "crossing_markings_pct": 86.81,
     "crossing_signals_pct": 80.98,
+    "crossing_status": {
+      "complete": 17650,
+      "legacy": 3690,
+      "partial": 54,
+      "missing": 448
+    },
+    "crossing_complete_pct": 80.81,
     "elevator_nodes": 211,
     "footway_ways": 51742,
     "footway_sidewalk": 20587,
@@ -10718,6 +11173,13 @@
     "crossing_value_pct": 97.11,
     "crossing_markings_pct": 86.91,
     "crossing_signals_pct": 80.98,
+    "crossing_status": {
+      "complete": 17672,
+      "legacy": 3699,
+      "partial": 67,
+      "missing": 435
+    },
+    "crossing_complete_pct": 80.79,
     "elevator_nodes": 211,
     "footway_ways": 51916,
     "footway_sidewalk": 20668,
@@ -10888,6 +11350,13 @@
     "crossing_value_pct": 97.14,
     "crossing_markings_pct": 87.29,
     "crossing_signals_pct": 81.05,
+    "crossing_status": {
+      "complete": 17749,
+      "legacy": 3700,
+      "partial": 71,
+      "missing": 426
+    },
+    "crossing_complete_pct": 80.88,
     "elevator_nodes": 213,
     "footway_ways": 52122,
     "footway_sidewalk": 20755,
@@ -11058,6 +11527,13 @@
     "crossing_value_pct": 97.16,
     "crossing_markings_pct": 87.49,
     "crossing_signals_pct": 80.94,
+    "crossing_status": {
+      "complete": 17779,
+      "legacy": 3739,
+      "partial": 71,
+      "missing": 423
+    },
+    "crossing_complete_pct": 80.77,
     "elevator_nodes": 213,
     "footway_ways": 52621,
     "footway_sidewalk": 21045,
@@ -11228,6 +11704,13 @@
     "crossing_value_pct": 97.17,
     "crossing_markings_pct": 87.47,
     "crossing_signals_pct": 80.94,
+    "crossing_status": {
+      "complete": 17800,
+      "legacy": 3747,
+      "partial": 72,
+      "missing": 420
+    },
+    "crossing_complete_pct": 80.77,
     "elevator_nodes": 213,
     "footway_ways": 52896,
     "footway_sidewalk": 21184,
@@ -11398,6 +11881,13 @@
     "crossing_value_pct": 97.21,
     "crossing_markings_pct": 87.62,
     "crossing_signals_pct": 81.07,
+    "crossing_status": {
+      "complete": 17909,
+      "legacy": 3741,
+      "partial": 67,
+      "missing": 416
+    },
+    "crossing_complete_pct": 80.92,
     "elevator_nodes": 214,
     "footway_ways": 53399,
     "footway_sidewalk": 21483,
@@ -11568,6 +12058,13 @@
     "crossing_value_pct": 97.04,
     "crossing_markings_pct": 87.68,
     "crossing_signals_pct": 81.09,
+    "crossing_status": {
+      "complete": 18034,
+      "legacy": 3735,
+      "partial": 89,
+      "missing": 430
+    },
+    "crossing_complete_pct": 80.91,
     "elevator_nodes": 215,
     "footway_ways": 54456,
     "footway_sidewalk": 22090,
@@ -11738,6 +12235,13 @@
     "crossing_value_pct": 96.98,
     "crossing_markings_pct": 87.99,
     "crossing_signals_pct": 81.25,
+    "crossing_status": {
+      "complete": 18336,
+      "legacy": 3739,
+      "partial": 118,
+      "missing": 422
+    },
+    "crossing_complete_pct": 81.08,
     "elevator_nodes": 220,
     "footway_ways": 55930,
     "footway_sidewalk": 22958,
@@ -11908,6 +12412,13 @@
     "crossing_value_pct": 97.01,
     "crossing_markings_pct": 88.14,
     "crossing_signals_pct": 81.43,
+    "crossing_status": {
+      "complete": 18402,
+      "legacy": 3714,
+      "partial": 118,
+      "missing": 414
+    },
+    "crossing_complete_pct": 81.25,
     "elevator_nodes": 220,
     "footway_ways": 56670,
     "footway_sidewalk": 23341,
@@ -12078,6 +12589,13 @@
     "crossing_value_pct": 97.26,
     "crossing_markings_pct": 88.3,
     "crossing_signals_pct": 81.79,
+    "crossing_status": {
+      "complete": 18556,
+      "legacy": 3671,
+      "partial": 107,
+      "missing": 402
+    },
+    "crossing_complete_pct": 81.62,
     "elevator_nodes": 222,
     "footway_ways": 57273,
     "footway_sidewalk": 23651,
@@ -12248,6 +12766,13 @@
     "crossing_value_pct": 97.3,
     "crossing_markings_pct": 88.67,
     "crossing_signals_pct": 81.92,
+    "crossing_status": {
+      "complete": 18617,
+      "legacy": 3651,
+      "partial": 102,
+      "missing": 397
+    },
+    "crossing_complete_pct": 81.77,
     "elevator_nodes": 222,
     "footway_ways": 58112,
     "footway_sidewalk": 24122,
@@ -12418,6 +12943,13 @@
     "crossing_value_pct": 97.32,
     "crossing_markings_pct": 88.81,
     "crossing_signals_pct": 81.99,
+    "crossing_status": {
+      "complete": 18692,
+      "legacy": 3648,
+      "partial": 102,
+      "missing": 395
+    },
+    "crossing_complete_pct": 81.85,
     "elevator_nodes": 224,
     "footway_ways": 58747,
     "footway_sidewalk": 24446,
@@ -12588,6 +13120,13 @@
     "crossing_value_pct": 97.44,
     "crossing_markings_pct": 89.04,
     "crossing_signals_pct": 82.22,
+    "crossing_status": {
+      "complete": 18786,
+      "legacy": 3633,
+      "partial": 100,
+      "missing": 367
+    },
+    "crossing_complete_pct": 82.09,
     "elevator_nodes": 224,
     "footway_ways": 59630,
     "footway_sidewalk": 24868,
@@ -12758,6 +13297,13 @@
     "crossing_value_pct": 97.44,
     "crossing_markings_pct": 89.1,
     "crossing_signals_pct": 82.29,
+    "crossing_status": {
+      "complete": 18796,
+      "legacy": 3619,
+      "partial": 98,
+      "missing": 365
+    },
+    "crossing_complete_pct": 82.16,
     "elevator_nodes": 224,
     "footway_ways": 59874,
     "footway_sidewalk": 24997,
@@ -12928,6 +13474,13 @@
     "crossing_value_pct": 97.44,
     "crossing_markings_pct": 89.11,
     "crossing_signals_pct": 82.29,
+    "crossing_status": {
+      "complete": 18799,
+      "legacy": 3619,
+      "partial": 98,
+      "missing": 365
+    },
+    "crossing_complete_pct": 82.16,
     "elevator_nodes": 225,
     "footway_ways": 59898,
     "footway_sidewalk": 25005,
