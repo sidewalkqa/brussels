@@ -183,6 +183,9 @@ jobs:
                 access:     .access,
                 segregated: .segregated,
                 "crossing:continuous": .["crossing:continuous"],
+                crossing:   .crossing,
+                "crossing:markings": .["crossing:markings"],
+                "crossing:signals":  .["crossing:signals"],
                 tactile_paving: .tactile_paving,
                 "@type": .["@type"],
                 "@id": .["@id"]
