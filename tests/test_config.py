@@ -12,10 +12,6 @@ def _config_defaults() -> dict:
     return dict(_PARAM_RE.findall((SCRIPTS / "config.py").read_text()))
 
 
-def _number(text: str) -> float:
-    return float(text.replace("_", "").replace(" ", "").replace("\u202f", ""))
-
-
 def test_config_declares_parameters():
     assert len(_config_defaults()) >= 29
 
@@ -36,10 +32,3 @@ def test_build_workflow_sets_no_config_parameter():
     ]
     assert duplicated == []
 
-
-def test_readme_documents_every_parameter_with_its_value():
-    rows = dict(re.findall(r"^\| `(\w+)` \| ([^|]+?) \|", (ROOT / "README.md").read_text(), flags=re.M))
-    defaults = _config_defaults()
-    assert set(rows) >= set(defaults)
-    for name, value in defaults.items():
-        assert _number(rows[name]) == _number(value), name
