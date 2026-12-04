@@ -271,13 +271,25 @@
     },
     "crossingTags": {
       "title": "Tags on crossing nodes",
-      "intro": "Share of the highway=crossing nodes in the Region that carry each tag. This measures documentation: a missing value means the information is missing from OSM, not that the crossing is badly built.",
+      "intro": "crossing=* is deprecated in favour of crossing:markings=* and crossing:signals=*. A crossing is complete when it has both tags, with or without crossing=*. This measures documentation: a missing tag means the information is missing from OSM, not that the crossing is badly built.",
       "nodes": "Crossing nodes",
+      "complete": "Complete crossings",
       "withTag": "{{tag}} filled in",
       "ofNodes": "{{tagged}} of {{total}} nodes",
+      "toComplete": "To complete",
+      "toCompleteSub": "crossing:markings=* or crossing:signals=* missing",
+      "statusChart": "Tag status",
       "chart": "Values of {{tag}}",
+      "legacyChart": "Old crossing=* tag (deprecated)",
+      "noLegacyTag": "no crossing=*",
       "other": "other value",
-      "absent": "not filled in"
+      "absent": "not filled in",
+      "status": {
+        "complete": "complete (markings + signals)",
+        "legacy": "crossing=* to migrate",
+        "partial": "markings or signals only",
+        "missing": "no tag"
+      }
     },
     "network": {
       "title": "Network",
@@ -391,14 +403,18 @@
     "crossingTags": {
       "title": "Tags on crossing nodes",
       "pctTitle": "Crossings: tags filled in",
-      "pctSubtitle": "% of highway=crossing nodes with crossing=*, crossing:markings=* and crossing:signals=*. This measures documentation, not the crossings themselves.",
-      "valuesTitle": "Values of crossing=* on {{date}}",
-      "valuesTitleUndated": "Values of crossing=*",
-      "valuesSubtitle": "Breakdown of highway=crossing nodes by crossing=*, for the latest point of the selected period.",
-      "noData": "Breakdown of crossing=* not yet available for {{date}}. It will appear once the history has been recomputed.",
+      "pctSubtitle": "% of highway=crossing nodes that are complete (crossing:markings=* and crossing:signals=*), and the share of each of these two tags. crossing=* is deprecated and not counted.",
+      "valuesTitle": "Tag status on {{date}}",
+      "valuesTitleUndated": "Tag status",
+      "valuesSubtitle": "Breakdown of highway=crossing nodes by the tags they carry, for the latest point of the selected period.",
+      "noData": "Tag status not yet available for {{date}}. It will appear once the history has been recomputed.",
       "noHistory": "No data on these tags in the history yet. It will appear once the history has been recomputed.",
-      "other": "other value",
-      "absent": "not filled in"
+      "status": {
+        "complete": "complete (markings + signals)",
+        "legacy": "crossing=* to migrate",
+        "partial": "markings or signals only",
+        "missing": "no tag"
+      }
     },
     "footways": {
       "title": "Footway composition",

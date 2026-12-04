@@ -85,7 +85,7 @@
     La page Évolution suit en plus la présence de <code>surface</code> et <code>smoothness</code> sur les chemins piétons et de <code>tactile_paving</code> sur les traversées.
   </p>
   <p>
-    Les deux pages donnent aussi la part des nœuds <code>highway=crossing</code> de la Région qui portent <code>crossing</code>, <code>crossing:markings</code> et <code>crossing:signals</code>, et la répartition des valeurs de <code>crossing</code>. Ces parts ne comptent pas dans le score : elles disent si l'information est présente dans OSM, pas comment la traversée est aménagée.
+    Les deux pages suivent aussi les tags des nœuds <code>highway=crossing</code> de la Région. <code>crossing</code> est déprécié au profit de <code>crossing:markings</code> et <code>crossing:signals</code> : un nœud est complet quand il porte ces deux tags, ou <code>crossing=no</code> ou <code>crossing=informal</code>, qui restent valides. Un nœud qui n'a que <code>crossing</code> est à migrer. Ces parts ne comptent pas dans le score de complétude.
   </p>
 
   <h2 id="contributing">Contribuer</h2>

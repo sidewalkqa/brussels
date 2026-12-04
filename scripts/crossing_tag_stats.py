@@ -44,7 +44,7 @@ def compute_crossing_tag_stats(highways_path: str = "highways.geojson", boundary
     stats = counter.summary()
     print(
         f"  highway=crossing nodes: {stats['nodes']} | "
-        f"crossing=* {stats['with_crossing_pct']} % | "
+        f"markings + signals {stats['complete_pct']} % | "
         f"crossing:markings=* {stats['with_markings_pct']} % | "
         f"crossing:signals=* {stats['with_signals_pct']} %"
     )

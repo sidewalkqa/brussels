@@ -27,9 +27,10 @@ def test_empty_snapshot_has_every_key_at_zero():
     record = _record()
     assert record["date"] == "2026-11-01"
     assert HISTORY_PATHS <= set(record)
-    for key in HISTORY_PATHS - {"km_by_highway", "crossing_values"}:
+    for key in HISTORY_PATHS - {"km_by_highway", "crossing_status"}:
         assert record[key] == 0, key
     assert record["km_by_highway"] == {}
+    assert set(record["crossing_status"].values()) == {0}
     assert set(record["crossing_values"].values()) == {0}
 
 
@@ -144,3 +145,5 @@ def test_crossing_markings_and_signals():
     assert record["crossing_with_signals"] == 2
     assert record["crossing_markings_pct"] == 75.0
     assert record["crossing_signals_pct"] == 50.0
+    assert record["crossing_status"] == {"complete": 3, "legacy": 0, "partial": 0, "missing": 1}
+    assert record["crossing_complete_pct"] == 75.0

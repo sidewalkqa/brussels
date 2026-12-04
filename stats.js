@@ -28,14 +28,26 @@ const SW_L = {
   unknown: i18n.t('stats.sidewalk.unknown'),
 };
 
-const XING_TAGS = [
-  { key: 'crossing', tag: 'crossing=*', values: ['uncontrolled', 'traffic_signals', 'unmarked', 'marked', 'other', 'absent'] },
-  { key: 'markings', tag: 'crossing:markings=*', values: ['zebra', 'no', 'yes', 'other', 'absent'] },
-  { key: 'signals', tag: 'crossing:signals=*', values: ['yes', 'no', 'other', 'absent'] },
-];
 const XING_PALETTE = [C.cyan, C.purple, C.orange, C.blue];
 const xingColor = (values, k) => k === 'other' ? C.gray : k === 'absent' ? '#ddd' : XING_PALETTE[values.indexOf(k) % XING_PALETTE.length];
-const xingLabel = k => k === 'other' ? i18n.t('stats.crossingTags.other') : k === 'absent' ? i18n.t('stats.crossingTags.absent') : k;
+const xingValueLabel = k => k === 'other' ? i18n.t('stats.crossingTags.other') : k === 'absent' ? i18n.t('stats.crossingTags.absent') : k;
+const XING_STATUS_C = { complete: C.green, legacy: C.purple, partial: C.orange, missing: '#ddd' };
+const XING_STATUS_L = {
+  complete: i18n.t('stats.crossingTags.status.complete'),
+  legacy: i18n.t('stats.crossingTags.status.legacy'),
+  partial: i18n.t('stats.crossingTags.status.partial'),
+  missing: i18n.t('stats.crossingTags.status.missing'),
+};
+const XING_CHARTS = [
+  { key: 'status', title: () => i18n.t('stats.crossingTags.statusChart'), values: ['complete', 'legacy', 'partial', 'missing'],
+    label: k => XING_STATUS_L[k], color: (_, k) => XING_STATUS_C[k] },
+  { key: 'markings', title: () => i18n.t('stats.crossingTags.chart', { tag: 'crossing:markings=*' }), values: ['zebra', 'no', 'yes', 'other', 'absent'],
+    label: xingValueLabel, color: xingColor },
+  { key: 'signals', title: () => i18n.t('stats.crossingTags.chart', { tag: 'crossing:signals=*' }), values: ['yes', 'no', 'other', 'absent'],
+    label: xingValueLabel, color: xingColor },
+  { key: 'crossing', title: () => i18n.t('stats.crossingTags.legacyChart'), values: ['uncontrolled', 'traffic_signals', 'unmarked', 'marked', 'other', 'absent'],
+    label: k => k === 'absent' ? i18n.t('stats.crossingTags.noLegacyTag') : xingValueLabel(k), color: xingColor },
+];
 
 const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 const TWO_DECIMALS = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
@@ -212,8 +224,7 @@ function render(s) {
 
   const ct = s.crossing_tags || {};
   if (ct.nodes != null) {
-    const pctOf = { crossing: ct.with_crossing_pct, markings: ct.with_markings_pct, signals: ct.with_signals_pct };
-    const countOf = { crossing: ct.with_crossing, markings: ct.with_markings, signals: ct.with_signals };
+    const ctStatus = ct.status || {};
     el.innerHTML += html`
       <div class="section">
         <div class="section-title">${i18n.t('stats.crossingTags.title')}</div>
@@ -224,17 +235,31 @@ function render(s) {
             <div class="kpi-val">${fmt(ct.nodes)}</div>
             <div class="kpi-sub">highway=crossing</div>
           </div>
-          ${XING_TAGS.map(t => html`
           <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossingTags.withTag', { tag: t.tag })}</div>
-            <div class="kpi-val">${fpct(pctOf[t.key])}</div>
-            <div class="kpi-sub">${i18n.t('stats.crossingTags.ofNodes', { tagged: fmt(countOf[t.key]), total: fmt(ct.nodes) })}</div>
-          </div>`)}
+            <div class="kpi-label">${i18n.t('stats.crossingTags.complete')}</div>
+            <div class="kpi-val">${fpct(ct.complete_pct)}</div>
+            <div class="kpi-sub">${i18n.t('stats.crossingTags.ofNodes', { tagged: fmt(ctStatus.complete), total: fmt(ct.nodes) })}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">${i18n.t('stats.crossingTags.withTag', { tag: 'crossing:markings=*' })}</div>
+            <div class="kpi-val">${fpct(ct.with_markings_pct)}</div>
+            <div class="kpi-sub">${i18n.t('stats.crossingTags.ofNodes', { tagged: fmt(ct.with_markings), total: fmt(ct.nodes) })}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">${i18n.t('stats.crossingTags.withTag', { tag: 'crossing:signals=*' })}</div>
+            <div class="kpi-val">${fpct(ct.with_signals_pct)}</div>
+            <div class="kpi-sub">${i18n.t('stats.crossingTags.ofNodes', { tagged: fmt(ct.with_signals), total: fmt(ct.nodes) })}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">${i18n.t('stats.crossingTags.toComplete')}</div>
+            <div class="kpi-val">${fmt((ctStatus.legacy || 0) + (ctStatus.partial || 0) + (ctStatus.missing || 0))}</div>
+            <div class="kpi-sub">${i18n.t('stats.crossingTags.toCompleteSub')}</div>
+          </div>
         </div>
         <div class="charts">
-          ${XING_TAGS.map(t => html`
+          ${XING_CHARTS.map(t => html`
           <div class="chart-card">
-            <h3>${i18n.t('stats.crossingTags.chart', { tag: t.tag })}</h3>
+            <h3>${t.title()}</h3>
             <div class="chart-wrap"><canvas id="c-xing-${t.key}"></canvas></div>
           </div>`)}
         </div>
@@ -442,21 +467,22 @@ function renderCharts(s) {
 
   const ct = s.crossing_tags || {};
   if (ct.nodes != null) {
+    const ctStatus = ct.status || {};
     const ctCrossing = ct.crossing || {};
     const ctMarkings = ct.markings || {};
     const ctSignals = ct.signals || {};
-    const byKey = { crossing: ctCrossing, markings: ctMarkings, signals: ctSignals };
-    for (const t of XING_TAGS) {
+    const byKey = { status: ctStatus, crossing: ctCrossing, markings: ctMarkings, signals: ctSignals };
+    for (const t of XING_CHARTS) {
       const ctx = document.getElementById(`c-xing-${t.key}`);
       if (!ctx) continue;
       const counts = byKey[t.key];
       new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: t.values.map(xingLabel),
+          labels: t.values.map(t.label),
           datasets: [{
             data: t.values.map(k => counts[k] || 0),
-            backgroundColor: t.values.map(k => xingColor(t.values, k)),
+            backgroundColor: t.values.map(k => t.color(t.values, k)),
             borderWidth: 0,
           }],
         },

@@ -5,7 +5,7 @@ import pytest
 from shapely.geometry import box
 
 from crossing_tag_stats import compute_crossing_tag_stats
-from crossing_tags import ABSENT, OTHER, CrossingTagCounter, bucket, history_fields
+from crossing_tags import ABSENT, OTHER, CrossingTagCounter, bucket, history_fields, status
 from geo_fixtures import X0, Y0, lambert_line, lambert_point, write_features
 
 
@@ -21,6 +21,22 @@ def test_bucket(value, expected):
     assert bucket(value, ("uncontrolled", "traffic_signals")) == expected
 
 
+@pytest.mark.parametrize(("tags", "expected"), [
+    ({"crossing:markings": "zebra", "crossing:signals": "no"}, "complete"),
+    ({"crossing": "uncontrolled", "crossing:markings": "zebra", "crossing:signals": "no"}, "complete"),
+    ({"crossing": "no"}, "complete"),
+    ({"crossing": "informal", "crossing:markings": "no"}, "complete"),
+    ({"crossing": "unmarked"}, "legacy"),
+    ({"crossing": "traffic_signals", "crossing:markings": "zebra"}, "legacy"),
+    ({"crossing:markings": "zebra"}, "partial"),
+    ({"crossing:signals": "yes"}, "partial"),
+    ({}, "missing"),
+    ({"crossing": "", "crossing:markings": None, "crossing:signals": float("nan")}, "missing"),
+])
+def test_status(tags, expected):
+    assert status(tags) == expected
+
+
 def test_empty_counter_summary():
     s = CrossingTagCounter().summary()
     assert s["nodes"] == 0
@@ -28,6 +44,8 @@ def test_empty_counter_summary():
     assert set(s["crossing"]) == {"uncontrolled", "traffic_signals", "unmarked", "marked", OTHER, ABSENT}
     assert set(s["markings"]) == {"zebra", "no", "yes", OTHER, ABSENT}
     assert set(s["signals"]) == {"yes", "no", OTHER, ABSENT}
+    assert s["status"] == {"complete": 0, "legacy": 0, "partial": 0, "missing": 0}
+    assert s["complete_pct"] == 0.0
 
 
 def test_counter_counts_every_value_once_per_node():
@@ -43,6 +61,8 @@ def test_counter_counts_every_value_once_per_node():
     assert s["with_crossing"] == 3 and s["with_crossing_pct"] == 100.0
     assert s["with_markings"] == 2 and s["with_markings_pct"] == 66.67
     assert s["with_signals"] == 2 and s["with_signals_pct"] == 66.67
+    assert s["status"] == {"complete": 2, "legacy": 1, "partial": 0, "missing": 0}
+    assert s["complete_pct"] == 66.67
 
 
 def test_history_fields_are_flat_and_prefixed():
@@ -53,6 +73,8 @@ def test_history_fields_are_flat_and_prefixed():
     assert fields["crossing_values"]["unmarked"] == 1
     assert fields["crossing_value_pct"] == 100.0
     assert fields["crossing_markings_pct"] == 0.0
+    assert fields["crossing_status"]["legacy"] == 1
+    assert fields["crossing_complete_pct"] == 0.0
 
 
 def _write_highways(tmp_path):
@@ -83,6 +105,8 @@ def test_daily_stats_keep_only_nodes_inside_the_boundary(tmp_path):
     assert stats["with_markings_pct"] == 100.0
     assert stats["with_signals_pct"] == 100.0
     assert stats["signals"] == {"yes": 1, "no": 1, "other": 0, "absent": 0}
+    assert stats["status"]["complete"] == 2
+    assert stats["complete_pct"] == 100.0
 
 
 @pytest.mark.parametrize("content", [None, "not json", json.dumps({"features": {"features": []}})])

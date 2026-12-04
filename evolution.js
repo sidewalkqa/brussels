@@ -233,9 +233,14 @@ function render(data) {
   });
 }
 
-const XING_VALUE_KEYS = ['uncontrolled', 'traffic_signals', 'unmarked', 'marked', 'other', 'absent'];
-const XING_VALUE_COLORS = [C.cyan, C.purple, C.orange, C.blue, C.gray, '#ddd'];
-const xingValueLabel = k => k === 'other' ? i18n.t('evolution.crossingTags.other') : k === 'absent' ? i18n.t('evolution.crossingTags.absent') : k;
+const XING_STATUS_KEYS = ['complete', 'legacy', 'partial', 'missing'];
+const XING_STATUS_COLORS = [C.green, C.purple, C.orange, '#ddd'];
+const XING_STATUS_LABELS = {
+  complete: i18n.t('evolution.crossingTags.status.complete'),
+  legacy: i18n.t('evolution.crossingTags.status.legacy'),
+  partial: i18n.t('evolution.crossingTags.status.partial'),
+  missing: i18n.t('evolution.crossingTags.status.missing'),
+};
 
 const PED_TYPES = ['footway', 'pedestrian', 'path', 'living_street', 'steps', 'elevator', 'track', 'bridleway', 'platform', 'corridor'];
 
@@ -626,10 +631,10 @@ function renderCharts(data, labels, zoomed = false) {
 
   const xingTagsWrap = document.getElementById('xing-tags-chartwrap');
   const xingTagsNote = document.getElementById('xing-tags-note');
-  const xingValuePct = data.map(d => d.crossing_value_pct ?? null);
+  const xingCompletePct = data.map(d => d.crossing_complete_pct ?? null);
   const xingMarkingsPct = data.map(d => d.crossing_markings_pct ?? null);
   const xingSignalsPct = data.map(d => d.crossing_signals_pct ?? null);
-  const hasXingTags = xingValuePct.some(v => v != null);
+  const hasXingTags = xingCompletePct.some(v => v != null);
   if (xingTagsWrap && xingTagsNote) {
     xingTagsWrap.style.display = hasXingTags ? '' : 'none';
     xingTagsNote.style.display = hasXingTags ? 'none' : 'block';
@@ -641,7 +646,7 @@ function renderCharts(data, labels, zoomed = false) {
       data: {
         labels,
         datasets: [
-          { label: 'crossing=*',          data: xingValuePct,    borderColor: C.cyan,   backgroundColor: C.cyan   + '22', fill: false, ...pointStyles(data, C.cyan) },
+          { label: i18n.t('evolution.crossingTags.status.complete'), data: xingCompletePct, borderColor: C.green, backgroundColor: C.green + '22', fill: false, ...pointStyles(data, C.green) },
           { label: 'crossing:markings=*', data: xingMarkingsPct, borderColor: C.purple, backgroundColor: C.purple + '22', fill: false, ...pointStyles(data, C.purple) },
           { label: 'crossing:signals=*',  data: xingSignalsPct,  borderColor: C.blue,   backgroundColor: C.blue   + '22', fill: false, ...pointStyles(data, C.blue) },
         ],
@@ -805,8 +810,8 @@ function renderCrossingValues(entry) {
   const title = document.getElementById('xing-values-title');
   if (!wrap || !note || !title) return;
 
-  const values = entry && entry.crossing_values;
-  const total = XING_VALUE_KEYS.reduce((sum, k) => sum + ((values || {})[k] || 0), 0);
+  const values = entry && entry.crossing_status;
+  const total = XING_STATUS_KEYS.reduce((sum, k) => sum + ((values || {})[k] || 0), 0);
 
   title.textContent = entry
     ? i18n.t('evolution.crossingTags.valuesTitle', { date: fdate(entry.date) })
@@ -831,10 +836,10 @@ function renderCrossingValues(entry) {
   makeChart('c-xing-values', {
     type: 'doughnut',
     data: {
-      labels: XING_VALUE_KEYS.map(xingValueLabel),
+      labels: XING_STATUS_KEYS.map(k => XING_STATUS_LABELS[k]),
       datasets: [{
-        data: XING_VALUE_KEYS.map(k => values[k] || 0),
-        backgroundColor: XING_VALUE_COLORS,
+        data: XING_STATUS_KEYS.map(k => values[k] || 0),
+        backgroundColor: XING_STATUS_COLORS,
         borderWidth: 0,
       }],
     },

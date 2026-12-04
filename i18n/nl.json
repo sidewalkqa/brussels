@@ -271,13 +271,25 @@
     },
     "crossingTags": {
       "title": "Tags op oversteekknopen",
-      "intro": "Aandeel van de highway=crossing-knopen in het Gewest dat elke tag draagt. Dit meet de documentatie: een ontbrekende waarde betekent dat de informatie in OSM ontbreekt, niet dat de oversteekplaats slecht is aangelegd.",
+      "intro": "crossing=* is verouderd ten gunste van crossing:markings=* en crossing:signals=*. Een oversteekplaats is volledig wanneer ze beide tags heeft, met of zonder crossing=*. Dit meet de documentatie: een ontbrekende tag betekent dat de informatie in OSM ontbreekt, niet dat de oversteekplaats slecht is aangelegd.",
       "nodes": "Oversteekknopen",
+      "complete": "Volledige oversteekplaatsen",
       "withTag": "{{tag}} ingevuld",
       "ofNodes": "{{tagged}} van {{total}} knopen",
+      "toComplete": "Aan te vullen",
+      "toCompleteSub": "crossing:markings=* of crossing:signals=* ontbreekt",
+      "statusChart": "Toestand van de tags",
       "chart": "Waarden van {{tag}}",
+      "legacyChart": "Oude tag crossing=* (verouderd)",
+      "noLegacyTag": "zonder crossing=*",
       "other": "andere waarde",
-      "absent": "niet ingevuld"
+      "absent": "niet ingevuld",
+      "status": {
+        "complete": "volledig (markings + signals)",
+        "legacy": "crossing=* om te zetten",
+        "partial": "alleen markings of signals",
+        "missing": "geen tag"
+      }
     },
     "network": {
       "title": "Netwerk",
@@ -391,14 +403,18 @@
     "crossingTags": {
       "title": "Tags op oversteekknopen",
       "pctTitle": "Oversteekplaatsen: ingevulde tags",
-      "pctSubtitle": "% van de highway=crossing-knopen met crossing=*, crossing:markings=* en crossing:signals=*. Dit meet de documentatie, niet de oversteekplaatsen zelf.",
-      "valuesTitle": "Waarden van crossing=* op {{date}}",
-      "valuesTitleUndated": "Waarden van crossing=*",
-      "valuesSubtitle": "Verdeling van de highway=crossing-knopen volgens crossing=*, voor het meest recente punt van de gekozen periode.",
-      "noData": "Verdeling van crossing=* nog niet beschikbaar voor {{date}}. Ze verschijnt zodra de geschiedenis opnieuw berekend is.",
+      "pctSubtitle": "% van de highway=crossing-knopen die volledig zijn (crossing:markings=* en crossing:signals=*), en het aandeel van elk van die twee tags. crossing=* is verouderd en telt niet mee.",
+      "valuesTitle": "Toestand van de tags op {{date}}",
+      "valuesTitleUndated": "Toestand van de tags",
+      "valuesSubtitle": "Verdeling van de highway=crossing-knopen volgens de tags die ze dragen, voor het meest recente punt van de gekozen periode.",
+      "noData": "Toestand van de tags nog niet beschikbaar voor {{date}}. Ze verschijnt zodra de geschiedenis opnieuw berekend is.",
       "noHistory": "Nog geen gegevens over deze tags in de geschiedenis. Ze verschijnen zodra de geschiedenis opnieuw berekend is.",
-      "other": "andere waarde",
-      "absent": "niet ingevuld"
+      "status": {
+        "complete": "volledig (markings + signals)",
+        "legacy": "crossing=* om te zetten",
+        "partial": "alleen markings of signals",
+        "missing": "geen tag"
+      }
     },
     "footways": {
       "title": "Samenstelling van de voetpaden",

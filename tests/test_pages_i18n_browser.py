@@ -28,6 +28,7 @@ STATS = {
         "crossing": {"uncontrolled": 6000, "traffic_signals": 1200, "unmarked": 1400, "marked": 50, "other": 10, "absent": 340},
         "markings": {"zebra": 7200, "no": 800, "yes": 20, "other": 5, "absent": 975},
         "signals": {"yes": 1150, "no": 6300, "other": 0, "absent": 1550},
+        "status": {"complete": 7400, "legacy": 1300, "partial": 50, "missing": 250}, "complete_pct": 82.22,
         "with_crossing": 8660, "with_crossing_pct": 96.22,
         "with_markings": 8025, "with_markings_pct": 89.17,
         "with_signals": 7450, "with_signals_pct": 82.78,
@@ -80,6 +81,8 @@ def _crossing_tags(step):
     return {
         "crossing_values": {"uncontrolled": 6000 + step, "traffic_signals": 1200, "unmarked": 1400,
                             "marked": 50, "other": 10, "absent": 340 - step},
+        "crossing_status": {"complete": 7400 + step, "legacy": 1300 - step, "partial": 50, "missing": 250},
+        "crossing_complete_pct": 82.2 + step / 100,
         "crossing_value_pct": 96.2 + step / 100, "crossing_markings_pct": 89.1, "crossing_signals_pct": 82.7,
     }
 
