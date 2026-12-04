@@ -957,29 +957,31 @@ def test_skipped_streets_are_left_out_until_shown_again(session, fake):
     wait_selected(s.page, 101)
 
 
-def test_the_panel_can_be_docked_left_or_at_the_bottom_and_stays_there(session, fake):
+def test_the_panel_opens_on_the_left_and_can_be_moved_right_or_to_the_bottom(session, fake):
     fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
     s = session()
     wait_candidates(s.page, 1)
     box = lambda: s.page.evaluate("(() => { const r = document.getElementById('edit-dock').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })()")
-    assert box()[0] > 700
-    s.page.click('#edit-dock-position [data-dock="left"]')
-    assert s.page.get_attribute("#edit-dock", "data-position") == "left"
-    assert box()[2] < 400
-    assert s.page.evaluate("document.getElementById('header').classList.contains('closed')")
-    assert s.page.evaluate("localStorage.getItem('bpn.dockPosition')") == "left"
-    s.page.reload()
-    wait_candidates(s.page, 1)
     assert s.page.get_attribute("#edit-dock", "data-position") == "left"
     assert s.page.get_attribute('#edit-dock-position [data-dock="left"]', "aria-pressed") == "true"
+    assert box()[2] < 400
+    assert s.page.evaluate("document.getElementById('header').classList.contains('closed')")
+    s.page.click('#edit-dock-position [data-dock="right"]')
+    assert s.page.get_attribute("#edit-dock", "data-position") == "right"
+    assert box()[0] > 700
+    assert s.page.evaluate("localStorage.getItem('bpn.dockPosition')") == "right"
+    s.page.reload()
+    wait_candidates(s.page, 1)
+    assert s.page.get_attribute("#edit-dock", "data-position") == "right"
+    assert s.page.get_attribute('#edit-dock-position [data-dock="right"]', "aria-pressed") == "true"
     s.page.click('#edit-dock-position [data-dock="bottom"]')
     left, top, right, bottom = box()
     assert top > 300 and 200 < left and right < 934
     basemap = s.page.evaluate("document.getElementById('basemap-control').getBoundingClientRect().right")
     assert left > basemap
-    s.page.focus('#edit-dock-position [data-dock="right"]')
+    s.page.focus('#edit-dock-position [data-dock="left"]')
     s.page.keyboard.press("Enter")
-    assert s.page.get_attribute("#edit-dock", "data-position") == "right"
+    assert s.page.get_attribute("#edit-dock", "data-position") == "left"
 
 
 @pytest.mark.parametrize("position", ["right", "left", "bottom"])
@@ -1009,7 +1011,7 @@ def test_a_way_hidden_under_the_panel_is_brought_into_view(session, fake, positi
 
 
 def test_a_visible_way_does_not_move_the_map(session, fake):
-    fake.add_way(101, line_at(CENTER, dx=-0.0004), street("Rue Visible", "Zichtbaarstraat"))
+    fake.add_way(101, line_at(CENTER, dx=0.0004), street("Rue Visible", "Zichtbaarstraat"))
     s = session()
     wait_candidates(s.page, 1)
     before = s.page.evaluate("location.hash")
@@ -1056,8 +1058,12 @@ def whole_way_inside(page, coords):
       const dock = document.getElementById('edit-dock');
       const r = dock.getBoundingClientRect();
       const c = m.getCanvas();
-      const right = dock.classList.contains('open') ? r.left : c.clientWidth;
-      return {json.dumps(coords)}.every(p => {{ const q = m.project(p); return q.x >= 0 && q.y >= 0 && q.x <= right && q.y <= c.clientHeight; }});""")
+      const open = dock.classList.contains('open');
+      const pos = dock.dataset.position;
+      const left = open && pos === 'left' ? r.right : 0;
+      const right = open && pos === 'right' ? r.left : c.clientWidth;
+      const bottom = open && pos === 'bottom' ? r.top : c.clientHeight;
+      return {json.dumps(coords)}.every(p => {{ const q = m.project(p); return q.x >= left && q.y >= 0 && q.x <= right && q.y <= bottom; }});""")
 
 
 def test_a_long_street_seen_whole_once_can_then_be_edited_zoomed_in(session, fake):

@@ -1,12 +1,13 @@
 export const DOCK_POSITIONS = Object.freeze(["right", "left", "bottom"]);
 export const DOCK_KEY = "bpn.dockPosition";
+export const DEFAULT_DOCK = "left";
 
 export function readDockPosition(storage) {
   try {
     const value = storage.getItem(DOCK_KEY);
-    return DOCK_POSITIONS.includes(value) ? value : "right";
+    return DOCK_POSITIONS.includes(value) ? value : DEFAULT_DOCK;
   } catch {
-    return "right";
+    return DEFAULT_DOCK;
   }
 }
 

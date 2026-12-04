@@ -116,7 +116,7 @@
   <div id="legend-content"></div>
 </div>
 {% if edit_env %}
-<aside id="edit-dock" class="open" data-position="right" hidden aria-labelledby="edit-panel-title">
+<aside id="edit-dock" class="open" data-position="left" hidden aria-labelledby="edit-panel-title">
   <div class="edit-dock-bar">
     <button id="edit-dock-toggle" type="button" aria-expanded="true" aria-controls="edit-panel">
       <span id="edit-panel-title">{{ t("edit.panel.title") }}</span>
@@ -125,13 +125,13 @@
       </svg>
     </button>
     <div id="edit-dock-position" role="group" aria-label="{{ t("edit.dock.position") }}">
-      <button type="button" data-dock="left" aria-pressed="false" aria-label="{{ t("edit.dock.left") }}" title="{{ t("edit.dock.left") }}">
+      <button type="button" data-dock="left" aria-pressed="true" aria-label="{{ t("edit.dock.left") }}" title="{{ t("edit.dock.left") }}">
         <svg aria-hidden="true" viewBox="0 0 20 14"><rect x="0.75" y="0.75" width="18.5" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="2.5" width="5" height="9" rx="1" fill="currentColor"/></svg>
       </button>
       <button type="button" data-dock="bottom" aria-pressed="false" aria-label="{{ t("edit.dock.bottom") }}" title="{{ t("edit.dock.bottom") }}">
         <svg aria-hidden="true" viewBox="0 0 20 14"><rect x="0.75" y="0.75" width="18.5" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="2.5" y="7.5" width="15" height="4" rx="1" fill="currentColor"/></svg>
       </button>
-      <button type="button" data-dock="right" aria-pressed="true" aria-label="{{ t("edit.dock.right") }}" title="{{ t("edit.dock.right") }}">
+      <button type="button" data-dock="right" aria-pressed="false" aria-label="{{ t("edit.dock.right") }}" title="{{ t("edit.dock.right") }}">
         <svg aria-hidden="true" viewBox="0 0 20 14"><rect x="0.75" y="0.75" width="18.5" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="12.5" y="2.5" width="5" height="9" rx="1" fill="currentColor"/></svg>
       </button>
     </div>
