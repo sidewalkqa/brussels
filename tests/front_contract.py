@@ -7,6 +7,19 @@ import build_site
 ROOT = Path(__file__).resolve().parent.parent
 
 STATS_HTML_PATHS = frozenset({
+    "crossing_tags.complete_pct",
+    "crossing_tags.crossing",
+    "crossing_tags.markings",
+    "crossing_tags.nodes",
+    "crossing_tags.signals",
+    "crossing_tags.status.complete",
+    "crossing_tags.status.legacy",
+    "crossing_tags.status.missing",
+    "crossing_tags.status.partial",
+    "crossing_tags.with_markings",
+    "crossing_tags.with_markings_pct",
+    "crossing_tags.with_signals",
+    "crossing_tags.with_signals_pct",
     "graph.edges",
     "graph.nodes",
     "missing_crossings.crossing_continuous",
@@ -54,7 +67,8 @@ STATS_HTML_PATHS = frozenset({
 APP_STATS_PATHS = frozenset()
 
 HISTORY_PATHS = frozenset({
-    "crossing_continuous", "crossing_nodes", "crossing_tagged_pct", "cycleway_km",
+    "crossing_complete_pct", "crossing_continuous", "crossing_markings_pct", "crossing_nodes",
+    "crossing_signals_pct", "crossing_status", "crossing_tagged_pct", "cycleway_km",
     "footway_crossing", "footway_link", "footway_no_subtag", "footway_other",
     "footway_sidewalk", "footway_smoothness_pct", "footway_surface_pct",
     "footway_traffic_island", "footway_ways", "km_by_highway", "ped_km", "road_km",

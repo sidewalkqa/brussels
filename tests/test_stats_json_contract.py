@@ -4,6 +4,7 @@ import math
 import pytest
 
 from build_graph import build_graph
+from crossing_tag_stats import compute_crossing_tag_stats
 from clean_osm import clean_osm
 from detect_missing_crossings import detect_missing_crossings
 from export import compute_graph_stats, compute_network_stats, save_stats, undirected_edge_groups
@@ -62,6 +63,7 @@ def _build_stats(tmp_path, monkeypatch, populated: bool) -> dict:
         ),
         sidewalk_gap_stats=detect_sidewalk_gaps("roads.geojson", "footways.geojson"),
         sidewalk_road_stats=export_sidewalk_roads("roads.geojson"),
+        crossing_tag_stats=compute_crossing_tag_stats("highways.geojson"),
         missing_crossing_stats=detect_missing_crossings(
             highways_geojson_path="highways.geojson",
             footways_geojson_path="footways.geojson",

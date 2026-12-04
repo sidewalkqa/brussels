@@ -30,6 +30,7 @@ from export_sidewalk_roads import export_sidewalk_roads
 from detect_missing_crossings import detect_missing_crossings
 from detect_footway_connectivity import detect_footway_connectivity_candidates
 from detect_tactile_paving_issues import detect_tactile_paving_issues
+from crossing_tag_stats import compute_crossing_tag_stats
 from timing import step, print_summary
 
 ANALYSIS_BOUNDARY_PATH = "analysis_boundary.poly"
@@ -109,6 +110,9 @@ def main() -> None:
             boundary=boundary,
         )
 
+    with step("compute_crossing_tag_stats"):
+        crossing_tag_stats = compute_crossing_tag_stats("highways.geojson", boundary=boundary)
+
     with step("detect_footway_connectivity_candidates"):
         footway_connectivity_stats = detect_footway_connectivity_candidates(
             "sidewalk_footways_raw.geojson",
@@ -137,6 +141,7 @@ def main() -> None:
         sidewalk_gap_stats=sidewalk_gap_stats,
         sidewalk_road_stats=sidewalk_road_stats,
         missing_crossing_stats=missing_crossing_stats,
+        crossing_tag_stats=crossing_tag_stats,
         footway_connectivity_stats=footway_connectivity_stats,
         tactile_paving_stats=tactile_paving_stats,
         network_stats=network_stats,

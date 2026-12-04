@@ -11,6 +11,7 @@ from collections import defaultdict
 from pyproj import Transformer
 
 from config import PED_HIGHWAY_TYPES
+from crossing_tags import CrossingTagCounter, history_fields
 from sidewalk_tags import (
     CATEGORY_NO,
     CATEGORY_PARTIAL,
@@ -47,10 +48,8 @@ class _BrusselsStatsHandler:
 
         self.n_crossing_nodes        = 0
         self.n_crossing_continuous   = 0
-        self.n_crossing_marked       = 0
-        self.n_crossing_unmarked     = 0
-        self.n_crossing_signals      = 0
         self.n_crossing_with_tactile = 0
+        self.crossing_tags           = CrossingTagCounter()
         self.n_elevator_nodes        = 0
 
         self.n_footway_ways        = 0
@@ -92,13 +91,7 @@ class _BrusselsStatsHandler:
             self.n_crossing_nodes += 1
             if tags.get("crossing:continuous") == "yes":
                 self.n_crossing_continuous += 1
-            xing = tags.get("crossing", "")
-            if xing == "marked":
-                self.n_crossing_marked += 1
-            elif xing == "unmarked":
-                self.n_crossing_unmarked += 1
-            elif xing == "traffic_signals":
-                self.n_crossing_signals += 1
+            self.crossing_tags.add(tags)
             if tags.get("tactile_paving") in ("yes", "contrasted", "primitive"):
                 self.n_crossing_with_tactile += 1
         if tags.get("highway") == "elevator" or tags.get("amenity") == "elevator":
@@ -203,10 +196,8 @@ def _build_record(date_iso: str, h: _BrusselsStatsHandler) -> dict:
         "cycleway_km":      round(cyc_km, 1),
         "crossing_nodes":         h.n_crossing_nodes,
         "crossing_continuous":    h.n_crossing_continuous,
-        "crossing_marked":        h.n_crossing_marked,
-        "crossing_unmarked":      h.n_crossing_unmarked,
-        "crossing_signals":       h.n_crossing_signals,
         "crossing_with_tactile":  h.n_crossing_with_tactile,
+        **history_fields(h.crossing_tags),
         "elevator_nodes":         h.n_elevator_nodes,
         "footway_ways":          h.n_footway_ways,
         "footway_sidewalk":      h.n_footway_sidewalk,

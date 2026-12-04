@@ -269,6 +269,28 @@
       "excluded": "Op een uitgesloten way",
       "chart": "Toestand van de oversteekplaatsen"
     },
+    "crossingTags": {
+      "title": "Tags op oversteekknopen",
+      "intro": "crossing=* is verouderd ten gunste van crossing:markings=* en crossing:signals=*. Een oversteekplaats is volledig wanneer ze beide tags heeft, met of zonder crossing=*. Dit meet de documentatie: een ontbrekende tag betekent dat de informatie in OSM ontbreekt, niet dat de oversteekplaats slecht is aangelegd.",
+      "nodes": "Oversteekknopen",
+      "complete": "Volledige oversteekplaatsen",
+      "withTag": "{{tag}} ingevuld",
+      "ofNodes": "{{tagged}} van {{total}} knopen",
+      "toComplete": "Aan te vullen",
+      "toCompleteSub": "crossing:markings=* of crossing:signals=* ontbreekt",
+      "statusChart": "Toestand van de tags",
+      "chart": "Waarden van {{tag}}",
+      "legacyChart": "Oude tag crossing=* (verouderd)",
+      "noLegacyTag": "zonder crossing=*",
+      "other": "andere waarde",
+      "absent": "niet ingevuld",
+      "status": {
+        "complete": "volledig (markings + signals)",
+        "legacy": "crossing=* om te zetten",
+        "partial": "alleen markings of signals",
+        "missing": "geen tag"
+      }
+    },
     "network": {
       "title": "Netwerk",
       "totalLength": "Totale lengte",
@@ -377,6 +399,22 @@
       "xingSubtitle": "Een oversteekplaats is correct gekarteerd wanneer ze zowel een knoop highway=crossing als een way footway=crossing heeft. Het verschil tussen beide curves geeft het aantal nog te vervolledigen oversteekplaatsen.",
       "accTitle": "Toegankelijkheid: aanvullende tags",
       "accSubtitle": "% voetpaden met surface=*, % voetpaden met smoothness=*, % oversteekplaatsen met tactile_paving=*."
+    },
+    "crossingTags": {
+      "title": "Tags op oversteekknopen",
+      "pctTitle": "Oversteekplaatsen: ingevulde tags",
+      "pctSubtitle": "% van de highway=crossing-knopen die volledig zijn (crossing:markings=* en crossing:signals=*), en het aandeel van elk van die twee tags. crossing=* is verouderd en telt niet mee.",
+      "valuesTitle": "Toestand van de tags op {{date}}",
+      "valuesTitleUndated": "Toestand van de tags",
+      "valuesSubtitle": "Verdeling van de highway=crossing-knopen volgens de tags die ze dragen, voor het meest recente punt van de gekozen periode.",
+      "noData": "Toestand van de tags nog niet beschikbaar voor {{date}}. Ze verschijnt zodra de geschiedenis opnieuw berekend is.",
+      "noHistory": "Nog geen gegevens over deze tags in de geschiedenis. Ze verschijnen zodra de geschiedenis opnieuw berekend is.",
+      "status": {
+        "complete": "volledig (markings + signals)",
+        "legacy": "crossing=* om te zetten",
+        "partial": "alleen markings of signals",
+        "missing": "geen tag"
+      }
     },
     "footways": {
       "title": "Samenstelling van de voetpaden",

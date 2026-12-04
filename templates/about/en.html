@@ -84,6 +84,9 @@
   <p>
     The Trends page also tracks the presence of <code>surface</code> and <code>smoothness</code> on footways and of <code>tactile_paving</code> on crossings.
   </p>
+  <p>
+    Both pages also track the tags on <code>highway=crossing</code> nodes in the Region. <code>crossing</code> is deprecated in favour of <code>crossing:markings</code> and <code>crossing:signals</code>: a node is complete when it has both tags, or <code>crossing=no</code> or <code>crossing=informal</code>, which remain valid. A node with only <code>crossing</code> needs migrating. These shares are not part of the completeness score.
+  </p>
 
   <h2 id="contributing">Contributing</h2>
   <ol>

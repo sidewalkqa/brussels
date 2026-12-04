@@ -269,6 +269,28 @@
       "excluded": "Sur un way exclu",
       "chart": "État des traversées"
     },
+    "crossingTags": {
+      "title": "Tags des nœuds de traversée",
+      "intro": "crossing=* est déprécié au profit de crossing:markings=* et crossing:signals=*. Une traversée est complète quand elle porte ces deux tags, avec ou sans crossing=*. C'est une mesure de documentation : un tag absent signifie que l'information manque dans OSM, pas que la traversée est mal aménagée.",
+      "nodes": "Nœuds de traversée",
+      "complete": "Traversées complètes",
+      "withTag": "{{tag}} renseigné",
+      "ofNodes": "{{tagged}} nœuds sur {{total}}",
+      "toComplete": "À compléter",
+      "toCompleteSub": "il manque crossing:markings=* ou crossing:signals=*",
+      "statusChart": "État des tags",
+      "chart": "Valeurs de {{tag}}",
+      "legacyChart": "Ancien tag crossing=* (déprécié)",
+      "noLegacyTag": "sans crossing=*",
+      "other": "autre valeur",
+      "absent": "non renseigné",
+      "status": {
+        "complete": "complète (markings + signals)",
+        "legacy": "crossing=* à migrer",
+        "partial": "markings ou signals seul",
+        "missing": "aucun tag"
+      }
+    },
     "network": {
       "title": "Réseau",
       "totalLength": "Longueur totale",
@@ -377,6 +399,22 @@
       "xingSubtitle": "Une traversée est correctement cartographiée quand elle a à la fois un nœud highway=crossing et un way footway=crossing. L'écart entre les deux courbes donne le nombre de traversées à compléter.",
       "accTitle": "Accessibilité : tags annexes",
       "accSubtitle": "% de chemins piétons avec surface=*, % de chemins piétons avec smoothness=*, % de traversées avec tactile_paving=*."
+    },
+    "crossingTags": {
+      "title": "Tags des nœuds de traversée",
+      "pctTitle": "Traversées : tags renseignés",
+      "pctSubtitle": "% de nœuds highway=crossing complets (crossing:markings=* et crossing:signals=*), et part de chacun de ces deux tags. crossing=* est déprécié et n'entre pas dans le calcul.",
+      "valuesTitle": "État des tags au {{date}}",
+      "valuesTitleUndated": "État des tags",
+      "valuesSubtitle": "Répartition des nœuds highway=crossing selon les tags présents, pour le dernier point de la période choisie.",
+      "noData": "État des tags pas encore disponible pour le {{date}}. Il apparaîtra quand l'historique aura été recalculé.",
+      "noHistory": "Pas encore de données sur ces tags dans l'historique. Elles apparaîtront quand l'historique aura été recalculé.",
+      "status": {
+        "complete": "complète (markings + signals)",
+        "legacy": "crossing=* à migrer",
+        "partial": "markings ou signals seul",
+        "missing": "aucun tag"
+      }
     },
     "footways": {
       "title": "Composition des chemins piétons",
