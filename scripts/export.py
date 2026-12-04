@@ -209,6 +209,7 @@ def save_stats(
     sidewalk_gap_stats: dict | None = None,
     sidewalk_road_stats: dict | None = None,
     missing_crossing_stats: dict | None = None,
+    crossing_tag_stats: dict | None = None,
     footway_connectivity_stats: dict | None = None,
     tactile_paving_stats: dict | None = None,
     network_stats: dict | None = None,
@@ -246,6 +247,8 @@ def save_stats(
         stats["sidewalk_roads"] = sidewalk_road_stats
     if missing_crossing_stats:
         stats["missing_crossings"] = missing_crossing_stats
+    if crossing_tag_stats is not None:
+        stats["crossing_tags"] = crossing_tag_stats
     if footway_connectivity_stats:
         stats["footway_connectivity_candidates"] = footway_connectivity_stats
     if tactile_paving_stats:

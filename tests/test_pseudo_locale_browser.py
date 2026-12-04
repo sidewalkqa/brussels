@@ -112,7 +112,7 @@ TAG_WORDS = frozenset({
     "footway", "pedestrian", "path", "living_street", "steps", "elevator", "track", "bridleway", "platform",
     "corridor", "cycleway", "residential", "tertiary", "secondary", "primary", "unclassified", "service",
     "sidewalk", "crossing", "link", "traffic_island", "separate", "yes", "both", "no", "highway", "surface",
-    "asphalt", "foot",
+    "asphalt", "foot", "uncontrolled", "unmarked", "marked", "zebra",
 })
 UNITS = frozenset({"km", "m", "s", "ms", "pts", "ways", "zoom"})
 MONTHS = frozenset({"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec"})

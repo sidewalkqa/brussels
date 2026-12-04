@@ -269,6 +269,16 @@
       "excluded": "Op een uitgesloten way",
       "chart": "Toestand van de oversteekplaatsen"
     },
+    "crossingTags": {
+      "title": "Tags op oversteekknopen",
+      "intro": "Aandeel van de highway=crossing-knopen in het Gewest dat elke tag draagt. Dit meet de documentatie: een ontbrekende waarde betekent dat de informatie in OSM ontbreekt, niet dat de oversteekplaats slecht is aangelegd.",
+      "nodes": "Oversteekknopen",
+      "withTag": "{{tag}} ingevuld",
+      "ofNodes": "{{tagged}} van {{total}} knopen",
+      "chart": "Waarden van {{tag}}",
+      "other": "andere waarde",
+      "absent": "niet ingevuld"
+    },
     "network": {
       "title": "Netwerk",
       "totalLength": "Totale lengte",
@@ -377,6 +387,18 @@
       "xingSubtitle": "Een oversteekplaats is correct gekarteerd wanneer ze zowel een knoop highway=crossing als een way footway=crossing heeft. Het verschil tussen beide curves geeft het aantal nog te vervolledigen oversteekplaatsen.",
       "accTitle": "Toegankelijkheid: aanvullende tags",
       "accSubtitle": "% voetpaden met surface=*, % voetpaden met smoothness=*, % oversteekplaatsen met tactile_paving=*."
+    },
+    "crossingTags": {
+      "title": "Tags op oversteekknopen",
+      "pctTitle": "Oversteekplaatsen: ingevulde tags",
+      "pctSubtitle": "% van de highway=crossing-knopen met crossing=*, crossing:markings=* en crossing:signals=*. Dit meet de documentatie, niet de oversteekplaatsen zelf.",
+      "valuesTitle": "Waarden van crossing=* op {{date}}",
+      "valuesTitleUndated": "Waarden van crossing=*",
+      "valuesSubtitle": "Verdeling van de highway=crossing-knopen volgens crossing=*, voor het meest recente punt van de gekozen periode.",
+      "noData": "Verdeling van crossing=* nog niet beschikbaar voor {{date}}. Ze verschijnt zodra de geschiedenis opnieuw berekend is.",
+      "noHistory": "Nog geen gegevens over deze tags in de geschiedenis. Ze verschijnen zodra de geschiedenis opnieuw berekend is.",
+      "other": "andere waarde",
+      "absent": "niet ingevuld"
     },
     "footways": {
       "title": "Samenstelling van de voetpaden",

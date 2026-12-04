@@ -28,6 +28,15 @@ const SW_L = {
   unknown: i18n.t('stats.sidewalk.unknown'),
 };
 
+const XING_TAGS = [
+  { key: 'crossing', tag: 'crossing=*', values: ['uncontrolled', 'traffic_signals', 'unmarked', 'marked', 'other', 'absent'] },
+  { key: 'markings', tag: 'crossing:markings=*', values: ['zebra', 'no', 'yes', 'other', 'absent'] },
+  { key: 'signals', tag: 'crossing:signals=*', values: ['yes', 'no', 'other', 'absent'] },
+];
+const XING_PALETTE = [C.cyan, C.purple, C.orange, C.blue];
+const xingColor = (values, k) => k === 'other' ? C.gray : k === 'absent' ? '#ddd' : XING_PALETTE[values.indexOf(k) % XING_PALETTE.length];
+const xingLabel = k => k === 'other' ? i18n.t('stats.crossingTags.other') : k === 'absent' ? i18n.t('stats.crossingTags.absent') : k;
+
 const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 const TWO_DECIMALS = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
 const fmt = v => v != null ? i18n.number(v) : '—';
@@ -197,6 +206,37 @@ function render(s) {
             <h3>${i18n.t('stats.crossings.chart')}</h3>
             <div class="chart-wrap"><canvas id="c-mc"></canvas></div>
           </div>
+        </div>
+      </div>`;
+  }
+
+  const ct = s.crossing_tags || {};
+  if (ct.nodes != null) {
+    const pctOf = { crossing: ct.with_crossing_pct, markings: ct.with_markings_pct, signals: ct.with_signals_pct };
+    const countOf = { crossing: ct.with_crossing, markings: ct.with_markings, signals: ct.with_signals };
+    el.innerHTML += html`
+      <div class="section">
+        <div class="section-title">${i18n.t('stats.crossingTags.title')}</div>
+        <div class="section-intro">${i18n.t('stats.crossingTags.intro')}</div>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">${i18n.t('stats.crossingTags.nodes')}</div>
+            <div class="kpi-val">${fmt(ct.nodes)}</div>
+            <div class="kpi-sub">highway=crossing</div>
+          </div>
+          ${XING_TAGS.map(t => html`
+          <div class="kpi">
+            <div class="kpi-label">${i18n.t('stats.crossingTags.withTag', { tag: t.tag })}</div>
+            <div class="kpi-val">${fpct(pctOf[t.key])}</div>
+            <div class="kpi-sub">${i18n.t('stats.crossingTags.ofNodes', { tagged: fmt(countOf[t.key]), total: fmt(ct.nodes) })}</div>
+          </div>`)}
+        </div>
+        <div class="charts">
+          ${XING_TAGS.map(t => html`
+          <div class="chart-card">
+            <h3>${i18n.t('stats.crossingTags.chart', { tag: t.tag })}</h3>
+            <div class="chart-wrap"><canvas id="c-xing-${t.key}"></canvas></div>
+          </div>`)}
         </div>
       </div>`;
   }
@@ -396,6 +436,31 @@ function renderCharts(s) {
           }],
         },
         options: { ...dOpts, plugins: { ...dOpts.plugins, tooltip: { callbacks: { label: c => tooltip(c.label, fmt(c.raw)) } } } },
+      });
+    }
+  }
+
+  const ct = s.crossing_tags || {};
+  if (ct.nodes != null) {
+    const ctCrossing = ct.crossing || {};
+    const ctMarkings = ct.markings || {};
+    const ctSignals = ct.signals || {};
+    const byKey = { crossing: ctCrossing, markings: ctMarkings, signals: ctSignals };
+    for (const t of XING_TAGS) {
+      const ctx = document.getElementById(`c-xing-${t.key}`);
+      if (!ctx) continue;
+      const counts = byKey[t.key];
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: t.values.map(xingLabel),
+          datasets: [{
+            data: t.values.map(k => counts[k] || 0),
+            backgroundColor: t.values.map(k => xingColor(t.values, k)),
+            borderWidth: 0,
+          }],
+        },
+        options: { ...dOpts, plugins: { ...dOpts.plugins, tooltip: { callbacks: { label: c => tooltip(c.label, `${fmt(c.raw)} (${fpct(ct.nodes > 0 ? c.raw / ct.nodes * 100 : 0)})`) } } } },
       });
     }
   }

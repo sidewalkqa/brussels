@@ -27,9 +27,10 @@ def test_empty_snapshot_has_every_key_at_zero():
     record = _record()
     assert record["date"] == "2026-11-01"
     assert HISTORY_PATHS <= set(record)
-    for key in HISTORY_PATHS - {"km_by_highway"}:
+    for key in HISTORY_PATHS - {"km_by_highway", "crossing_values"}:
         assert record[key] == 0, key
     assert record["km_by_highway"] == {}
+    assert set(record["crossing_values"].values()) == {0}
 
 
 def test_pedestrian_km_follows_config_types():
@@ -79,9 +80,13 @@ def test_crossing_nodes():
         _way({"highway": "footway", "footway": "crossing"}, length_m=10.0),
     )
     assert record["crossing_nodes"] == 4
-    assert record["crossing_marked"] == 1
-    assert record["crossing_unmarked"] == 1
-    assert record["crossing_signals"] == 1
+    assert record["crossing_values"] == {
+        "uncontrolled": 0, "traffic_signals": 1, "unmarked": 1, "marked": 1, "other": 0, "absent": 1,
+    }
+    assert record["crossing_with_value"] == 3
+    assert record["crossing_value_pct"] == 75.0
+    assert record["crossing_markings_pct"] == 0.0
+    assert record["crossing_signals_pct"] == 0.0
     assert record["crossing_continuous"] == 1
     assert record["crossing_with_tactile"] == 2
     assert record["tactile_paving_pct"] == 50.0
@@ -117,3 +122,25 @@ def test_ignored_geometries(geometry):
     h = _BrusselsStatsHandler()
     h.process_feature({"geometry": geometry, "properties": {"highway": "footway"}})
     assert _build_record("2026-11-01", h)["footway_ways"] == 0
+
+
+def test_crossing_markings_and_signals():
+    record = _record(
+        _node({"highway": "crossing", "crossing": "uncontrolled",
+               "crossing:markings": "zebra", "crossing:signals": "no"}),
+        _node({"highway": "crossing", "crossing": "traffic_signals",
+               "crossing:markings": "zebra", "crossing:signals": "yes"}),
+        _node({"highway": "crossing", "crossing": "Informal", "crossing:markings": "dashes;zebra"}),
+        _node({"highway": "crossing"}),
+        _node({"highway": "traffic_signals", "crossing": "uncontrolled", "crossing:markings": "zebra"}),
+    )
+    assert record["crossing_nodes"] == 4
+    assert record["crossing_values"] == {
+        "uncontrolled": 1, "traffic_signals": 1, "unmarked": 0, "marked": 0, "other": 1, "absent": 1,
+    }
+    assert record["crossing_markings_values"] == {"zebra": 2, "no": 0, "yes": 0, "other": 1, "absent": 1}
+    assert record["crossing_signals_values"] == {"yes": 1, "no": 1, "other": 0, "absent": 2}
+    assert record["crossing_with_markings"] == 3
+    assert record["crossing_with_signals"] == 2
+    assert record["crossing_markings_pct"] == 75.0
+    assert record["crossing_signals_pct"] == 50.0

@@ -23,6 +23,15 @@ STATS = {
         "crossing_nodes_found": 9000, "missing_crossing_way": 300, "missing_crossing_tag": 200,
         "wrong_crossing_tag": 50, "crossing_continuous": 120, "on_excluded_way": 80,
     },
+    "crossing_tags": {
+        "nodes": 9000,
+        "crossing": {"uncontrolled": 6000, "traffic_signals": 1200, "unmarked": 1400, "marked": 50, "other": 10, "absent": 340},
+        "markings": {"zebra": 7200, "no": 800, "yes": 20, "other": 5, "absent": 975},
+        "signals": {"yes": 1150, "no": 6300, "other": 0, "absent": 1550},
+        "with_crossing": 8660, "with_crossing_pct": 96.22,
+        "with_markings": 8025, "with_markings_pct": 89.17,
+        "with_signals": 7450, "with_signals_pct": 82.78,
+    },
     "od_sampling": {"od_points": 5000},
     "routing": {"avg_distance_m": 1234.5, "routed_trips": 25000, "routing_time_s": 42.3},
     "sidewalk_gaps": {
@@ -61,6 +70,17 @@ def _entry(date, kind, step):
         "road_ways": 15000, "road_sidewalk_separate": 4000, "road_sidewalk_yes_or_both": 3000,
         "road_sidewalk_partial": 1500, "road_sidewalk_no_explicit": 500,
         "road_sidewalk_by_type": by_type,
+        **_crossing_tags(step),
+    }
+
+
+def _crossing_tags(step):
+    if step < 5:
+        return {}
+    return {
+        "crossing_values": {"uncontrolled": 6000 + step, "traffic_signals": 1200, "unmarked": 1400,
+                            "marked": 50, "other": 10, "absent": 340 - step},
+        "crossing_value_pct": 96.2 + step / 100, "crossing_markings_pct": 89.1, "crossing_signals_pct": 82.7,
     }
 
 

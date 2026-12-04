@@ -177,6 +177,25 @@ function render(data) {
 
   el.innerHTML += html`
     <div class="section">
+      <div class="section-title">${i18n.t('evolution.crossingTags.title')}</div>
+
+      <div class="chart-card">
+        <h3>${i18n.t('evolution.crossingTags.pctTitle')}</h3>
+        <div class="subtitle">${i18n.t('evolution.crossingTags.pctSubtitle')}</div>
+        <div class="chart-wrap" id="xing-tags-chartwrap"><canvas id="c-xing-tags"></canvas></div>
+        <p id="xing-tags-note" style="display:none; color:var(--text-muted); font-size:11px; padding: 8px 0 0;"></p>
+      </div>
+
+      <div class="chart-card">
+        <h3 id="xing-values-title">${i18n.t('evolution.crossingTags.valuesTitleUndated')}</h3>
+        <div class="subtitle">${i18n.t('evolution.crossingTags.valuesSubtitle')}</div>
+        <div class="chart-wrap" id="xing-values-chartwrap"><canvas id="c-xing-values"></canvas></div>
+        <p id="xing-values-note" style="display:none; color:var(--text-muted); font-size:11px; padding: 8px 0 0;"></p>
+      </div>
+    </div>`;
+
+  el.innerHTML += html`
+    <div class="section">
       <div class="section-title">${i18n.t('evolution.footways.title')}</div>
 
       <div class="chart-card">
@@ -213,6 +232,10 @@ function render(data) {
     setupPeriodControls(data);
   });
 }
+
+const XING_VALUE_KEYS = ['uncontrolled', 'traffic_signals', 'unmarked', 'marked', 'other', 'absent'];
+const XING_VALUE_COLORS = [C.cyan, C.purple, C.orange, C.blue, C.gray, '#ddd'];
+const xingValueLabel = k => k === 'other' ? i18n.t('evolution.crossingTags.other') : k === 'absent' ? i18n.t('evolution.crossingTags.absent') : k;
 
 const PED_TYPES = ['footway', 'pedestrian', 'path', 'living_street', 'steps', 'elevator', 'track', 'bridleway', 'platform', 'corridor'];
 
@@ -408,6 +431,7 @@ function applyPeriod(data, minDate, maxDate) {
   renderDeltas(filtered[0], filtered[filtered.length - 1]);
   renderCharts(filtered, labels, !isFullRange);
   renderSidewalkByType(filtered[filtered.length - 1]);
+  renderCrossingValues(filtered[filtered.length - 1]);
 }
 
 function makeChart(id, config) {
@@ -600,6 +624,35 @@ function renderCharts(data, labels, zoomed = false) {
     options: lineOpts({ zoomed }),
   });
 
+  const xingTagsWrap = document.getElementById('xing-tags-chartwrap');
+  const xingTagsNote = document.getElementById('xing-tags-note');
+  const xingValuePct = data.map(d => d.crossing_value_pct ?? null);
+  const xingMarkingsPct = data.map(d => d.crossing_markings_pct ?? null);
+  const xingSignalsPct = data.map(d => d.crossing_signals_pct ?? null);
+  const hasXingTags = xingValuePct.some(v => v != null);
+  if (xingTagsWrap && xingTagsNote) {
+    xingTagsWrap.style.display = hasXingTags ? '' : 'none';
+    xingTagsNote.style.display = hasXingTags ? 'none' : 'block';
+    xingTagsNote.textContent = hasXingTags ? '' : i18n.t('evolution.crossingTags.noHistory');
+  }
+  if (hasXingTags) {
+    makeChart('c-xing-tags', {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'crossing=*',          data: xingValuePct,    borderColor: C.cyan,   backgroundColor: C.cyan   + '22', fill: false, ...pointStyles(data, C.cyan) },
+          { label: 'crossing:markings=*', data: xingMarkingsPct, borderColor: C.purple, backgroundColor: C.purple + '22', fill: false, ...pointStyles(data, C.purple) },
+          { label: 'crossing:signals=*',  data: xingSignalsPct,  borderColor: C.blue,   backgroundColor: C.blue   + '22', fill: false, ...pointStyles(data, C.blue) },
+        ],
+      },
+      options: lineOpts({ percent: true, zoomed }),
+    });
+  } else if (chartInstances['c-xing-tags']) {
+    chartInstances['c-xing-tags'].destroy();
+    delete chartInstances['c-xing-tags'];
+  }
+
   makeChart('c-acc', {
     type: 'line',
     data: {
@@ -741,6 +794,56 @@ function renderSidewalkByType(point) {
       scales: {
         x: { stacked: true, grid: { display: false } },
         y: { stacked: true, beginAtZero: true, max: 100, grid: { color: '#eee' }, title: { display: true, text: '%', font: { size: 10 } } },
+      },
+    },
+  });
+}
+
+function renderCrossingValues(entry) {
+  const wrap = document.getElementById('xing-values-chartwrap');
+  const note = document.getElementById('xing-values-note');
+  const title = document.getElementById('xing-values-title');
+  if (!wrap || !note || !title) return;
+
+  const values = entry && entry.crossing_values;
+  const total = XING_VALUE_KEYS.reduce((sum, k) => sum + ((values || {})[k] || 0), 0);
+
+  title.textContent = entry
+    ? i18n.t('evolution.crossingTags.valuesTitle', { date: fdate(entry.date) })
+    : i18n.t('evolution.crossingTags.valuesTitleUndated');
+
+  if (!values || total === 0) {
+    if (chartInstances['c-xing-values']) {
+      chartInstances['c-xing-values'].destroy();
+      delete chartInstances['c-xing-values'];
+    }
+    wrap.style.display = 'none';
+    note.style.display = 'block';
+    note.textContent = entry
+      ? i18n.t('evolution.crossingTags.noData', { date: fdate(entry.date) })
+      : i18n.t('evolution.crossingTags.noHistory');
+    return;
+  }
+
+  wrap.style.display = '';
+  note.style.display = 'none';
+
+  makeChart('c-xing-values', {
+    type: 'doughnut',
+    data: {
+      labels: XING_VALUE_KEYS.map(xingValueLabel),
+      datasets: [{
+        data: XING_VALUE_KEYS.map(k => values[k] || 0),
+        backgroundColor: XING_VALUE_COLORS,
+        borderWidth: 0,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right' },
+        tooltip: { callbacks: { label: c => tooltip(c.label, `${fmt(c.raw)} (${fpct(c.raw / total * 100)})`) } },
       },
     },
   });

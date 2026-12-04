@@ -269,6 +269,16 @@
       "excluded": "On an excluded way",
       "chart": "Crossing status"
     },
+    "crossingTags": {
+      "title": "Tags on crossing nodes",
+      "intro": "Share of the highway=crossing nodes in the Region that carry each tag. This measures documentation: a missing value means the information is missing from OSM, not that the crossing is badly built.",
+      "nodes": "Crossing nodes",
+      "withTag": "{{tag}} filled in",
+      "ofNodes": "{{tagged}} of {{total}} nodes",
+      "chart": "Values of {{tag}}",
+      "other": "other value",
+      "absent": "not filled in"
+    },
     "network": {
       "title": "Network",
       "totalLength": "Total length",
@@ -377,6 +387,18 @@
       "xingSubtitle": "A crossing is correctly mapped when it has both a highway=crossing node and a footway=crossing way. The gap between the two curves is the number of crossings left to complete.",
       "accTitle": "Accessibility: additional tags",
       "accSubtitle": "% of footways with surface, % of footways with smoothness, % of crossings with tactile_paving."
+    },
+    "crossingTags": {
+      "title": "Tags on crossing nodes",
+      "pctTitle": "Crossings: tags filled in",
+      "pctSubtitle": "% of highway=crossing nodes with crossing=*, crossing:markings=* and crossing:signals=*. This measures documentation, not the crossings themselves.",
+      "valuesTitle": "Values of crossing=* on {{date}}",
+      "valuesTitleUndated": "Values of crossing=*",
+      "valuesSubtitle": "Breakdown of highway=crossing nodes by crossing=*, for the latest point of the selected period.",
+      "noData": "Breakdown of crossing=* not yet available for {{date}}. It will appear once the history has been recomputed.",
+      "noHistory": "No data on these tags in the history yet. It will appear once the history has been recomputed.",
+      "other": "other value",
+      "absent": "not filled in"
     },
     "footways": {
       "title": "Footway composition",

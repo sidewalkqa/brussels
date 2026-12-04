@@ -269,6 +269,16 @@
       "excluded": "Sur un way exclu",
       "chart": "État des traversées"
     },
+    "crossingTags": {
+      "title": "Tags des nœuds de traversée",
+      "intro": "Part des nœuds highway=crossing de la Région qui portent chaque tag. C'est une mesure de documentation : une valeur absente signifie que l'information manque dans OSM, pas que la traversée est mal aménagée.",
+      "nodes": "Nœuds de traversée",
+      "withTag": "{{tag}} renseigné",
+      "ofNodes": "{{tagged}} nœuds sur {{total}}",
+      "chart": "Valeurs de {{tag}}",
+      "other": "autre valeur",
+      "absent": "non renseigné"
+    },
     "network": {
       "title": "Réseau",
       "totalLength": "Longueur totale",
@@ -377,6 +387,18 @@
       "xingSubtitle": "Une traversée est correctement cartographiée quand elle a à la fois un nœud highway=crossing et un way footway=crossing. L'écart entre les deux courbes donne le nombre de traversées à compléter.",
       "accTitle": "Accessibilité : tags annexes",
       "accSubtitle": "% de chemins piétons avec surface=*, % de chemins piétons avec smoothness=*, % de traversées avec tactile_paving=*."
+    },
+    "crossingTags": {
+      "title": "Tags des nœuds de traversée",
+      "pctTitle": "Traversées : tags renseignés",
+      "pctSubtitle": "% de nœuds highway=crossing avec crossing=*, crossing:markings=* et crossing:signals=*. Mesure de la documentation, pas de l'aménagement des traversées.",
+      "valuesTitle": "Valeurs de crossing=* au {{date}}",
+      "valuesTitleUndated": "Valeurs de crossing=*",
+      "valuesSubtitle": "Répartition des nœuds highway=crossing selon crossing=*, pour le dernier point de la période choisie.",
+      "noData": "Répartition de crossing=* pas encore disponible pour le {{date}}. Elle apparaîtra quand l'historique aura été recalculé.",
+      "noHistory": "Pas encore de données sur ces tags dans l'historique. Elles apparaîtront quand l'historique aura été recalculé.",
+      "other": "autre valeur",
+      "absent": "non renseigné"
     },
     "footways": {
       "title": "Composition des chemins piétons",
