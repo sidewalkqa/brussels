@@ -824,7 +824,7 @@ def test_each_changeset_carries_its_own_comment_and_reviewer_tags(session, fake)
         "Rue Sud/Zuidstraat - add sidewalk tags - vérifié sur place #test",
     ]
     tags = fake.creates[0]["tags"]
-    assert tags["created_by"].startswith("BrusselsPedestrianNetwork ")
+    assert tags["created_by"] == s.page.evaluate("import('/edit/env.js').then(m => `${m.APP_NAME} ${m.APP_VERSION}`)")
     assert tags["osm_api_js_version"] == "4.0.1"
     assert tags["source"] == "survey"
     assert tags["hashtags"] == "#test"
@@ -1946,7 +1946,8 @@ def test_every_api_call_names_this_app_and_never_osm_api_js(session, fake):
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
     sent = s.page.evaluate("window.__apiHeaders")
     expected = s.page.evaluate("import('/edit/env.js').then(m => m.USER_AGENT)")
-    assert expected.startswith("BrusselsPedestrianNetwork/") and "github.com/sidewalkqa/brussels" in expected
+    app = s.page.evaluate("import('/edit/env.js').then(m => `${m.APP_NAME}/${m.APP_VERSION}`)")
+    assert expected == f"{app} (+https://github.com/sidewalkqa/brussels)"
     kinds = {url.split("/api/0.6/")[1].split("?")[0].split(".")[0].split("/")[0] for url, _ in sent}
     assert {"user", "map", "way"} <= kinds, kinds
     assert all(ua == expected for _, ua in sent), sent
