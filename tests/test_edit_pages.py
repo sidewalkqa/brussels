@@ -250,8 +250,24 @@ def test_edit_allowlist_on_keeps_each_environment_to_its_own_uids():
     assert build_site.edit_access({"BPN_EDIT_ALLOWLIST": "on"}) == {"dev": {"restricted": True, "uids": []}, "prod": {"restricted": True, "uids": []}}
 
 
+def test_each_environment_has_its_own_allowlist_switch():
+    access = build_site.edit_access({"BPN_EDIT_ALLOWLIST_PROD": "on", "BPN_EDIT_ALLOWED_UIDS_PROD": "9001", "BPN_EDIT_ALLOWED_UIDS_DEV": "5"})
+    assert access == {"dev": {"restricted": False, "uids": []}, "prod": {"restricted": True, "uids": [9001]}}
+    access = build_site.edit_access({"BPN_EDIT_ALLOWLIST_DEV": "on", "BPN_EDIT_ALLOWLIST_PROD": "off", "BPN_EDIT_ALLOWED_UIDS_DEV": "5"})
+    assert access == {"dev": {"restricted": True, "uids": [5]}, "prod": {"restricted": False, "uids": []}}
+    assert build_site.edit_access_summary(access) == "edit allowlist: dev on, 1 uid(s); prod off"
+
+
+def test_an_environment_switch_overrides_the_shared_one_which_stays_the_fallback():
+    access = build_site.edit_access({"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWLIST_DEV": "off", "BPN_EDIT_ALLOWED_UIDS_PROD": "9001"})
+    assert access == {"dev": {"restricted": False, "uids": []}, "prod": {"restricted": True, "uids": [9001]}}
+    access = build_site.edit_access({"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWLIST_PROD": "  ", "BPN_EDIT_ALLOWED_UIDS_PROD": "9001"})
+    assert access["prod"] == {"restricted": True, "uids": [9001]}
+
+
 @pytest.mark.parametrize("environ, message", [
     ({"BPN_EDIT_ALLOWLIST": "maybe"}, "BPN_EDIT_ALLOWLIST"),
+    ({"BPN_EDIT_ALLOWLIST_PROD": "yes please"}, "BPN_EDIT_ALLOWLIST_PROD"),
     ({"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWED_UIDS_DEV": "12 abc"}, "BPN_EDIT_ALLOWED_UIDS_DEV"),
     ({"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWED_UIDS_PROD": "0"}, "BPN_EDIT_ALLOWED_UIDS_PROD"),
     ({"BPN_EDIT_ALLOWED_UIDS_DEV": "-4"}, "BPN_EDIT_ALLOWED_UIDS_DEV"),
@@ -273,7 +289,7 @@ def test_an_empty_list_with_the_allowlist_on_is_announced(tmp_path, monkeypatch,
     monkeypatch.delenv("BPN_EDIT_ALLOWED_UIDS_PROD", raising=False)
     assert build_site.main(["--out", str(tmp_path / "site")]) == 0
     out = capsys.readouterr()
-    assert "edit allowlist on: dev 1 uid(s), prod 0 uid(s)" in out.out
+    assert "edit allowlist: dev on, 1 uid(s); prod on, 0 uid(s)" in out.out
     assert "BPN_EDIT_ALLOWED_UIDS_PROD is empty" in out.err
 
 
@@ -299,5 +315,5 @@ def test_allowlist_reaches_each_edit_page_with_its_own_environment_uids(tmp_path
 def test_site_workflow_hands_the_repository_variables_to_the_build():
     workflow = (ROOT / ".github/workflows/site.yml").read_text(encoding="utf-8")
     step = workflow.split("- name: Render pages", 1)[1].split("- name:", 1)[0]
-    for var in ("BPN_EDIT_PROD", "BPN_EDIT_ALLOWLIST", "BPN_EDIT_ALLOWED_UIDS_DEV", "BPN_EDIT_ALLOWED_UIDS_PROD"):
+    for var in ("BPN_EDIT_PROD", "BPN_EDIT_ALLOWLIST", "BPN_EDIT_ALLOWLIST_DEV", "BPN_EDIT_ALLOWLIST_PROD", "BPN_EDIT_ALLOWED_UIDS_DEV", "BPN_EDIT_ALLOWED_UIDS_PROD"):
         assert f"{var}: ${{{{ vars.{var} }}}}" in step, var

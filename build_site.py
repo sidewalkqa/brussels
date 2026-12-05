@@ -75,6 +75,7 @@ EDIT_ENVS = {
 }
 EDIT_PROD_VAR = "BPN_EDIT_PROD"
 EDIT_ALLOWLIST_VAR = "BPN_EDIT_ALLOWLIST"
+EDIT_ALLOWLIST_VARS = {name: f"BPN_EDIT_ALLOWLIST_{name.upper()}" for name in EDIT_ENVS}
 EDIT_ALLOWED_UIDS_VARS = {name: f"BPN_EDIT_ALLOWED_UIDS_{name.upper()}" for name in EDIT_ENVS}
 SWITCH_ON = {"on", "true", "1", "yes"}
 SWITCH_OFF = {"", "off", "false", "0", "no"}
@@ -364,9 +365,12 @@ def parse_uids(name, value):
 
 def edit_access(environ=None):
     environ = os.environ if environ is None else environ
-    restricted = parse_switch(EDIT_ALLOWLIST_VAR, environ.get(EDIT_ALLOWLIST_VAR))
     access = {}
     for name, var in EDIT_ALLOWED_UIDS_VARS.items():
+        switch = EDIT_ALLOWLIST_VARS[name]
+        if not (environ.get(switch) or "").strip():
+            switch = EDIT_ALLOWLIST_VAR
+        restricted = parse_switch(switch, environ.get(switch))
         uids = parse_uids(var, environ.get(var))
         access[name] = {"restricted": restricted, "uids": uids if restricted else []}
     return access
@@ -378,10 +382,8 @@ def edit_prod_enabled(environ=None):
 
 
 def edit_access_summary(access):
-    if not any(spec["restricted"] for spec in access.values()):
-        return "edit allowlist off: any logged-in OSM account may send"
-    parts = [f"{name} {len(spec['uids'])} uid(s)" for name, spec in access.items()]
-    return "edit allowlist on: " + ", ".join(parts)
+    parts = [f"{name} on, {len(spec['uids'])} uid(s)" if spec["restricted"] else f"{name} off" for name, spec in access.items()]
+    return "edit allowlist: " + "; ".join(parts)
 
 
 def environment():
