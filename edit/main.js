@@ -9,7 +9,7 @@ import { createClient } from "./client.js";
 import { USER_AGENT, envFromDocument } from "./env.js";
 import { createLookTracker } from "./look.js";
 import { createPace } from "./pace.js";
-import { statusView } from "./panel.js";
+import { statusView } from "./views/status.js";
 import { createQueue } from "./queue.js";
 import { createReviewStore } from "./review.js";
 import { createSkipList } from "./skipped.js";

@@ -290,7 +290,7 @@ test("the map bbox is sent as west,south,east,north", async () => {
 });
 
 test("the way detail escapes live tag values and links to the environment's site", async () => {
-  const { detailView } = await load("panel.js");
+  const { detailView } = await load("views/detail.js");
   const out = String(detailView({
     kind: "way",
     editable: true,
@@ -304,7 +304,9 @@ test("the way detail escapes live tag values and links to the environment's site
 });
 
 test("the panel speaks every published language without a missing key", async () => {
-  const { authView, detailView, statusView } = await load("panel.js");
+  const { authView } = await load("views/auth.js");
+  const { detailView } = await load("views/detail.js");
+  const { statusView } = await load("views/status.js");
   for (const lang of ["en", "fr", "nl"]) {
     const warnings = [];
     const i18n = i18nFor(lang, warnings);
@@ -326,7 +328,7 @@ test("the panel speaks every published language without a missing key", async ()
 });
 
 test("a login started from another tab disables the button", async () => {
-  const { authView } = await load("panel.js");
+  const { authView } = await load("views/auth.js");
   assert.match(String(authView({ kind: "pending" }, i18nFor("fr"))), /data-edit-action="login" disabled/);
   const help = String(authView({ kind: "pending", minutes: 5 }, i18nFor("fr")));
   assert.match(help, /attendez 5 minutes/);

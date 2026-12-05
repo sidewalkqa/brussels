@@ -64,7 +64,7 @@ test("sidewalk statuses follow the pipeline rules", async () => {
 });
 
 test("the data panel shows the loaded export, the errors and the way back, in every language", async () => {
-  const { devDataView } = await load("panel.js");
+  const { devDataView } = await load("views/dev-data.js");
   for (const lang of ["fr", "en", "nl"]) {
     const warnings = [];
     const i18n = i18nFor(lang, warnings);

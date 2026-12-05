@@ -1,7 +1,7 @@
 import { i18n } from "../../map/i18n.js";
 import { isAllowedUid } from "../access.js";
 import { AUTH_KEY, ENV_KEY, authorizedAppsUrl, isLoggedIn, login, loginInProgress, logout } from "../auth.js";
-import { authView } from "../panel.js";
+import { authView } from "../views/auth.js";
 
 export function installAuthPanel(ctx) {
   const { env, osm, storage, tab, state } = ctx;

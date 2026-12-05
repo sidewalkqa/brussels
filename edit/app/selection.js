@@ -4,7 +4,7 @@ import { bboxOf, lineLengthM } from "../geo.js";
 import { chooseValue, choiceFromIntent, completeChoice, makeIntent, switchMode } from "../intent.js";
 import { lookTimeMs } from "../look.js";
 import { queueRoom } from "../osm.js";
-import { detailView, editLock } from "../panel.js";
+import { detailView, editLock } from "../views/detail.js";
 import { isEditableCandidate } from "../whitelist.js";
 
 export function installSelection(ctx) {

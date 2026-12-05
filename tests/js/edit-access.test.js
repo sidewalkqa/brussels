@@ -108,7 +108,7 @@ test("a blocked write is reported as not allowed, never as a network error", asy
 });
 
 test("the login panel tells a restricted beta, an allowed account and a refused account apart", async () => {
-  const { authView } = await load("panel.js");
+  const { authView } = await load("views/auth.js");
   for (const lang of ["fr", "nl", "en"]) {
     const warnings = [];
     const i18n = i18nFor(lang, warnings);
@@ -127,7 +127,7 @@ test("the login panel tells a restricted beta, an allowed account and a refused 
 });
 
 test("a refused account sees why the send button stays disabled", async () => {
-  const { queueView } = await load("panel.js");
+  const { queueView } = await load("views/queue.js");
   const intent = { wayId: 5, set: { "sidewalk:both": "no" }, name: "Rue A" };
   const form = { remark: "", sources: ["survey"], sourceOther: "", hashtags: "", review: false };
   const base = { items: [intent], form, busy: false, loggedIn: true, result: null, comments: ["x"],

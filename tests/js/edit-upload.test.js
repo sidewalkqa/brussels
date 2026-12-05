@@ -523,7 +523,7 @@ test("lengths and spans are measured in metres", async () => {
 });
 
 test("the edit form offers both sides first, then different sides", async () => {
-  const { detailView } = await load("panel.js");
+  const { detailView } = await load("views/detail.js");
   const way5 = { id: 5, version: 2, tags: { highway: "residential" } };
   const i18n = i18nFor("fr");
   const first = String(detailView({ kind: "way", editable: true, way: way5, choice: { mode: "both", both: "", left: "", right: "" } }, i18n, "https://dev", { autoQueue: true }));
@@ -540,7 +540,7 @@ test("the edit form offers both sides first, then different sides", async () => 
 });
 
 test("without automatic queueing the add button waits for a complete choice", async () => {
-  const { detailView } = await load("panel.js");
+  const { detailView } = await load("views/detail.js");
   const way5 = { id: 5, version: 2, tags: { highway: "residential" } };
   const i18n = i18nFor("fr");
   const empty = String(detailView({ kind: "way", editable: true, way: way5, choice: { mode: "both", both: "", left: "", right: "" } }, i18n, "https://dev", { autoQueue: false }));
@@ -550,7 +550,7 @@ test("without automatic queueing the add button waits for a complete choice", as
 });
 
 test("a queued way shows its tags and a remove button, never an invitation to split", async () => {
-  const { detailView } = await load("panel.js");
+  const { detailView } = await load("views/detail.js");
   const intent = await intentFor(way(5, { highway: "residential" }), "separate", "no");
   const out = String(detailView({
     kind: "way", editable: true, lengthM: 412.4, visible: true, queued: intent,
@@ -590,7 +590,7 @@ test("automatic queueing is on by default and can be turned off in the settings"
 });
 
 test("the queue view escapes names and only offers sending once a plan exists and the user is logged in", async () => {
-  const { queueView } = await load("panel.js");
+  const { queueView } = await load("views/queue.js");
   const intent = { ...(await intentFor(way(5, { highway: "residential" }), "no", "no")), name: "<img src=x onerror=alert(1)>" };
   const form = { comment: "c", sources: ["survey"], sourceOther: "", hashtags: "#bpn", review: false };
   const settings = { sourcePresets: ["survey", "aerial imagery"] };
@@ -609,7 +609,7 @@ test("the queue view escapes names and only offers sending once a plan exists an
 });
 
 test("results link every changeset on the environment's site", async () => {
-  const { queueView } = await load("panel.js");
+  const { queueView } = await load("views/queue.js");
   const form = { comment: "", sources: [], sourceOther: "", hashtags: "", review: false };
   const out = String(queueView({
     items: [], form, plan: null, busy: false, loggedIn: true,
@@ -625,7 +625,8 @@ test("results link every changeset on the environment's site", async () => {
 });
 
 test("the P2 panel speaks every published language without a missing key", async () => {
-  const { queueView, detailView } = await load("panel.js");
+  const { queueView } = await load("views/queue.js");
+  const { detailView } = await load("views/detail.js");
   const intent = await intentFor(way(5, { highway: "residential" }), "no", "yes");
   for (const lang of ["en", "fr", "nl"]) {
     const warnings = [];
@@ -703,7 +704,8 @@ test("nodes are read in chunks so a full queue never builds an oversized request
 });
 
 test("the plan explains a moved node and a vanished way plainly", async () => {
-  const { queueView, detailView } = await load("panel.js");
+  const { queueView } = await load("views/queue.js");
+  const { detailView } = await load("views/detail.js");
   const form = { remark: "", sources: [], sourceOther: "", hashtags: "", review: false };
   const out = String(queueView({
     items: [], form, busy: false, loggedIn: true, result: null, comments: [],

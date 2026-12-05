@@ -1,5 +1,5 @@
 import { i18n } from "../../map/i18n.js";
-import { meterView } from "../panel.js";
+import { meterView } from "../views/meter.js";
 
 export function installMeterPanel(ctx) {
   const { env, meter } = ctx;

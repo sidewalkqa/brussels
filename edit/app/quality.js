@@ -1,4 +1,4 @@
-import { editLock } from "../panel.js";
+import { editLock } from "../views/detail.js";
 
 export function installQuality(ctx) {
   const { env, pace, looks } = ctx;
