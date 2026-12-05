@@ -237,9 +237,11 @@ def _html_tag(html):
     return re.search(r"<html[^>]*>", html).group(0)
 
 
-def test_edit_allowlist_is_off_unless_switched_on():
-    assert build_site.edit_access({}) == {"dev": {"restricted": False, "uids": []}, "prod": {"restricted": False, "uids": []}}
-    for off in ("", "off", "OFF", "false", "0", "no", " off "):
+def test_edit_allowlist_is_closed_unless_switched_off_explicitly():
+    closed = {"dev": {"restricted": True, "uids": []}, "prod": {"restricted": True, "uids": []}}
+    assert build_site.edit_access({}) == closed
+    assert build_site.edit_access({"BPN_EDIT_ALLOWLIST": " ", "BPN_EDIT_ALLOWLIST_DEV": "", "BPN_EDIT_ALLOWLIST_PROD": "\t"}) == closed
+    for off in ("off", "OFF", "false", "0", "no", " off "):
         access = build_site.edit_access({"BPN_EDIT_ALLOWLIST": off, "BPN_EDIT_ALLOWED_UIDS_DEV": "5"})
         assert access["dev"] == {"restricted": False, "uids": []}, off
 
@@ -252,7 +254,7 @@ def test_edit_allowlist_on_keeps_each_environment_to_its_own_uids():
 
 def test_each_environment_has_its_own_allowlist_switch():
     access = build_site.edit_access({"BPN_EDIT_ALLOWLIST_PROD": "on", "BPN_EDIT_ALLOWED_UIDS_PROD": "9001", "BPN_EDIT_ALLOWED_UIDS_DEV": "5"})
-    assert access == {"dev": {"restricted": False, "uids": []}, "prod": {"restricted": True, "uids": [9001]}}
+    assert access == {"dev": {"restricted": True, "uids": [5]}, "prod": {"restricted": True, "uids": [9001]}}
     access = build_site.edit_access({"BPN_EDIT_ALLOWLIST_DEV": "on", "BPN_EDIT_ALLOWLIST_PROD": "off", "BPN_EDIT_ALLOWED_UIDS_DEV": "5"})
     assert access == {"dev": {"restricted": True, "uids": [5]}, "prod": {"restricted": False, "uids": []}}
     assert build_site.edit_access_summary(access) == "edit allowlist: dev on, 1 uid(s); prod off"
@@ -293,10 +295,31 @@ def test_an_empty_list_with_the_allowlist_on_is_announced(tmp_path, monkeypatch,
     assert "BPN_EDIT_ALLOWED_UIDS_PROD is empty" in out.err
 
 
-def test_default_build_carries_no_allowlist(site):
+def test_an_open_build_says_so_on_the_edit_page_and_lists_no_uid(site):
+    assert 'data-edit-allowlist="off"' in _html_tag(_html(site / DEVTEST_PAGE))
     for path in [DEVTEST_PAGE, "index.html", DEVTEST_LAND]:
-        assert "data-edit-allowlist" not in _html(site / path), path
         assert "data-edit-allowed-uids" not in _html(site / path), path
+    for path in ["index.html", DEVTEST_LAND]:
+        assert "data-edit-allowlist" not in _html(site / path), path
+
+
+def test_a_build_without_any_allowlist_variable_closes_every_edit_page(tmp_path):
+    out = tmp_path / "site"
+    build_site.build(out, lastmod="2026-11-23", access=build_site.edit_access({}), edit_prod=True)
+    config = build_site.load_languages()
+    for path in [*edit_pages(config, "dev"), *_public_index_pages()]:
+        tag = _html_tag(_html(out / path))
+        assert 'data-edit-allowlist="on"' in tag, path
+        assert 'data-edit-allowed-uids=""' in tag, path
+
+
+def test_the_build_warns_when_no_allowlist_variable_is_set(monkeypatch, tmp_path, capsys):
+    for name in ("BPN_EDIT_ALLOWLIST", "BPN_EDIT_ALLOWLIST_DEV", "BPN_EDIT_ALLOWLIST_PROD"):
+        monkeypatch.delenv(name, raising=False)
+    assert build_site.main(["--out", str(tmp_path / "site")]) == 0
+    out = capsys.readouterr()
+    assert "edit allowlist: dev on, 0 uid(s); prod on, 0 uid(s)" in out.out
+    assert "BPN_EDIT_ALLOWED_UIDS_DEV is empty" in out.err
 
 
 def test_allowlist_reaches_each_edit_page_with_its_own_environment_uids(tmp_path):

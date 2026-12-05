@@ -367,10 +367,11 @@ def edit_access(environ=None):
     environ = os.environ if environ is None else environ
     access = {}
     for name, var in EDIT_ALLOWED_UIDS_VARS.items():
-        switch = EDIT_ALLOWLIST_VARS[name]
-        if not (environ.get(switch) or "").strip():
-            switch = EDIT_ALLOWLIST_VAR
-        restricted = parse_switch(switch, environ.get(switch))
+        restricted = True
+        for switch in (EDIT_ALLOWLIST_VARS[name], EDIT_ALLOWLIST_VAR):
+            if (environ.get(switch) or "").strip():
+                restricted = parse_switch(switch, environ.get(switch))
+                break
         uids = parse_uids(var, environ.get(var))
         access[name] = {"restricted": restricted, "uids": uids if restricted else []}
     return access

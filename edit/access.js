@@ -19,7 +19,7 @@ export function parseAllowedUids(text) {
 }
 
 export function accessFromDataset(dataset = {}) {
-  const restricted = dataset.editAllowlist === "on";
+  const restricted = dataset.editAllowlist !== "off";
   return Object.freeze({ restricted, uids: restricted ? parseAllowedUids(dataset.editAllowedUids) : Object.freeze([]) });
 }
 
