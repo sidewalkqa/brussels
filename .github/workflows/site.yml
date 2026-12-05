@@ -68,6 +68,8 @@ jobs:
         env:
           BPN_EDIT_PROD: ${{ vars.BPN_EDIT_PROD }}
           BPN_EDIT_ALLOWLIST: ${{ vars.BPN_EDIT_ALLOWLIST }}
+          BPN_EDIT_ALLOWLIST_DEV: ${{ vars.BPN_EDIT_ALLOWLIST_DEV }}
+          BPN_EDIT_ALLOWLIST_PROD: ${{ vars.BPN_EDIT_ALLOWLIST_PROD }}
           BPN_EDIT_ALLOWED_UIDS_DEV: ${{ vars.BPN_EDIT_ALLOWED_UIDS_DEV }}
           BPN_EDIT_ALLOWED_UIDS_PROD: ${{ vars.BPN_EDIT_ALLOWED_UIDS_PROD }}
         run: python3 build_site.py --out _site --lastmod "$(date -u +%Y-%m-%d)"
