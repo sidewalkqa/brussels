@@ -20,7 +20,7 @@ export const ENVS = Object.freeze({
     name: "prod",
     apiUrl: "https://api.openstreetmap.org",
     webUrl: "https://www.openstreetmap.org",
-    clientId: "fake",
+    clientId: "j5kCcA8HJYEZC1-02t9lpvz2ViLHJe4e_PEnwMN0xFA",
     scopes: SCOPES,
     landingPage: "beta-land.html",
     candidates: "pmtiles",
