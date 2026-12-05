@@ -41,7 +41,7 @@ COMMUNES = {
 @pytest.fixture(scope="module")
 def server(tmp_path_factory):
     site = tmp_path_factory.mktemp("site")
-    build_site.build(site)
+    build_site.build(site, edit_prod=True)
     (site / "communes.geojson").write_text(json.dumps(COMMUNES), encoding="utf-8")
     (site / "pedestrian.pmtiles").write_bytes(empty_pmtiles())
     with serve(site) as url:
@@ -115,7 +115,8 @@ class Session:
             f"if (!localStorage.getItem('test.seeded')) {{ for (const [k, v] of Object.entries({json.dumps(seed)})) localStorage.setItem(k, v);"
             " localStorage.setItem('test.seeded', '1'); }"
         )
-        self.url = f"{server}test-api/{page_name}#{zoom}/{center[1]}/{center[0]}"
+        page_path = page_name if page_name.endswith("index.html") else f"test-api/{page_name}"
+        self.url = f"{server}{page_path}#{zoom}/{center[1]}/{center[0]}"
         self.page = self.open(editing)
 
     def _route(self, route):
@@ -867,7 +868,7 @@ def tile_roads(page, roads):
 
 
 def beta_with_tiles(session, fake, roads, state=None, index=None):
-    s = session(page_name="beta.html", logged_in=False, editing=False, prod_fake=True)
+    s = session(page_name="fr/index.html", logged_in=False, editing=False, prod_fake=True)
     if state is not None:
         s.page.route("**/state.txt", lambda r: r.fulfill(body=state, content_type="text/plain"))
     if index is not None:
@@ -1726,7 +1727,7 @@ def test_the_page_never_has_more_than_two_api_calls_in_flight(session, fake):
 
 def test_the_beta_page_runs_in_prod_without_a_client_and_never_touches_the_dev_server(session, fake):
     three_streets(fake)
-    s = session(logged_in=False, editing=False, page_name="beta.html", client_ids={"prod": ""})
+    s = session(logged_in=False, editing=False, page_name="fr/index.html", client_ids={"prod": ""})
     assert s.page.evaluate("document.documentElement.dataset.editEnv") == "prod"
     assert s.page.evaluate("BPNEdit.apiStats()") is not None
     assert s.page.evaluate("BPNEdit.maxConcurrentApi") == 1
@@ -1905,7 +1906,7 @@ def test_a_sent_street_is_recorded_as_handled(session, fake):
 
 def test_a_dev_login_in_another_tab_never_sends_its_token_from_the_beta_page(session, fake):
     three_streets(fake)
-    s = session(logged_in=False, editing=True, page_name="beta.html", client_ids={"prod": ""})
+    s = session(logged_in=False, editing=True, page_name="fr/index.html", client_ids={"prod": ""})
     dev = s.context.new_page()
     dev.goto(s.origin + "test-api/devtest.html")
     wait(dev, "() => window.BPNEdit !== undefined")
@@ -2447,7 +2448,7 @@ REFUSED_UID = 4242
 def restricted_server(tmp_path_factory):
     site = tmp_path_factory.mktemp("restricted-site")
     access = build_site.edit_access({"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWED_UIDS_DEV": f"{ALLOWED_UID} 5"})
-    build_site.build(site, access=access)
+    build_site.build(site, access=access, edit_prod=True)
     (site / "communes.geojson").write_text(json.dumps(COMMUNES), encoding="utf-8")
     (site / "pedestrian.pmtiles").write_bytes(empty_pmtiles())
     with serve(site) as url:
@@ -2493,7 +2494,7 @@ def test_allowlist_a_refused_account_can_prepare_but_never_writes(restricted_ses
     s.page.evaluate("document.querySelector('[data-edit-action=send]').disabled = false")
     s.page.click('[data-edit-action="send"]')
     wait_idle(s.page)
-    assert "pas autorisé" in queue_text(s.page)
+    assert "pas encore autorisé" in queue_text(s.page)
     forced = s.page.evaluate(
         f"""() => fetch('https://{DEV_HOST}/api/0.6/changeset/create', {{ method: 'PUT', body: '<osm/>' }})
               .then(() => 'sent', err => err.name)"""

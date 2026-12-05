@@ -3,7 +3,7 @@ const WRITE_METHODS = new Set(["PUT", "POST", "DELETE", "PATCH"]);
 
 export class EditNotAllowedError extends Error {
   constructor(url) {
-    super(`OSM API write blocked, this account is not allowed to edit during the beta: ${url}`);
+    super(`OSM API write blocked, this account is not allowed to edit during the release candidate: ${url}`);
     this.name = "EditNotAllowedError";
   }
 }

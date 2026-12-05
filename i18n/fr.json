@@ -488,9 +488,9 @@
       "leaving": "Déconnexion et révocation du jeton auprès d'OSM…",
       "revokeFailed": "Déconnecté sur ce navigateur, mais OSM n'a pas confirmé la révocation du jeton. Révoquez l'accès vous-même :",
       "authorizedApps": "applications autorisées de votre compte OSM",
-      "betaRestricted": "Bêta : l'envoi est réservé aux comptes OSM autorisés.",
-      "betaAllowed": "Bêta : ce compte est autorisé à envoyer.",
-      "notAllowed": "Pendant la bêta, l'envoi est réservé aux comptes autorisés. Ce compte (uid {{uid}}) n'en fait pas partie : vous pouvez parcourir et préparer, mais pas envoyer."
+      "betaRestricted": "Version candidate : l'outil a été testé sur le serveur de test de l'API OSM. Pour l'instant, l'envoi est réservé aux comptes OSM autorisés.",
+      "betaAllowed": "Version candidate, testée sur le serveur de test de l'API OSM : ce compte est autorisé à envoyer.",
+      "notAllowed": "Pendant la phase de version candidate, l'envoi est réservé aux comptes autorisés. Ce compte (uid {{uid}}) n'en fait pas partie : vous pouvez parcourir et préparer, mais pas envoyer."
     },
     "status": {
       "zoomIn": "Zoomez au niveau {{zoom}} pour charger les candidats.",
@@ -591,7 +591,7 @@
       "sourceTooLong": "Sources trop longues : {{length}} caractères pour {{max}} au plus acceptés par OSM. Raccourcissez-les avant d'envoyer.",
       "hashtagsTooLong": "Hashtags trop longs : {{length}} caractères pour {{max}} au plus acceptés par OSM. Raccourcissez-les avant d'envoyer.",
       "tagTooLong": "Le tag {{key}} dépasse les {{max}} caractères acceptés par OSM.",
-      "notAllowed": "Envoi impossible : ce compte n'est pas autorisé pendant la bêta. Votre file est conservée."
+      "notAllowed": "Envoi impossible : ce compte n'est pas encore autorisé. Votre file est conservée."
     },
     "plan": {
       "deleted": "supprimé sur OSM, retiré de la file.",
@@ -629,7 +629,7 @@
       "unknown": "{{message}}",
       "pausedRate": "trop de chargements de la carte en une minute : chargement en pause jusque vers {{time}}.",
       "pausedBandwidth": "le serveur OSM limite les téléchargements : appels suspendus jusqu'à {{time}} environ.",
-      "notAllowed": "ce compte n'est pas autorisé à envoyer pendant la bêta ; rien n'a été écrit sur OSM."
+      "notAllowed": "ce compte n'est pas encore autorisé à envoyer ; rien n'a été écrit sur OSM."
     },
     "dock": {
       "position": "Position du panneau",

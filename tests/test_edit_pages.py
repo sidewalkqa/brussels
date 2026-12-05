@@ -4,7 +4,7 @@ import re
 import pytest
 
 import build_site
-from build_site import BETA_LAND, BETA_PAGE, DEV_API, DEVTEST_LAND, DEVTEST_PAGE, ROOT, SITE_URL, devtest_path, edit_pages
+from build_site import DEV_API, DEVTEST_LAND, DEVTEST_PAGE, PROD_LAND, ROOT, SITE_URL, devtest_path, edit_pages
 
 OSM_API_JS = "vendor/osm-api-4.0.1/index.min.js"
 PROD_HOSTS = build_site.PROD_HOSTS
@@ -15,6 +15,18 @@ def site(tmp_path_factory):
     out = tmp_path_factory.mktemp("site")
     build_site.build(out, lastmod="2026-11-09")
     return out.resolve()
+
+
+@pytest.fixture(scope="module")
+def prod_site(tmp_path_factory):
+    out = tmp_path_factory.mktemp("prod-site")
+    build_site.build(out, lastmod="2026-12-05", edit_prod=True)
+    return out.resolve()
+
+
+def _public_index_pages():
+    config = build_site.load_languages()
+    return [config["languages"][lang]["path"] + "index.html" for lang in build_site.published_languages(config)]
 
 
 def _html(path):
@@ -58,34 +70,50 @@ def test_devtest_may_reach_the_dev_api_and_never_production(site):
         assert set(sources) <= set(csp[directive]), directive
 
 
-def test_beta_page_is_rendered_hidden_and_in_prod(site):
-    html = _html(site / BETA_PAGE)
-    assert 'data-edit-env="prod"' in html
-    assert '<meta name="robots" content="noindex, nofollow" />' in html
-    assert 'id="edit-panel"' in html
-    assert f'<link rel="canonical" href="{SITE_URL}{BETA_PAGE}" />' in html
-    assert "devtest" not in html
+def test_prod_editor_is_off_by_default(site):
+    assert not (site / PROD_LAND).exists()
+    assert not (site / "test-api" / "beta.html").exists()
+    assert build_site.edit_prod_enabled({}) is False
+    assert build_site.edit_prod_enabled({"BPN_EDIT_PROD": "on"}) is True
+    with pytest.raises(ValueError, match="BPN_EDIT_PROD"):
+        build_site.edit_prod_enabled({"BPN_EDIT_PROD": "maybe"})
 
 
-def test_beta_may_reach_production_and_never_the_dev_api(site):
-    csp = _csp(_html(site / BETA_PAGE))
+def test_public_map_carries_the_prod_editor_in_every_language_when_switched_on(prod_site):
+    for page in _public_index_pages():
+        html = _html(prod_site / page)
+        assert 'data-edit-env="prod"' in html, page
+        assert 'id="edit-panel"' in html, page
+        assert 'name="robots"' not in html, page
+        assert "test-api" not in html, page
+        assert 'class="edit-env"' not in html, page
+        assert "devtest" not in html, page
+    for page in build_site.PAGES[1:]:
+        assert "data-edit-env" not in _html(prod_site / page), page
+
+
+def test_public_map_may_reach_production_and_never_the_dev_api(prod_site):
+    csp = _csp(_html(prod_site / "index.html"))
     for host in PROD_HOSTS:
         assert host in csp["connect-src"]
     assert DEV_API not in csp["connect-src"]
-    dev_csp = _csp(_html(site / DEVTEST_PAGE))
+    dev_csp = _csp(_html(prod_site / DEVTEST_PAGE))
     for directive, sources in dev_csp.items():
         assert directive == "connect-src" or sources == csp[directive], directive
     assert set(dev_csp["connect-src"]) - {DEV_API} == set(csp["connect-src"]) - set(PROD_HOSTS)
+    for page in _public_index_pages():
+        assert _csp(_html(prod_site / page)) == csp, page
 
 
-def test_beta_land_page_is_the_prod_one_and_the_pages_point_at_each_other(site):
-    html = _html(site / BETA_LAND)
+def test_prod_land_page_sits_at_the_site_root(prod_site):
+    html = _html(prod_site / PROD_LAND)
     assert 'data-edit-env="prod"' in html
-    assert _csp(html) == _csp(_html(site / DEVTEST_LAND))
+    assert _csp(html) == _csp(_html(prod_site / DEVTEST_LAND))
     assert '<meta name="robots" content="noindex, nofollow" />' in html
+    assert 'src="./edit/land.js"' in html
     env_js = (ROOT / "edit" / "env.js").read_text(encoding="utf-8")
-    assert f'landingPage: "{BETA_LAND.rsplit("/", 1)[-1]}"' in env_js
-    assert f'landingPage: "{DEVTEST_LAND.rsplit("/", 1)[-1]}"' in env_js
+    assert 'landingPage: "land.html",\n    landingDir: "",' in env_js
+    assert 'landingPage: "land.html",\n    landingDir: "test-api/",' in env_js
 
 
 def test_robots_never_name_the_test_pages(site):
@@ -100,11 +128,12 @@ def test_devtest_loads_the_guarded_editor_before_the_map(site):
     assert osm_api < editor < map_main
 
 
-def test_every_local_reference_of_the_test_pages_exists(site):
-    for page in (DEVTEST_PAGE, DEVTEST_LAND, BETA_PAGE, BETA_LAND):
-        path = site / page
+def test_every_local_reference_of_the_edit_pages_exists(site, prod_site):
+    for root, page in [(site, DEVTEST_PAGE), (site, DEVTEST_LAND), (prod_site, PROD_LAND), *[(prod_site, p) for p in _public_index_pages()]]:
+        path = root / page
         for ref in _local_refs(_html(path)):
-            assert (path.parent / ref).resolve().is_file(), (page, ref)
+            target = (path.parent / ref).resolve()
+            assert (target / "index.html" if ref.endswith("/") else target).is_file(), (page, ref)
 
 
 def test_devtest_navigation_reaches_the_french_pages(site):
@@ -165,16 +194,16 @@ def test_only_raster_basemaps_name_their_imagery_for_changesets():
 
 
 
-@pytest.mark.parametrize("edit_env", ["dev", "prod"])
-def test_edit_pages_exist_in_every_published_language_with_a_working_switch(site, edit_env):
+def test_dev_pages_exist_in_every_published_language_with_a_working_switch(site):
+    edit_env = "dev"
     config = build_site.load_languages()
     pages = edit_pages(config, edit_env)
     langs = build_site.published_languages(config)
     assert sorted(spec["lang"] for spec in pages.values()) == sorted(langs)
     assert devtest_path(build_site.DEVTEST_LANG) == DEVTEST_PAGE
-    assert build_site.edit_path(build_site.DEVTEST_LANG, "prod") == BETA_PAGE
-    main_page = build_site.EDIT_ENVS[edit_env]["page"]
-    other_pages = [p for env, spec in build_site.EDIT_ENVS.items() if env != edit_env for p in edit_pages(config, env)]
+    assert set(build_site.all_edit_pages(config)) == set(pages)
+    main_page = DEVTEST_PAGE
+    other_pages = []
     for path, spec in pages.items():
         html = _html(site / path)
         assert f'<html lang="{spec["lang"]}"' in html
@@ -249,26 +278,26 @@ def test_an_empty_list_with_the_allowlist_on_is_announced(tmp_path, monkeypatch,
 
 
 def test_default_build_carries_no_allowlist(site):
-    for path in [DEVTEST_PAGE, BETA_PAGE, "index.html", DEVTEST_LAND, BETA_LAND]:
+    for path in [DEVTEST_PAGE, "index.html", DEVTEST_LAND]:
         assert "data-edit-allowlist" not in _html(site / path), path
         assert "data-edit-allowed-uids" not in _html(site / path), path
 
 
 def test_allowlist_reaches_each_edit_page_with_its_own_environment_uids(tmp_path):
     out = tmp_path / "site"
-    build_site.build(out, lastmod="2026-11-23", access=build_site.edit_access(ALLOWLIST_ON))
+    build_site.build(out, lastmod="2026-11-23", access=build_site.edit_access(ALLOWLIST_ON), edit_prod=True)
     config = build_site.load_languages()
-    for env_name, uids in (("dev", "77 12"), ("prod", "9001")):
-        for path in edit_pages(config, env_name):
+    for paths, uids in ((list(edit_pages(config, "dev")), "77 12"), (_public_index_pages(), "9001")):
+        for path in paths:
             tag = _html_tag(_html(out / path))
             assert 'data-edit-allowlist="on"' in tag, path
             assert f'data-edit-allowed-uids="{uids}"' in tag, path
-    for path in ["index.html", "stats.html", "about.html", DEVTEST_LAND, BETA_LAND, "404.html"]:
+    for path in ["stats.html", "about.html", DEVTEST_LAND, PROD_LAND, "404.html"]:
         assert "data-edit-allowlist" not in _html(out / path), path
 
 
 def test_site_workflow_hands_the_repository_variables_to_the_build():
     workflow = (ROOT / ".github/workflows/site.yml").read_text(encoding="utf-8")
     step = workflow.split("- name: Render pages", 1)[1].split("- name:", 1)[0]
-    for var in ("BPN_EDIT_ALLOWLIST", "BPN_EDIT_ALLOWED_UIDS_DEV", "BPN_EDIT_ALLOWED_UIDS_PROD"):
+    for var in ("BPN_EDIT_PROD", "BPN_EDIT_ALLOWLIST", "BPN_EDIT_ALLOWED_UIDS_DEV", "BPN_EDIT_ALLOWED_UIDS_PROD"):
         assert f"{var}: ${{{{ vars.{var} }}}}" in step, var
