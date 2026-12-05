@@ -66,6 +66,7 @@ jobs:
 
       - name: Render pages
         env:
+          BPN_EDIT_PROD: ${{ vars.BPN_EDIT_PROD }}
           BPN_EDIT_ALLOWLIST: ${{ vars.BPN_EDIT_ALLOWLIST }}
           BPN_EDIT_ALLOWED_UIDS_DEV: ${{ vars.BPN_EDIT_ALLOWED_UIDS_DEV }}
           BPN_EDIT_ALLOWED_UIDS_PROD: ${{ vars.BPN_EDIT_ALLOWED_UIDS_PROD }}
