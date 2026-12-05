@@ -6,7 +6,7 @@ export function streetLabel(tags) {
   const t = tags || {};
   const fr = (t["name:fr"] || "").trim();
   const nl = (t["name:nl"] || "").trim();
-  if (fr && nl) return fr === nl ? fr : `${fr}/${nl}`;
+  if (fr && nl) return fr === nl ? fr : `${fr} - ${nl}`;
   return (t.name || fr || nl || "").trim();
 }
 
@@ -94,7 +94,7 @@ function capitalize(text) {
 export function generatedComments(description) {
   const { streets, unnamed, communes, count } = description;
   const variants = [];
-  if (streets.length === 1 && unnamed === 0) variants.push(`${streets[0]} - add sidewalk tags`);
+  if (streets.length === 1 && unnamed === 0) variants.push(`${streets[0]} : add sidewalk tags`);
   if (communes.length) variants.push(`${communes.join(" / ")} : ${actionText(count)}`);
   variants.push(capitalize(actionText(count)));
   return variants;

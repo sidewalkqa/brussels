@@ -37,14 +37,3 @@ export const ISLAND_TYPES = [
 export const activeIslandTypes = new Set(ISLAND_TYPES.map(t => t.value));
 
 export const updateIslandsFilter = makeMembershipFilterUpdater(() => store.map, "graph-islands", "type", activeIslandTypes, ISLAND_TYPES);
-
-export function updateFlowFilter(rawValue) {
-  const minPct = parseInt(rawValue, 10);
-  document.getElementById("flow-threshold-val").textContent = i18n.percent(minPct, { maximumFractionDigits: 0 });
-  if (!store.map) return;
-  const baseFilter = ["==", ["get", "infra_type"], "road"];
-  const filter = minPct > 0
-    ? ["all", baseFilter, [">=", ["to-number", ["get", "flow_pct"], 0], minPct]]
-    : baseFilter;
-  setFilterIfLayer(store.map, "flow-road", filter);
-}

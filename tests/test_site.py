@@ -114,17 +114,20 @@ def test_english_pages_have_no_french_left(site):
         assert leftovers == [], (page, leftovers)
 
 
-def test_links_to_methodology_anchors_resolve_in_every_language(site):
+def test_methodology_is_not_linked_from_the_other_pages(site):
     out, config, pages = site
     sources = [build_site.ROOT / name for name in build_site.STATIC if name.endswith(".js")]
-    sources += [path for path in pages.values()]
-    anchors = set()
+    sources += [path for (lang, page), path in pages.items() if page != "about.html"]
     for source in sources:
-        anchors |= set(re.findall(r"about\.html#([\w-]+)", source.read_text(encoding="utf-8")))
-    assert "indicators" in anchors
-    for lang in config["languages"]:
-        ids = set(re.findall(r'\sid="([^"]+)"', _html(pages[(lang, "about.html")])))
-        assert anchors <= ids, (lang, anchors - ids)
+        assert "about.html" not in source.read_text(encoding="utf-8"), source
+
+
+def test_map_menu_has_a_single_link_to_stats_and_trends(site):
+    _, _, pages = site
+    nav = re.search(r'<nav class="header-nav".*?</nav>', _html(pages[("fr", "index.html")]), re.S).group(0)
+    links = re.findall(r'<a href="([^"]+)"', nav)
+    assert [l.rsplit("/", 1)[-1] for l in links if l.endswith(".html")] == ["stats.html"]
+    assert "Stats et évolution" in nav
 
 
 def test_methodology_is_written_in_each_language(site):

@@ -790,22 +790,41 @@ def test_a_tampered_queue_entry_is_dropped_and_never_uploaded(session, fake):
     assert queue_ids(s.page) == []
 
 
+def test_hashtags_are_off_by_default_and_can_be_switched_back_off(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue Nord", "Noordstraat"))
+    s = session(queue=[intent_for(fake, 101)])
+    prepare(s.page)
+    assert not s.page.is_checked('input[name="cs-hashtags-on"]')
+    s.page.check('input[name="cs-hashtags-on"]')
+    assert not s.page.is_disabled('input[name="cs-hashtags"]')
+    s.page.fill('input[name="cs-hashtags"]', "#test")
+    s.page.uncheck('input[name="cs-hashtags-on"]')
+    assert s.page.is_disabled('input[name="cs-hashtags"]')
+    send(s.page)
+    tags = fake.creates[0]["tags"]
+    assert "hashtags" not in tags
+    assert "#" not in tags["comment"]
+
+
 def test_each_changeset_carries_its_own_comment_and_reviewer_tags(session, fake):
     for i in range(3):
         fake.add_way(101 + i, line_at(CENTER, dy=i * 0.0005), street(f"Rue Nord {i}", f"Noordstraat {i}"))
     fake.add_way(201, line_at(FAR_SOUTH), street("Rue Sud", "Zuidstraat"))
     s = session(queue=[intent_for(fake, w) for w in (101, 102, 103, 201)])
     prepare(s.page)
+    assert s.page.is_disabled('input[name="cs-hashtags"]')
+    assert s.page.input_value('input[name="cs-hashtags"]') == ""
+    s.page.check('input[name="cs-hashtags-on"]')
     s.page.fill('input[name="cs-hashtags"]', "#test")
     s.page.fill('input[name="cs-remark"]', "vérifié sur place")
     send(s.page)
     comments = [c["tags"]["comment"] for c in fake.creates]
     assert comments == [
         "Woluwe-Saint-Lambert - Sint-Lambrechts-Woluwe : add sidewalk tags on 3 residential streets - vérifié sur place #test",
-        "Rue Sud/Zuidstraat - add sidewalk tags - vérifié sur place #test",
+        "Rue Sud - Zuidstraat : add sidewalk tags - vérifié sur place #test",
     ]
     tags = fake.creates[0]["tags"]
-    assert tags["created_by"].startswith("BrusselsPedestrianNetwork ")
+    assert tags["created_by"] == s.page.evaluate("import('/edit/env.js').then(m => `${m.APP_NAME} ${m.APP_VERSION}`)")
     assert tags["osm_api_js_version"] == "4.0.1"
     assert tags["source"] == "survey"
     assert tags["hashtags"] == "#test"
@@ -938,29 +957,31 @@ def test_skipped_streets_are_left_out_until_shown_again(session, fake):
     wait_selected(s.page, 101)
 
 
-def test_the_panel_can_be_docked_left_or_at_the_bottom_and_stays_there(session, fake):
+def test_the_panel_opens_on_the_left_and_can_be_moved_right_or_to_the_bottom(session, fake):
     fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
     s = session()
     wait_candidates(s.page, 1)
     box = lambda: s.page.evaluate("(() => { const r = document.getElementById('edit-dock').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })()")
-    assert box()[0] > 700
-    s.page.click('#edit-dock-position [data-dock="left"]')
-    assert s.page.get_attribute("#edit-dock", "data-position") == "left"
-    assert box()[2] < 400
-    assert s.page.evaluate("document.getElementById('header').classList.contains('closed')")
-    assert s.page.evaluate("localStorage.getItem('bpn.dockPosition')") == "left"
-    s.page.reload()
-    wait_candidates(s.page, 1)
     assert s.page.get_attribute("#edit-dock", "data-position") == "left"
     assert s.page.get_attribute('#edit-dock-position [data-dock="left"]', "aria-pressed") == "true"
+    assert box()[2] < 400
+    assert s.page.evaluate("document.getElementById('header').classList.contains('closed')")
+    s.page.click('#edit-dock-position [data-dock="right"]')
+    assert s.page.get_attribute("#edit-dock", "data-position") == "right"
+    assert box()[0] > 700
+    assert s.page.evaluate("localStorage.getItem('bpn.dockPosition')") == "right"
+    s.page.reload()
+    wait_candidates(s.page, 1)
+    assert s.page.get_attribute("#edit-dock", "data-position") == "right"
+    assert s.page.get_attribute('#edit-dock-position [data-dock="right"]', "aria-pressed") == "true"
     s.page.click('#edit-dock-position [data-dock="bottom"]')
     left, top, right, bottom = box()
     assert top > 300 and 200 < left and right < 934
     basemap = s.page.evaluate("document.getElementById('basemap-control').getBoundingClientRect().right")
     assert left > basemap
-    s.page.focus('#edit-dock-position [data-dock="right"]')
+    s.page.focus('#edit-dock-position [data-dock="left"]')
     s.page.keyboard.press("Enter")
-    assert s.page.get_attribute("#edit-dock", "data-position") == "right"
+    assert s.page.get_attribute("#edit-dock", "data-position") == "left"
 
 
 @pytest.mark.parametrize("position", ["right", "left", "bottom"])
@@ -990,7 +1011,7 @@ def test_a_way_hidden_under_the_panel_is_brought_into_view(session, fake, positi
 
 
 def test_a_visible_way_does_not_move_the_map(session, fake):
-    fake.add_way(101, line_at(CENTER, dx=-0.0004), street("Rue Visible", "Zichtbaarstraat"))
+    fake.add_way(101, line_at(CENTER, dx=0.0004), street("Rue Visible", "Zichtbaarstraat"))
     s = session()
     wait_candidates(s.page, 1)
     before = s.page.evaluate("location.hash")
@@ -1037,8 +1058,12 @@ def whole_way_inside(page, coords):
       const dock = document.getElementById('edit-dock');
       const r = dock.getBoundingClientRect();
       const c = m.getCanvas();
-      const right = dock.classList.contains('open') ? r.left : c.clientWidth;
-      return {json.dumps(coords)}.every(p => {{ const q = m.project(p); return q.x >= 0 && q.y >= 0 && q.x <= right && q.y <= c.clientHeight; }});""")
+      const open = dock.classList.contains('open');
+      const pos = dock.dataset.position;
+      const left = open && pos === 'left' ? r.right : 0;
+      const right = open && pos === 'right' ? r.left : c.clientWidth;
+      const bottom = open && pos === 'bottom' ? r.top : c.clientHeight;
+      return {json.dumps(coords)}.every(p => {{ const q = m.project(p); return q.x >= left && q.y >= 0 && q.x <= right && q.y <= bottom; }});""")
 
 
 def test_a_long_street_seen_whole_once_can_then_be_edited_zoomed_in(session, fake):
@@ -1284,6 +1309,7 @@ def test_an_over_long_source_is_refused_in_the_form_before_anything_is_sent(sess
     wait(s.page, "() => document.querySelector('[data-field-error=source]').textContent === ''")
     assert not s.page.is_disabled('[data-edit-action="send"]')
     assert s.page.get_attribute('input[name="cs-hashtags"]', "maxlength") == "255"
+    s.page.check('input[name="cs-hashtags-on"]')
     s.page.fill('input[name="cs-hashtags"]', " ".join(f"x{i}" for i in range(70)))
     wait(s.page, "() => document.querySelector('[data-field-error=hashtags]').textContent.includes('Hashtags trop longs')")
     assert s.page.is_disabled('[data-edit-action="send"]')
@@ -1926,7 +1952,8 @@ def test_every_api_call_names_this_app_and_never_osm_api_js(session, fake):
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
     sent = s.page.evaluate("window.__apiHeaders")
     expected = s.page.evaluate("import('/edit/env.js').then(m => m.USER_AGENT)")
-    assert expected.startswith("BrusselsPedestrianNetwork/") and "github.com/sidewalkqa/brussels" in expected
+    app = s.page.evaluate("import('/edit/env.js').then(m => `${m.APP_NAME}/${m.APP_VERSION}`)")
+    assert expected == f"{app} (+https://github.com/sidewalkqa/brussels)"
     kinds = {url.split("/api/0.6/")[1].split("?")[0].split(".")[0].split("/")[0] for url, _ in sent}
     assert {"user", "map", "way"} <= kinds, kinds
     assert all(ua == expected for _, ua in sent), sent

@@ -9,7 +9,6 @@ import {
 } from "./panels.js";
 import { closePopups } from "./interactions.js";
 import { CLICK_LAYERS, HOVER_LAYERS } from "./popup-layers.js";
-import { updateFlowFilter } from "./type-filters.js";
 
 collapsePanelsOnSmallScreens();
 
@@ -18,8 +17,6 @@ document.getElementById("header-toggle").addEventListener("click", () => toggleH
 document.getElementById("legend-toggle").addEventListener("click", () => toggleLegend());
 document.getElementById("nav-btn").addEventListener("click", () => toggleNavMode());
 document.getElementById("route-clear").addEventListener("click", () => clearRoute());
-document.getElementById("flow-threshold-slider").addEventListener("input", (e) => updateFlowFilter(e.target.value));
-updateFlowFilter(document.getElementById("flow-threshold-slider").value);
 
 window.BPNMap = Object.freeze({
   showRoutePanel,

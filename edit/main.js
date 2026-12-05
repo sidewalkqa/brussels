@@ -84,7 +84,7 @@ const ctx = {
     plan: null,
     result: null,
     busy: false,
-    form: { remark: "", sources: [], sourceOther: "", hashtags: env.defaultHashtags.join(" "), review: false },
+    form: { remark: "", sources: [], sourceOther: "", useHashtags: false, hashtags: "", review: false },
   },
   map: null,
   mapReady: store.mapReady

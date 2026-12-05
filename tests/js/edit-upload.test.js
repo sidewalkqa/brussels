@@ -409,16 +409,18 @@ test("the preflight drops a way reversed or split since it was queued", async ()
 
 test("only our own open and empty changesets are closed after a failure, through the client", async () => {
   const { closeEmptyChangesets } = await load("osm.js");
+  const { APP_NAME, APP_VERSION } = await load("env.js");
+  const ours = `${APP_NAME} ${APP_VERSION}`;
   const osm = fakeOsm({ changesets: [
-    { id: 1, open: true, changes_count: 0, tags: { created_by: "BrusselsPedestrianNetwork 0.2.0" } },
-    { id: 2, open: true, changes_count: 3, tags: { created_by: "BrusselsPedestrianNetwork 0.2.0" } },
+    { id: 1, open: true, changes_count: 0, tags: { created_by: ours } },
+    { id: 2, open: true, changes_count: 3, tags: { created_by: ours } },
     { id: 3, open: true, changes_count: 0, tags: { created_by: "iD 2.30" } },
-    { id: 4, open: false, changes_count: 0, tags: { created_by: "BrusselsPedestrianNetwork 0.2.0" } },
-    { id: 5, open: true, changes_count: 0, tags: { created_by: "BrusselsPedestrianNetwork 0.2.0" } },
+    { id: 4, open: false, changes_count: 0, tags: { created_by: ours } },
+    { id: 5, open: true, changes_count: 0, tags: { created_by: ours } },
   ] });
   const close = osm.closeChangeset;
   osm.closeChangeset = async (id) => { await close(id); if (id === 5) throw Object.assign(new Error("OSM API: gone"), { cause: 409 }); };
-  const closed = await closeEmptyChangesets({ osm, uid: 9, createdBy: "BrusselsPedestrianNetwork 0.2.0" });
+  const closed = await closeEmptyChangesets({ osm, uid: 9, createdBy: ours });
   assert.deepEqual(closed, [1]);
   assert.deepEqual(osm.calls.filter(c => c[0] === "close").map(c => c[1]), [1, 5]);
   assert.deepEqual(osm.calls.find(c => c[0] === "list")[1], { user: 9 });
@@ -441,10 +443,11 @@ test("the client closes a changeset on the configured server with the session to
 
 test("changeset tags carry everything a reviewer needs", async () => {
   const { buildChangesetTags } = await load("changeset.js");
+  const { APP_NAME, APP_VERSION } = await load("env.js");
   const tags = buildChangesetTags({
     comment: "Ajout des tags sidewalk",
     sources: ["survey", "aerial imagery", "survey"],
-    hashtags: ["BrusselsPedestrianNetwork", "#bpn", "#BPN"],
+    hashtags: ["SidewalkQA", "#bpn", "#BPN"],
     reviewRequested: true,
     locale: "fr",
     host: "https://sidewalkqa.github.io/brussels/test-api/devtest.html",
@@ -452,13 +455,13 @@ test("changeset tags carry everything a reviewer needs", async () => {
     changesetsCount: 12,
   });
   assert.deepEqual(tags, {
-    created_by: "BrusselsPedestrianNetwork 0.2.0",
+    created_by: `${APP_NAME} ${APP_VERSION}`,
     osm_api_js_version: "4.0.1",
-    comment: "Ajout des tags sidewalk #BrusselsPedestrianNetwork #bpn",
+    comment: "Ajout des tags sidewalk #SidewalkQA #bpn",
     source: "survey;aerial imagery",
     imagery_used: "OpenFreeMap Liberty;UrbIS Ortho",
     locale: "fr",
-    hashtags: "#BrusselsPedestrianNetwork;#bpn",
+    hashtags: "#SidewalkQA;#bpn",
     host: "https://sidewalkqa.github.io/brussels/test-api/devtest.html",
     changesets_count: "12",
     review_requested: "yes",

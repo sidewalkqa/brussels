@@ -21,8 +21,8 @@
     "loading": "Laden…",
     "nav": {
       "stats": "Statistieken",
+      "statsTrends": "Statistieken en evolutie",
       "evolution": "Evolutie",
-      "about": "Methodologie",
       "map": "Kaart",
       "backToMap": "Terug naar de kaart"
     },
@@ -37,7 +37,6 @@
   },
   "header": {
     "subtitle": "Gesimuleerde voetgangersstromen en OpenStreetMap-kwaliteitscontrole in Brussel",
-    "flowThreshold": "Stroom op de rijweg, minimum",
     "editInOsm": "Bewerken op openstreetmap.org",
     "editHint": "Beschikbaar vanaf zoom {{zoom}}",
     "osmDate": "OSM-gegevens van {{date}}",
@@ -227,8 +226,7 @@
     },
     "completeness": {
       "title": "Volledigheid van het voetgangersnetwerk",
-      "intro": "Gemiddelde van de vijf indicatoren hieronder. De berekening staat beschreven in de {{link}}.",
-      "methodologyLink": "methodologie",
+      "intro": "Gemiddelde van de vijf indicatoren hieronder.",
       "outOf100": "op 100"
     },
     "indicator": {
@@ -480,6 +478,7 @@
       "logout": "Afmelden",
       "loggedAs": "Aangemeld als {{name}}",
       "pending": "Er loopt al een aanmelding in een ander tabblad.",
+      "pendingHelp": "Als het aanmeldvenster gesloten is, wacht dan {{minutes}} minuten en herlaad de pagina, of verwijder bpn.authPending uit de localStorage van de browser.",
       "waiting": "Rond de aanmelding af in het OSM-venster.",
       "retry": "Aanmelding opnieuw starten",
       "failed": "Aanmelden mislukt of geannuleerd.",
@@ -576,8 +575,9 @@
     "upload": {
       "source": "Bronnen (verplicht)",
       "sourceOther": "Andere bronnen, gescheiden door ;",
-      "streetlevelHelp": "‘streetlevel imagery’: alleen Mapillary, Panoramax of je eigen foto’s. Google Street View en andere beelden zonder uitdrukkelijke toestemming voor OSM zijn verboden.",
+      "hashtagsToggle": "Hashtags toevoegen",
       "hashtags": "Hashtags",
+      "hashtagsPlaceholder": "#voorbeeld",
       "review": "Nalezing vragen",
       "loginFirst": "Meld je aan om te verzenden.",
       "prepare": "Verzending voorbereiden",
@@ -646,7 +646,7 @@
       "resetSkipped": "Opnieuw tonen"
     },
     "mode": {
-      "enter": "Voetpaden bewerken",
+      "enter": "Sidewalk-tags bewerken",
       "title": "Bewerkingsmodus",
       "exit": "Afsluiten",
       "exitTitle": "Bewerkingsmodus verlaten?",

@@ -71,14 +71,15 @@ test("skipped streets are remembered per environment, capped and resettable", as
   assert.equal(createSkipList({ storage, env: "dev" }).size(), 0);
 });
 
-test("the dock position is one of three fixed places and defaults to the right", async () => {
-  const { readDockPosition, DOCK_KEY, DOCK_POSITIONS } = await load("viewport.js");
+test("the dock position is one of three fixed places and defaults to the left", async () => {
+  const { readDockPosition, DOCK_KEY, DOCK_POSITIONS, DEFAULT_DOCK } = await load("viewport.js");
   assert.deepEqual([...DOCK_POSITIONS], ["right", "left", "bottom"]);
-  assert.equal(readDockPosition(memoryStorage()), "right");
-  assert.equal(readDockPosition(memoryStorage({ [DOCK_KEY]: "left" })), "left");
+  assert.equal(DEFAULT_DOCK, "left");
+  assert.equal(readDockPosition(memoryStorage()), "left");
+  assert.equal(readDockPosition(memoryStorage({ [DOCK_KEY]: "right" })), "right");
   assert.equal(readDockPosition(memoryStorage({ [DOCK_KEY]: "bottom" })), "bottom");
-  assert.equal(readDockPosition(memoryStorage({ [DOCK_KEY]: "center" })), "right");
-  assert.equal(readDockPosition({ getItem() { throw new Error("blocked"); } }), "right");
+  assert.equal(readDockPosition(memoryStorage({ [DOCK_KEY]: "center" })), "left");
+  assert.equal(readDockPosition({ getItem() { throw new Error("blocked"); } }), "left");
 });
 
 test("the free map area excludes the side taken by the panel", async () => {

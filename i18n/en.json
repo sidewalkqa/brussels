@@ -21,8 +21,8 @@
     "loading": "Loading…",
     "nav": {
       "stats": "Statistics",
+      "statsTrends": "Stats and trends",
       "evolution": "Trends",
-      "about": "Methodology",
       "map": "Map",
       "backToMap": "Back to the map"
     },
@@ -37,7 +37,6 @@
   },
   "header": {
     "subtitle": "Simulated pedestrian flows and OpenStreetMap quality control in Brussels",
-    "flowThreshold": "Road flow, minimum",
     "editInOsm": "Edit on openstreetmap.org",
     "editHint": "Available from zoom {{zoom}}",
     "osmDate": "OSM data from {{date}}",
@@ -227,8 +226,7 @@
     },
     "completeness": {
       "title": "Pedestrian network completeness",
-      "intro": "Average of the five indicators below. The calculation is described in the {{link}}.",
-      "methodologyLink": "methodology",
+      "intro": "Average of the five indicators below.",
       "outOf100": "out of 100"
     },
     "indicator": {
@@ -480,6 +478,7 @@
       "logout": "Log out",
       "loggedAs": "Logged in as {{name}}",
       "pending": "A login is already in progress in another tab.",
+      "pendingHelp": "If the login window was closed, wait {{minutes}} minutes and reload the page, or delete bpn.authPending from the browser's localStorage.",
       "waiting": "Finish logging in in the OSM window.",
       "retry": "Restart login",
       "failed": "Login failed or cancelled.",
@@ -576,8 +575,9 @@
     "upload": {
       "source": "Sources (required)",
       "sourceOther": "Other sources, separated by ;",
-      "streetlevelHelp": "“streetlevel imagery”: only Mapillary, Panoramax or your own photos. Google Street View and any other imagery without explicit permission for OSM are not allowed.",
+      "hashtagsToggle": "Add hashtags",
       "hashtags": "Hashtags",
+      "hashtagsPlaceholder": "#example",
       "review": "Ask for a review",
       "loginFirst": "Log in to send.",
       "prepare": "Prepare sending",
@@ -646,7 +646,7 @@
       "resetSkipped": "Show again"
     },
     "mode": {
-      "enter": "Edit sidewalks",
+      "enter": "Edit sidewalk tags",
       "title": "Editing mode",
       "exit": "Exit",
       "exitTitle": "Leave editing mode?",

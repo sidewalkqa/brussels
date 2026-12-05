@@ -1,7 +1,7 @@
 import { i18n } from "../../map/i18n.js";
 import { store } from "../../map/store.js";
 import { DEV_SOURCE } from "../dev-data.js";
-import { DOCK_KEY, DOCK_POSITIONS, readDockPosition } from "../viewport.js";
+import { DEFAULT_DOCK, DOCK_KEY, DOCK_POSITIONS, readDockPosition } from "../viewport.js";
 
 const GOVERNED_SOURCES = ["pedestrian", DEV_SOURCE];
 
@@ -37,7 +37,7 @@ export function installEditMode(ctx) {
   }
 
   function setDockPosition(position, persist) {
-    const value = DOCK_POSITIONS.includes(position) ? position : "right";
+    const value = DOCK_POSITIONS.includes(position) ? position : DEFAULT_DOCK;
     dock.dataset.position = value;
     for (const button of dockButtons) button.setAttribute("aria-pressed", button.dataset.dock === value ? "true" : "false");
     if (persist) {

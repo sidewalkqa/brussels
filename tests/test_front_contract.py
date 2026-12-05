@@ -95,6 +95,25 @@ def test_both_workflows_render_checked_pages():
         assert workflow.index("python3 check_i18n.py") < workflow.index("python3 build_site.py --out _site")
 
 
+def test_every_site_render_receives_the_edit_allowlist():
+    import yaml
+    from build_site import EDIT_ALLOWED_UIDS_VARS, EDIT_ALLOWLIST_VAR
+    expected = {EDIT_ALLOWLIST_VAR, *EDIT_ALLOWED_UIDS_VARS.values()}
+    renders = 0
+    for name in ("build.yml", "site.yml"):
+        workflow = yaml.safe_load(read_text(f".github/workflows/{name}"))
+        for job in workflow["jobs"].values():
+            for step in job.get("steps", []):
+                if "build_site.py" not in str(step.get("run", "")):
+                    continue
+                renders += 1
+                env = step.get("env", {})
+                assert set(env) >= expected, (name, step.get("name"))
+                for var in expected:
+                    assert env[var] == "${{ vars." + var + " }}", (name, var)
+    assert renders >= 2
+
+
 def test_deploying_workflows_never_overlap():
     for name in ("build.yml", "site.yml"):
         workflow = read_text(f".github/workflows/{name}")

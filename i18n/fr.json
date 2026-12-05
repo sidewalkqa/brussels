@@ -21,8 +21,8 @@
     "loading": "Chargement…",
     "nav": {
       "stats": "Statistiques",
+      "statsTrends": "Stats et évolution",
       "evolution": "Évolution",
-      "about": "Méthodologie",
       "map": "Carte",
       "backToMap": "Retour à la carte"
     },
@@ -37,7 +37,6 @@
   },
   "header": {
     "subtitle": "Flux piétons simulés et contrôle qualité OpenStreetMap à Bruxelles",
-    "flowThreshold": "Flux sur route, minimum",
     "editInOsm": "Éditer sur openstreetmap.org",
     "editHint": "Disponible à partir du zoom {{zoom}}",
     "osmDate": "Données OSM du {{date}}",
@@ -227,8 +226,7 @@
     },
     "completeness": {
       "title": "Complétude du réseau piéton",
-      "intro": "Moyenne des cinq indicateurs ci-dessous. Le calcul est décrit dans la {{link}}.",
-      "methodologyLink": "méthodologie",
+      "intro": "Moyenne des cinq indicateurs ci-dessous.",
       "outOf100": "sur 100"
     },
     "indicator": {
@@ -480,6 +478,7 @@
       "logout": "Se déconnecter",
       "loggedAs": "Connecté en tant que {{name}}",
       "pending": "Une connexion est déjà en cours dans un autre onglet.",
+      "pendingHelp": "Si la fenêtre de connexion a été fermée, attendez {{minutes}} minutes puis rechargez la page, ou supprimez bpn.authPending dans le localStorage du navigateur.",
       "waiting": "Terminez la connexion dans la fenêtre OSM.",
       "retry": "Relancer la connexion",
       "failed": "Connexion échouée ou annulée.",
@@ -576,8 +575,9 @@
     "upload": {
       "source": "Sources (obligatoire)",
       "sourceOther": "Autres sources, séparées par ;",
-      "streetlevelHelp": "« streetlevel imagery » : uniquement Mapillary, Panoramax ou vos propres photos. Google Street View et les autres imageries sans autorisation explicite pour OSM sont interdits.",
+      "hashtagsToggle": "Ajouter des hashtags",
       "hashtags": "Hashtags",
+      "hashtagsPlaceholder": "#exemple",
       "review": "Demander une relecture",
       "loginFirst": "Connectez-vous pour envoyer.",
       "prepare": "Préparer l'envoi",
@@ -646,7 +646,7 @@
       "resetSkipped": "Réafficher"
     },
     "mode": {
-      "enter": "Éditer les trottoirs",
+      "enter": "Éditer les tags sidewalk",
       "title": "Mode édition",
       "exit": "Quitter",
       "exitTitle": "Quitter le mode édition ?",

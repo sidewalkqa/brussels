@@ -394,6 +394,10 @@ jobs:
         run: python3 check_i18n.py
 
       - name: Prepare site
+        env:
+          BPN_EDIT_ALLOWLIST: ${{ vars.BPN_EDIT_ALLOWLIST }}
+          BPN_EDIT_ALLOWED_UIDS_DEV: ${{ vars.BPN_EDIT_ALLOWED_UIDS_DEV }}
+          BPN_EDIT_ALLOWED_UIDS_PROD: ${{ vars.BPN_EDIT_ALLOWED_UIDS_PROD }}
         run: |
           python3 build_site.py --out _site --lastmod "$(date -u +%Y-%m-%d)"
           cp state.txt stats.json graph.json pedestrian.pmtiles history.json _site/

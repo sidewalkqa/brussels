@@ -34,6 +34,7 @@ export function authView(state, i18n) {
     <button type="button" class="btn" data-edit-action="login"${state.kind === "pending" ? html` disabled` : ""}>
       ${state.kind === "pending" ? t("edit.auth.pending") : t("edit.auth.login")}
     </button>
+    ${state.kind === "pending" && html`<p class="edit-help" data-edit-auth="pending-help">${t("edit.auth.pendingHelp", { minutes: state.minutes })}</p>`}
   `;
 }
 
@@ -310,11 +311,11 @@ function uploadFormView(state, i18n, settings) {
         <legend>${t("edit.upload.source")}</legend>
         ${settings.sourcePresets.map(v => html`<label class="edit-check"><input type="checkbox" name="cs-source" value="${v}"${f.sources.includes(v) ? html` checked` : ""}> ${v}</label>`)}
         <input type="text" name="cs-source-other" maxlength="${settings.maxTagLength || 255}" value="${f.sourceOther}" placeholder="${t("edit.upload.sourceOther")}">
-        <p class="edit-help" data-edit-help="streetlevel">${t("edit.upload.streetlevelHelp")}</p>
         ${fieldError("source", state.tooLong, t)}
       </fieldset>
-      <label class="edit-field">${t("edit.upload.hashtags")}
-        <input type="text" name="cs-hashtags" maxlength="${settings.maxTagLength || 255}" value="${f.hashtags}">
+      <label class="edit-check"><input type="checkbox" name="cs-hashtags-on"${f.useHashtags ? html` checked` : ""}> ${t("edit.upload.hashtagsToggle")}</label>
+      <label class="edit-field${f.useHashtags ? "" : " is-disabled"}" data-hashtags-field>${t("edit.upload.hashtags")}
+        <input type="text" name="cs-hashtags" maxlength="${settings.maxTagLength || 255}" value="${f.hashtags}" placeholder="${t("edit.upload.hashtagsPlaceholder")}"${f.useHashtags ? "" : html` disabled`}>
       </label>
       ${fieldError("hashtags", state.tooLong, t)}
       <label class="edit-check"><input type="checkbox" name="cs-review"${f.review ? html` checked` : ""}> ${t("edit.upload.review")}</label>

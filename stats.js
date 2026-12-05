@@ -57,11 +57,6 @@ const fpct = v => v != null ? i18n.percent(v, ONE_DECIMAL) : '—';
 const fdec = (v, options) => v != null ? i18n.number(v, options) : '—';
 
 
-const LINK_SLOT = '\u0001';
-function withLink(text, link) {
-  const [before, after = ''] = text.split(LINK_SLOT);
-  return html`${before}${link}${after}`;
-}
 const tooltip = (label, value) => i18n.t('common.chart.tooltip', { label, value });
 
 fetch(i18n.dataUrl('state.txt')).then(r => r.text()).then(txt => {
@@ -152,7 +147,7 @@ function render(s) {
   el.innerHTML += html`
     <div class="section">
       <div class="section-title">${i18n.t('stats.completeness.title')}</div>
-      <div class="section-intro">${withLink(i18n.t('stats.completeness.intro', { link: LINK_SLOT }), html`<a href="./about.html#indicators">${i18n.t('stats.completeness.methodologyLink')}</a>`)}</div>
+      <div class="section-intro">${i18n.t('stats.completeness.intro')}</div>
       <div class="completeness">
         <div class="gauge">
           <svg viewBox="0 0 140 140">

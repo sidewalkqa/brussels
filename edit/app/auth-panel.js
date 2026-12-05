@@ -21,7 +21,7 @@ export function installAuthPanel(ctx) {
     else if (!env.clientId) showAuth({ kind: "unconfigured" });
     else if (!isLoggedIn({ osm, storage, env })) {
       const pending = loginInProgress({ storage, now: Date.now(), ttlMs: env.authPendingTtlMs, tab });
-      showAuth({ kind: pending ? "pending" : "anonymous", message, ...extra });
+      showAuth({ kind: pending ? "pending" : "anonymous", minutes: Math.ceil(env.authPendingTtlMs / 60000), message, ...extra });
     } else {
       try {
         const me = await osm.getUser("me");
