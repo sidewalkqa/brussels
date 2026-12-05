@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-EDIT_FLOORS = {"edit": 95.0, "edit/app": 85.0}
+EDIT_FLOORS = {"edit": 95.0, "edit/app": 85.0, "edit/views": 95.0}
 EDIT_FILE_FLOOR = 70.0
 
 
@@ -52,7 +52,7 @@ def folder_totals(files: dict[str, dict[str, int]], folder: str) -> tuple[int, i
 
 def js_sources(root: Path) -> list[str]:
     names = [p.relative_to(root).as_posix() for p in root.glob("*.js") if p.name != "eslint.config.mjs"]
-    for folder in ("edit", "edit/app", "map"):
+    for folder in (*EDIT_FLOORS, "map"):
         names += [p.relative_to(root).as_posix() for p in (root / folder).glob("*.js")]
     return sorted(names)
 
