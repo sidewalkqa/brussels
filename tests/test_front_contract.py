@@ -97,8 +97,8 @@ def test_both_workflows_render_checked_pages():
 
 def test_every_site_render_receives_the_edit_allowlist():
     import yaml
-    from build_site import EDIT_ALLOWED_UIDS_VARS, EDIT_ALLOWLIST_VAR
-    expected = {EDIT_ALLOWLIST_VAR, *EDIT_ALLOWED_UIDS_VARS.values()}
+    from build_site import EDIT_ALLOWED_UIDS_VARS, EDIT_ALLOWLIST_VAR, EDIT_ALLOWLIST_VARS, EDIT_PROD_VAR
+    expected = {EDIT_PROD_VAR, EDIT_ALLOWLIST_VAR, *EDIT_ALLOWLIST_VARS.values(), *EDIT_ALLOWED_UIDS_VARS.values()}
     renders = 0
     for name in ("build.yml", "site.yml"):
         workflow = yaml.safe_load(read_text(f".github/workflows/{name}"))

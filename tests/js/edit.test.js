@@ -210,7 +210,7 @@ test("logout clears the token locally before revoking it on the OAuth server", a
 test("prod revokes on www.openstreetmap.org, where osm-api exchanges the code", async () => {
   const { revokeUrl, authorizedAppsUrl } = await load("auth.js");
   const { resolveEnv } = await load("env.js");
-  const prod = resolveEnv("prod", "https://sidewalkqa.github.io/brussels/test-api/beta.html");
+  const prod = resolveEnv("prod", "https://sidewalkqa.github.io/brussels/", undefined, undefined, "./");
   assert.equal(revokeUrl(prod), "https://www.openstreetmap.org/oauth2/revoke");
   assert.equal(authorizedAppsUrl(prod), "https://www.openstreetmap.org/oauth2/authorized_applications");
 });

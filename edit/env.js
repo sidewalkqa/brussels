@@ -12,6 +12,7 @@ export const ENVS = Object.freeze({
     clientId: "5KoHVvJ44fBlMmDP5qSQxN5N_UJGWCX18-e5aIfzO0Q",
     scopes: SCOPES,
     landingPage: "land.html",
+    landingDir: "test-api/",
     candidates: "live",
     apiMeter: true,
     devData: true,
@@ -22,7 +23,8 @@ export const ENVS = Object.freeze({
     webUrl: "https://www.openstreetmap.org",
     clientId: "j5kCcA8HJYEZC1-02t9lpvz2ViLHJe4e_PEnwMN0xFA",
     scopes: SCOPES,
-    landingPage: "beta-land.html",
+    landingPage: "land.html",
+    landingDir: "",
     candidates: "pmtiles",
     apiMeter: true,
     devData: false,
@@ -79,14 +81,20 @@ export const SETTINGS = Object.freeze({
 
 export const OPEN_ACCESS = Object.freeze({ restricted: false, uids: Object.freeze([]) });
 
-export function resolveEnv(name, pageUrl, settings = SETTINGS, access = OPEN_ACCESS) {
+export function landingUrl(name, pageUrl, root) {
+  const spec = ENVS[name];
+  if (typeof root !== "string" || !root) return new URL(spec.landingPage, pageUrl).href;
+  return new URL(root + spec.landingDir + spec.landingPage, pageUrl).href;
+}
+
+export function resolveEnv(name, pageUrl, settings = SETTINGS, access = OPEN_ACCESS, root = null) {
   if (!Object.prototype.hasOwnProperty.call(ENVS, name)) throw new Error(`unknown edit environment: ${name}`);
   return Object.freeze({
     ...ENVS[name],
     ...settings,
     maxWaysPerChangeset: Math.min(settings.maxWaysPerChangeset, MAX_WAYS_PER_CHANGESET),
     maxConcurrentApi: Math.max(1, Math.min(settings.maxConcurrentApi, MAX_CONCURRENT_API)),
-    redirectUrl: new URL(ENVS[name].landingPage, pageUrl).href,
+    redirectUrl: landingUrl(name, pageUrl, root),
     access,
   });
 }
@@ -95,5 +103,5 @@ export function envFromDocument(doc = document) {
   const zoom = new URL(doc.location.href).searchParams.get("review-zoom");
   const settings = zoom === null ? SETTINGS : { ...SETTINGS, reviewZoom: parseReviewZoom(zoom) };
   const dataset = doc.documentElement.dataset;
-  return resolveEnv(dataset.editEnv, doc.location.href, settings, accessFromDataset(dataset));
+  return resolveEnv(dataset.editEnv, doc.location.href, settings, accessFromDataset(dataset), dataset.root);
 }

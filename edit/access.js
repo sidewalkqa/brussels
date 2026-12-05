@@ -3,7 +3,7 @@ const WRITE_METHODS = new Set(["PUT", "POST", "DELETE", "PATCH"]);
 
 export class EditNotAllowedError extends Error {
   constructor(url) {
-    super(`OSM API write blocked, this account is not allowed to edit during the beta: ${url}`);
+    super(`OSM API write blocked, this account is not allowed to edit during the release candidate: ${url}`);
     this.name = "EditNotAllowedError";
   }
 }
@@ -19,7 +19,7 @@ export function parseAllowedUids(text) {
 }
 
 export function accessFromDataset(dataset = {}) {
-  const restricted = dataset.editAllowlist === "on";
+  const restricted = dataset.editAllowlist !== "off";
   return Object.freeze({ restricted, uids: restricted ? parseAllowedUids(dataset.editAllowedUids) : Object.freeze([]) });
 }
 

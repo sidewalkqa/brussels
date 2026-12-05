@@ -22,9 +22,11 @@ test("allowed uids are read as positive integers, once each, and anything else i
   assert.ok(Object.isFrozen(parseAllowedUids("1")));
 });
 
-test("the page is open unless the allowlist attribute says exactly on", async () => {
+test("the page is closed unless the allowlist attribute says exactly off", async () => {
   const { accessFromDataset } = await load("access.js");
-  assert.deepEqual(accessFromDataset({}), { restricted: false, uids: [] });
+  assert.deepEqual(accessFromDataset({}), { restricted: true, uids: [] });
+  assert.deepEqual(accessFromDataset({ editAllowlist: "", editAllowedUids: "7" }), { restricted: true, uids: [7] });
+  assert.deepEqual(accessFromDataset({ editAllowlist: "typo", editAllowedUids: "7" }), { restricted: true, uids: [7] });
   assert.deepEqual(accessFromDataset({ editAllowlist: "off", editAllowedUids: "1 2" }), { restricted: false, uids: [] });
   assert.deepEqual(accessFromDataset({ editAllowlist: "on", editAllowedUids: "7 8" }), { restricted: true, uids: [7, 8] });
   assert.deepEqual(accessFromDataset({ editAllowlist: "on" }), { restricted: true, uids: [] });
@@ -46,7 +48,8 @@ test("with the allowlist on, only listed uids may write; with it off, everyone m
 
 test("the page environment carries the access read from the html attributes", async () => {
   const { envFromDocument } = await load("env.js");
-  assert.deepEqual(envFromDocument(fakeDocument({})).access, { restricted: false, uids: [] });
+  assert.deepEqual(envFromDocument(fakeDocument({})).access, { restricted: true, uids: [] });
+  assert.deepEqual(envFromDocument(fakeDocument({ editAllowlist: "off" })).access, { restricted: false, uids: [] });
   const env = envFromDocument(fakeDocument({ editAllowlist: "on", editAllowedUids: "77 12" }));
   assert.deepEqual(env.access, { restricted: true, uids: [77, 12] });
   assert.ok(Object.isFrozen(env.access));

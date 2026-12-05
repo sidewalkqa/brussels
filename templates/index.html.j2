@@ -60,7 +60,9 @@
     <path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>
   </svg>
   <span class="edit-bar-title">{{ t("edit.mode.title") }}</span>
+{% if edit_env == "dev" %}
   <span class="edit-env">{{ edit_env }}</span>
+{% endif %}
   <button id="edit-exit" type="button">{{ t("edit.mode.exit") }}</button>
 </div>
 <dialog id="edit-exit-dialog" aria-labelledby="edit-exit-title">

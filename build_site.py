@@ -66,13 +66,16 @@ PROD_HOSTS = ("https://api.openstreetmap.org", "https://www.openstreetmap.org")
 DEVTEST_PAGE = "test-api/devtest.html"
 DEVTEST_LAND = "test-api/land.html"
 DEVTEST_LANG = "fr"
-BETA_PAGE = "test-api/beta.html"
-BETA_LAND = "test-api/beta-land.html"
+PROD_PAGE = "index.html"
+PROD_LAND = "land.html"
+PROD_CSP = "index.html+edit"
 EDIT_ENVS = {
-    "dev": {"page": DEVTEST_PAGE, "stem": "devtest", "land": DEVTEST_LAND, "hosts": (DEV_API,)},
-    "prod": {"page": BETA_PAGE, "stem": "beta", "land": BETA_LAND, "hosts": PROD_HOSTS},
+    "dev": {"page": DEVTEST_PAGE, "stem": "devtest", "land": DEVTEST_LAND, "hosts": (DEV_API,), "csp": DEVTEST_PAGE},
+    "prod": {"page": PROD_PAGE, "land": PROD_LAND, "hosts": PROD_HOSTS, "csp": PROD_CSP},
 }
+EDIT_PROD_VAR = "BPN_EDIT_PROD"
 EDIT_ALLOWLIST_VAR = "BPN_EDIT_ALLOWLIST"
+EDIT_ALLOWLIST_VARS = {name: f"BPN_EDIT_ALLOWLIST_{name.upper()}" for name in EDIT_ENVS}
 EDIT_ALLOWED_UIDS_VARS = {name: f"BPN_EDIT_ALLOWED_UIDS_{name.upper()}" for name in EDIT_ENVS}
 SWITCH_ON = {"on", "true", "1", "yes"}
 SWITCH_OFF = {"", "off", "false", "0", "no"}
@@ -81,7 +84,7 @@ LAND_PAGES = {
     spec["land"]: {"lang": DEVTEST_LANG, "edit_env": name} for name, spec in EDIT_ENVS.items()
 }
 for _env in EDIT_ENVS.values():
-    CSP_ADDITIONS[_env["page"]] = {
+    CSP_ADDITIONS[_env["csp"]] = {
         name: [*sources, *(_env["hosts"] if name == "connect-src" else [])]
         for name, sources in CSP_ADDITIONS["index.html"].items()
     }
@@ -362,19 +365,26 @@ def parse_uids(name, value):
 
 def edit_access(environ=None):
     environ = os.environ if environ is None else environ
-    restricted = parse_switch(EDIT_ALLOWLIST_VAR, environ.get(EDIT_ALLOWLIST_VAR))
     access = {}
     for name, var in EDIT_ALLOWED_UIDS_VARS.items():
+        restricted = True
+        for switch in (EDIT_ALLOWLIST_VARS[name], EDIT_ALLOWLIST_VAR):
+            if (environ.get(switch) or "").strip():
+                restricted = parse_switch(switch, environ.get(switch))
+                break
         uids = parse_uids(var, environ.get(var))
         access[name] = {"restricted": restricted, "uids": uids if restricted else []}
     return access
 
 
+def edit_prod_enabled(environ=None):
+    environ = os.environ if environ is None else environ
+    return parse_switch(EDIT_PROD_VAR, environ.get(EDIT_PROD_VAR))
+
+
 def edit_access_summary(access):
-    if not any(spec["restricted"] for spec in access.values()):
-        return "edit allowlist off: any logged-in OSM account may send"
-    parts = [f"{name} {len(spec['uids'])} uid(s)" for name, spec in access.items()]
-    return "edit allowlist on: " + ", ".join(parts)
+    parts = [f"{name} on, {len(spec['uids'])} uid(s)" if spec["restricted"] else f"{name} off" for name, spec in access.items()]
+    return "edit allowlist: " + "; ".join(parts)
 
 
 def environment():
@@ -389,7 +399,8 @@ def environment():
     return env
 
 
-def render_page(lang, page, config=None, env=None, dictionary=None, dictionaries=None):
+def render_page(lang, page, config=None, env=None, dictionary=None, dictionaries=None, prod_access=None):
+    editing = page == PROD_PAGE and prod_access is not None
     config = config or load_languages()
     env = env or environment()
     dictionary = page_dictionary(config, lang) if dictionary is None else dictionary
@@ -406,7 +417,7 @@ def render_page(lang, page, config=None, env=None, dictionary=None, dictionaries
         root=page_root(conf),
         page=page,
         canonical=page_url(conf, page),
-        csp=Markup(content_security_policy(page)),
+        csp=Markup(content_security_policy(PROD_CSP if editing else page)),
         alternates=links,
         x_default=page_url(config["languages"][root_language(config)], page),
         t=translator(dictionary),
@@ -417,8 +428,8 @@ def render_page(lang, page, config=None, env=None, dictionary=None, dictionaries
             "languages": [{key: alt[key] for key in ("lang", "name", "href", "banner")} for alt in links],
         }),
         home="./",
-        edit_env=None,
-        edit_access=None,
+        edit_env="prod" if editing else None,
+        edit_access=prod_access if editing else None,
         noindex=False,
     )
 
@@ -434,13 +445,17 @@ def devtest_path(lang):
 
 def edit_pages(config, edit_env="dev"):
     return {
-        edit_path(lang, edit_env): {"template": "index.html", "lang": lang, "edit_env": edit_env, "csp": EDIT_ENVS[edit_env]["page"]}
+        edit_path(lang, edit_env): {"template": "index.html", "lang": lang, "edit_env": edit_env, "csp": EDIT_ENVS[edit_env]["csp"]}
         for lang in published_languages(config)
     }
 
 
 def all_edit_pages(config):
-    return {path: spec for env in EDIT_ENVS for path, spec in edit_pages(config, env).items()}
+    return edit_pages(config, "dev")
+
+
+def land_pages(edit_prod):
+    return {name: spec for name, spec in LAND_PAGES.items() if edit_prod or spec["edit_env"] != "prod"}
 
 
 def edit_alternates(config, pages, dictionaries):
@@ -565,11 +580,13 @@ def write_sitemap(out, config, lastmod):
     (out / SITEMAP).write_text(sitemap_xml(config, lastmod), encoding="utf-8")
 
 
-def build(out, langs=None, lastmod=None, pseudo=False, access=None):
+def build(out, langs=None, lastmod=None, pseudo=False, access=None, edit_prod=None):
     out = Path(out).resolve()
     if out == ROOT or out in ROOT.parents:
         raise ValueError(f"refusing to wipe {out}")
     access = edit_access() if access is None else access
+    edit_prod = edit_prod_enabled() if edit_prod is None else edit_prod
+    prod_access = access["prod"] if edit_prod else None
     config = load_languages()
     built = selected_languages(config, langs)
     env = environment()
@@ -581,7 +598,7 @@ def build(out, langs=None, lastmod=None, pseudo=False, access=None):
         target = out / config["languages"][lang]["path"]
         target.mkdir(parents=True, exist_ok=True)
         for page in PAGES:
-            (target / page).write_text(render_page(lang, page, config, env, dictionary, dictionaries), encoding="utf-8")
+            (target / page).write_text(render_page(lang, page, config, env, dictionary, dictionaries, prod_access), encoding="utf-8")
     if pseudo:
         pseudo_config = with_pseudo_language(config)
         dictionary = pseudo_dictionary(page_dictionary(config, config["reference"]))
@@ -593,7 +610,7 @@ def build(out, langs=None, lastmod=None, pseudo=False, access=None):
     for path, spec in all_edit_pages(config).items():
         (out / path).parent.mkdir(parents=True, exist_ok=True)
         (out / path).write_text(render_edit_page(path, spec, config, env, dictionaries=dictionaries, access=access), encoding="utf-8")
-    for path, spec in LAND_PAGES.items():
+    for path, spec in land_pages(edit_prod).items():
         (out / path).parent.mkdir(parents=True, exist_ok=True)
         (out / path).write_text(render_land_page(path, spec, config, env), encoding="utf-8")
     for name in STATIC:
@@ -615,10 +632,12 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         access = edit_access()
-        built = build(Path(args.out), args.lang, args.lastmod, args.pseudo, access)
+        edit_prod = edit_prod_enabled()
+        built = build(Path(args.out), args.lang, args.lastmod, args.pseudo, access, edit_prod)
     except ValueError as e:
         print(f"[ERROR] {e}", file=sys.stderr)
         return 1
+    print(f"[INFO] prod editor on the public map: {'on' if edit_prod else 'off'}")
     print(f"[INFO] {edit_access_summary(access)}")
     for name, spec in access.items():
         if spec["restricted"] and not spec["uids"]:

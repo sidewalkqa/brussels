@@ -4,8 +4,10 @@ const { loadEdit: load } = require("./helpers.js");
 
 const DEV_API = "https://master.apis.dev.openstreetmap.org";
 
-function fakeDocument(href, editEnv = "dev") {
-  return { location: { href }, documentElement: { dataset: editEnv === null ? {} : { editEnv } } };
+function fakeDocument(href, editEnv = "dev", root) {
+  const dataset = editEnv === null ? {} : { editEnv };
+  if (root !== undefined) dataset.root = root;
+  return { location: { href }, documentElement: { dataset } };
 }
 
 test("the page environment comes from the html attribute and the landing page sits next to it", async () => {
@@ -18,16 +20,34 @@ test("the page environment comes from the html attribute and the landing page si
   assert.ok(Object.isFrozen(env));
 });
 
-test("the prod beta page lands on its own page, next to it, never on the dev one", async () => {
+test("the public map in every language lands on the prod page at the site root, never on the dev one", async () => {
   const { envFromDocument, ENVS } = await load("env.js");
-  const env = envFromDocument(fakeDocument("https://sidewalkqa.github.io/brussels/test-api/beta.html#17/50.8/4.4", "prod"));
-  assert.equal(env.name, "prod");
-  assert.equal(env.apiUrl, "https://api.openstreetmap.org");
-  assert.equal(env.redirectUrl, "https://sidewalkqa.github.io/brussels/test-api/beta-land.html");
-  assert.notEqual(ENVS.dev.landingPage, ENVS.prod.landingPage);
+  const pages = [
+    ["https://sidewalkqa.github.io/brussels/#17/50.8/4.4", "./"],
+    ["https://sidewalkqa.github.io/brussels/index.html#17/50.8/4.4", "./"],
+    ["https://sidewalkqa.github.io/brussels/nl/#17/50.8/4.4", "../"],
+    ["https://sidewalkqa.github.io/brussels/en/index.html?x=1#17/50.8/4.4", "../"],
+  ];
+  for (const [href, root] of pages) {
+    const env = envFromDocument(fakeDocument(href, "prod", root));
+    assert.equal(env.name, "prod");
+    assert.equal(env.apiUrl, "https://api.openstreetmap.org");
+    assert.equal(env.redirectUrl, "https://sidewalkqa.github.io/brussels/land.html", href);
+  }
+  const env = envFromDocument(fakeDocument(pages[0][0], "prod", "./"));
   assert.equal(typeof env.clientId, "string");
   assert.notEqual(env.clientId, ENVS.dev.clientId);
   assert.equal(env.apiMeter, true);
+});
+
+test("the dev page and both land pages resolve their own landing page", async () => {
+  const { envFromDocument } = await load("env.js");
+  const dev = envFromDocument(fakeDocument("https://sidewalkqa.github.io/brussels/test-api/devtest.nl.html#17/50.8/4.4", "dev", "../"));
+  assert.equal(dev.redirectUrl, "https://sidewalkqa.github.io/brussels/test-api/land.html");
+  const devLand = envFromDocument(fakeDocument("https://sidewalkqa.github.io/brussels/test-api/land.html?code=x", "dev"));
+  assert.equal(devLand.redirectUrl, "https://sidewalkqa.github.io/brussels/test-api/land.html");
+  const prodLand = envFromDocument(fakeDocument("https://sidewalkqa.github.io/brussels/land.html?code=x", "prod"));
+  assert.equal(prodLand.redirectUrl, "https://sidewalkqa.github.io/brussels/land.html");
 });
 
 test("review-zoom in the address changes or switches off the close-up check", async () => {
