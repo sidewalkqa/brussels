@@ -1,4 +1,5 @@
 import argparse
+import contextlib
 import json
 import sys
 from pathlib import Path
@@ -22,10 +23,8 @@ def parse_lcov(path: Path, root: Path) -> dict[str, dict[str, int]]:
         if line.startswith("SF:"):
             source = Path(line[3:])
             if source.is_absolute():
-                try:
+                with contextlib.suppress(ValueError):
                     source = source.resolve().relative_to(root)
-                except ValueError:
-                    pass
             current = source.as_posix()
             files[current] = {"LF": 0, "LH": 0, "BRF": 0, "BRH": 0, "FNF": 0, "FNH": 0}
         elif current and ":" in line:
@@ -77,7 +76,9 @@ def floor_failures(files: dict[str, dict[str, int]], sources: list[str]) -> list
         if f is None:
             failures.append(f"`{name}` : jamais chargé par les tests")
         elif ratio(f["LH"], f["LF"]) < EDIT_FILE_FLOOR:
-            failures.append(f"`{name}` : {pct(f['LH'], f['LF'])} de lignes couvertes, seuil {EDIT_FILE_FLOOR:.0f} % par fichier")
+            failures.append(
+                f"`{name}` : {pct(f['LH'], f['LF'])} de lignes couvertes, seuil {EDIT_FILE_FLOOR:.0f} % par fichier"
+            )
     return failures
 
 
@@ -107,8 +108,12 @@ def main() -> None:
     unmeasured = [name for name in sources if name not in files or files[name]["LF"] == 0 or files[name]["LH"] == 0]
 
     out = ["## Couverture de code", ""]
-    out.append(f"- **Python** (`scripts/`, lignes + branches, informatif) : {f'{py:.1f} %' if py is not None else 'n/a'}")
-    out.append(f"- **JavaScript** (tests `node --test` et scénarios navigateur, lignes) : {pct(lh, lf) if lf else 'n/a'}")
+    out.append(
+        f"- **Python** (`scripts/`, lignes + branches, informatif) : {f'{py:.1f} %' if py is not None else 'n/a'}"
+    )
+    out.append(
+        f"- **JavaScript** (tests `node --test` et scénarios navigateur, lignes) : {pct(lh, lf) if lf else 'n/a'}"
+    )
     for folder, floor in EDIT_FLOORS.items():
         hit, found = folder_totals(files, folder)
         out.append(f"- `{folder}/` : {pct(hit, found)} (seuil {floor:.0f} %, et {EDIT_FILE_FLOOR:.0f} % par fichier)")
