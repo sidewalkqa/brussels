@@ -18,7 +18,10 @@ def site(tmp_path_factory):
 
 def _context(browser, locale):
     context = browser.new_context(locale=locale)
-    context.route("**/chart.umd.js", lambda r: r.fulfill(body="window.Chart = class {}; Chart.defaults = {};", content_type="text/javascript"))
+    context.route(
+        "**/chart.umd.js",
+        lambda r: r.fulfill(body="window.Chart = class {}; Chart.defaults = {};", content_type="text/javascript"),
+    )
     return context
 
 
@@ -44,8 +47,13 @@ def test_french_browser_is_offered_french_in_french(site, browser):
     page = context.new_page()
     page.goto(site + "about.html")
     banner = _banner(page)
-    assert banner == {"hidden": False, "lang": "fr", "text": "Cette page existe aussi en français.",
-                      "link": "Passer en français", "close": "Fermer"}
+    assert banner == {
+        "hidden": False,
+        "lang": "fr",
+        "text": "Cette page existe aussi en français.",
+        "link": "Passer en français",
+        "close": "Fermer",
+    }
     context.close()
 
 

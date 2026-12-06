@@ -23,4 +23,3 @@ def test_safe_str():
     assert _safe_str(float("nan")) == ""
     assert _safe_str("  Yes ") == "yes"
     assert _safe_str(3.5) == "3.5"
-

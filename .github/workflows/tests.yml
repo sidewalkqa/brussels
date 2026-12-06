@@ -22,6 +22,7 @@ on:
       - "requirements/**"
       - ".github/scripts/coverage_summary.py"
       - ".coveragerc"
+      - "pyproject.toml"
   pull_request:
     paths:
       - "scripts/**"
@@ -42,6 +43,7 @@ on:
       - "requirements/**"
       - ".github/scripts/coverage_summary.py"
       - ".coveragerc"
+      - "pyproject.toml"
   workflow_dispatch:
   workflow_call:
 
@@ -75,6 +77,15 @@ jobs:
 
       - name: Install Python dependencies
         run: pip install --require-hashes -r requirements/tests.txt
+
+      - name: Lint Python
+        run: ruff check .
+
+      - name: Check Python formatting
+        run: ruff format --check .
+
+      - name: Type-check Python
+        run: mypy
 
       - name: Install browser for layout tests
         run: python -m playwright install --with-deps chromium

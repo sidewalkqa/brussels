@@ -35,11 +35,37 @@ def empty_pmtiles():
     root_offset = header_len
     meta_offset = root_offset + len(root)
     data_offset = meta_offset + len(metadata)
-    e7 = lambda v: int(round(v * 10_000_000))
-    header = b"PMTiles" + bytes([3]) + struct.pack(
-        "<QQQQQQQQQQQ", root_offset, len(root), meta_offset, len(metadata), data_offset, 0, data_offset, 0, 0, 0, 0,
-    ) + bytes([1, 1, 1, 1, 0, 14]) + struct.pack(
-        "<iiii", e7(4.23), e7(50.75), e7(4.49), e7(50.92),
-    ) + bytes([12]) + struct.pack("<ii", e7(4.3517), e7(50.8503))
+
+    def e7(v):
+        return round(v * 10_000_000)
+
+    header = (
+        b"PMTiles"
+        + bytes([3])
+        + struct.pack(
+            "<QQQQQQQQQQQ",
+            root_offset,
+            len(root),
+            meta_offset,
+            len(metadata),
+            data_offset,
+            0,
+            data_offset,
+            0,
+            0,
+            0,
+            0,
+        )
+        + bytes([1, 1, 1, 1, 0, 14])
+        + struct.pack(
+            "<iiii",
+            e7(4.23),
+            e7(50.75),
+            e7(4.49),
+            e7(50.92),
+        )
+        + bytes([12])
+        + struct.pack("<ii", e7(4.3517), e7(50.8503))
+    )
     assert len(header) == header_len
     return header + root + metadata

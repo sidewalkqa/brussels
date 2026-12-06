@@ -15,10 +15,7 @@ def site(tmp_path_factory):
     config = build_site.load_languages()
     langs = list(config["languages"])
     build_site.build(out, langs=langs, lastmod=LASTMOD)
-    pages = {
-        (lang, page): out / config["languages"][lang]["path"] / page
-        for lang in langs for page in PAGES
-    }
+    pages = {(lang, page): out / config["languages"][lang]["path"] / page for lang in langs for page in PAGES}
     return out.resolve(), config, pages
 
 
@@ -79,7 +76,7 @@ def test_sitemap_lists_only_rendered_pages(site):
     assert locations
     for loc in locations:
         assert loc.startswith(SITE_URL)
-        relative = loc[len(SITE_URL):]
+        relative = loc[len(SITE_URL) :]
         if relative == "" or relative.endswith("/"):
             relative += "index.html"
         assert (out / relative).is_file(), loc
@@ -115,7 +112,7 @@ def test_english_pages_have_no_french_left(site):
 
 
 def test_methodology_is_not_linked_from_the_other_pages(site):
-    out, config, pages = site
+    _out, _config, pages = site
     sources = [build_site.ROOT / name for name in build_site.STATIC if name.endswith(".js")]
     sources += [path for (lang, page), path in pages.items() if page != "about.html"]
     for source in sources:
@@ -124,9 +121,11 @@ def test_methodology_is_not_linked_from_the_other_pages(site):
 
 def test_map_menu_has_a_single_link_to_stats_and_trends(site):
     _, _, pages = site
-    nav = re.search(r'<nav class="header-nav".*?</nav>', _html(pages[("fr", "index.html")]), re.S).group(0)
+    found = re.search(r'<nav class="header-nav".*?</nav>', _html(pages[("fr", "index.html")]), re.S)
+    assert found
+    nav = found.group(0)
     links = re.findall(r'<a href="([^"]+)"', nav)
-    assert [l.rsplit("/", 1)[-1] for l in links if l.endswith(".html")] == ["stats.html"]
+    assert [link.rsplit("/", 1)[-1] for link in links if link.endswith(".html")] == ["stats.html"]
     assert "Stats et évolution" in nav
 
 
@@ -159,15 +158,15 @@ def test_hreflang_alternates_are_complete_and_reciprocal(site):
 
 
 def test_language_switch_and_banner_targets_open_the_same_page(site):
-    out, config, pages = site
+    _out, config, pages = site
     for (lang, page), path in pages.items():
         html = _html(path)
         switch = re.findall(r'<a href="([^"]+)" lang="([^"]+)" hreflang="[^"]+" data-lang="[^"]+"', html)
         settings = json.loads(_attr(html, r'<script type="application/json" id="i18n-languages">(.*?)</script>'))
         assert settings["current"] == lang
         assert settings["isRoot"] == (config["languages"][lang]["path"] == "")
-        targets = {l["lang"]: l["href"] for l in settings["languages"]}
-        assert dict((target, href) for href, target in switch) == targets
+        targets = {entry["lang"]: entry["href"] for entry in settings["languages"]}
+        assert {target: href for href, target in switch} == targets
         for target, href in targets.items():
             resolved = (path.parent / href).resolve()
             if href.endswith("/"):

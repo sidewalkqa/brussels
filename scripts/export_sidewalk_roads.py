@@ -22,6 +22,7 @@ def _safe_str(val) -> str:
         return ""
     if isinstance(val, float):
         import math
+
         if math.isnan(val):
             return ""
     return str(val).strip().lower()
@@ -35,7 +36,10 @@ def _safe_int(val) -> int:
 
 
 def _classify_edge_sidewalk(
-    sw: str, sw_left: str, sw_right: str, sw_both: str,
+    sw: str,
+    sw_left: str,
+    sw_right: str,
+    sw_both: str,
 ) -> str:
     if sw_both:
         if sw_both == "separate":
@@ -113,15 +117,17 @@ def export_sidewalk_roads(
         road_length = row.geometry.length
         short = road_length < _MIN_LENGTH
         name = _safe_str(row.get("name")) or ""
-        rows.append({
-            "geometry": row.geometry,
-            "sw": status,
-            "name": name,
-            "osm_id": _safe_int(row.get("@id")),
-            "highway": _safe_str(row.get("highway")),
-            "length_m": round(road_length, 1),
-            "short": short,
-        })
+        rows.append(
+            {
+                "geometry": row.geometry,
+                "sw": status,
+                "name": name,
+                "osm_id": _safe_int(row.get("@id")),
+                "highway": _safe_str(row.get("highway")),
+                "length_m": round(road_length, 1),
+                "short": short,
+            }
+        )
         if short:
             continue
 
@@ -143,23 +149,22 @@ def export_sidewalk_roads(
     out_gdf.to_file("sidewalk_roads.geojson", driver="GeoJSON")
 
     counted = [r for r in rows if not r["short"]]
-    print(f"  Road ways exported: {len(rows)} ({len(rows) - len(counted)} under {_MIN_LENGTH:g} m, left out of the stats)")
+    print(
+        f"  Road ways exported: {len(rows)} ({len(rows) - len(counted)} under {_MIN_LENGTH:g} m, left out of the stats)"
+    )
     print(f"  Edit candidates indexed: {write_edit_candidates(rows)}")
 
     counts = Counter(r["sw"] for r in counted)
     for st in ("separate", "yes", "documented", "partial", "unknown"):
         print(f"    {st}: {counts.get(st, 0)}")
     print(f"  All existing sidewalks mapped separately: {n_separate_all_sides}")
-    print(f"  Named streets: {len(street_documented)} "
-          f"(with ≥1 sidewalk tag: {sum(street_documented.values())})")
+    print(f"  Named streets: {len(street_documented)} (with ≥1 sidewalk tag: {sum(street_documented.values())})")
 
     total_ways = len(counted)
 
     return {
         "total_road_ways": total_ways,
-        "by_status": {
-            st: counts.get(st, 0) for st in ("separate", "yes", "documented", "partial", "unknown")
-        },
+        "by_status": {st: counts.get(st, 0) for st in ("separate", "yes", "documented", "partial", "unknown")},
         "pct_by_status": {
             st: round(counts.get(st, 0) / total_ways * 100, 1) if total_ways > 0 else 0
             for st in ("separate", "yes", "documented", "partial", "unknown")

@@ -12,18 +12,25 @@ from export import export_routing_graph
 from osm_fixtures import cleaned_graph
 
 _ROOT = Path(__file__).resolve().parent.parent
-_NODE = shutil.which("node")
+_NODE = shutil.which("node") or ""
 
-if _NODE is None:
+if not _NODE:
     if os.environ.get("REQUIRE_NODE_TESTS") == "1":
         raise RuntimeError("REQUIRE_NODE_TESTS=1 but node is not installed")
     pytest.skip("node not installed", allow_module_level=True)
 
 _TYPES = [
-    {"highway": "footway"}, {"highway": "residential"}, {"highway": "primary"},
-    {"highway": "steps"}, {"highway": "cycleway"}, {"highway": "cycleway", "foot": "yes"},
-    {"highway": "platform"}, {"highway": "path"}, {"highway": "tertiary"},
-    {"highway": "footway", "level": "-1"}, {"highway": "footway", "foot": "private"},
+    {"highway": "footway"},
+    {"highway": "residential"},
+    {"highway": "primary"},
+    {"highway": "steps"},
+    {"highway": "cycleway"},
+    {"highway": "cycleway", "foot": "yes"},
+    {"highway": "platform"},
+    {"highway": "path"},
+    {"highway": "tertiary"},
+    {"highway": "footway", "level": "-1"},
+    {"highway": "footway", "foot": "private"},
 ]
 
 _JS = """
@@ -50,7 +57,9 @@ process.stdout.write(JSON.stringify(out));
 
 
 def _grid_xml(size, rng):
-    nodes, ways, ids = [], [], {}
+    nodes: list[str] = []
+    ways: list[str] = []
+    ids: dict[tuple[int, int], int] = {}
     for i in range(size):
         for j in range(size):
             nid = len(ids) + 1
@@ -61,7 +70,7 @@ def _grid_xml(size, rng):
     for (i, j), a in ids.items():
         for di, dj in ((0, 1), (1, 0), (1, 1)):
             b = ids.get((i + di, j + dj))
-            if b is None or (di, dj) == (1, 1) and rng.random() < 0.6:
+            if b is None or ((di, dj) == (1, 1) and rng.random() < 0.6):
                 continue
             tags = dict(rng.choice(_TYPES), name=f"w{wid}")
             tag_xml = "".join(f'<tag k="{k}" v="{v}"/>' for k, v in tags.items())
@@ -69,7 +78,10 @@ def _grid_xml(size, rng):
             wid += 1
     return (
         "<?xml version='1.0' encoding='UTF-8'?>\n<osm version=\"0.6\" generator=\"test\">\n"
-        + "\n".join(nodes) + "\n" + "\n".join(ways) + "\n</osm>\n"
+        + "\n".join(nodes)
+        + "\n"
+        + "\n".join(ways)
+        + "\n</osm>\n"
     )
 
 
@@ -82,8 +94,15 @@ def exported(request, tmp_path_factory):
     os.chdir(folder)
     try:
         export_routing_graph(
-            gb.node_list, gb.nodes_gdf, gb.edges.tuples, gb.edges.weights, gb.edges.lengths,
-            gb.edges.highways, gb.edges.geoms, gb.edges.cycleway_nf, gb.edges.foot_tags,
+            gb.node_list,
+            gb.nodes_gdf,
+            gb.edges.tuples,
+            gb.edges.weights,
+            gb.edges.lengths,
+            gb.edges.highways,
+            gb.edges.geoms,
+            gb.edges.cycleway_nf,
+            gb.edges.foot_tags,
             edge_levels=gb.edges.levels,
         )
     finally:
@@ -98,7 +117,9 @@ def exported(request, tmp_path_factory):
     pairs_path.write_text(json.dumps(pairs))
     proc = subprocess.run(
         [_NODE, "-e", _JS, str(_ROOT / "nav.js"), str(graph_path), str(pairs_path)],
-        capture_output=True, text=True, check=True,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return gb, data, pairs, json.loads(proc.stdout)
 

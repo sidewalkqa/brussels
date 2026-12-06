@@ -2,24 +2,28 @@ import geopandas as gpd
 import pytest
 from shapely.geometry import Point
 
-from crossing_fixtures import crossing_node as _crossing, crossing_way as _cw, kerb_node as _kerb
-from crossing_fixtures import kerb_issues as _kerb_issues, tactile_issues as _tactile_issues, tagged_line as _line
-from geo_fixtures import metric_xy as _xy, write_features as _write
-from front_contract import assert_layer_contract
+from crossing_fixtures import crossing_node as _crossing
+from crossing_fixtures import crossing_way as _cw
+from crossing_fixtures import kerb_issues as _kerb_issues
+from crossing_fixtures import kerb_node as _kerb
+from crossing_fixtures import tactile_issues as _tactile_issues
+from crossing_fixtures import tagged_line as _line
 from detect_tactile_paving_issues import (
     _IN_SCOPE_VALUES,
     _crossing_nodes_from,
     _load_kerb_nodes,
     detect_tactile_paving_issues,
 )
+from front_contract import assert_layer_contract
+from geo_fixtures import metric_xy as _xy
+from geo_fixtures import write_features as _write
 
 
 def _kerb_no(x, y, tp, fid, **tags):
     props = {"kerb": "no", "@id": fid, **tags}
     if tp is not None:
         props["tactile_paving"] = tp
-    return {"type": "Feature", "geometry": {"type": "Point", "coordinates": _xy(x, y)},
-            "properties": props}
+    return {"type": "Feature", "geometry": {"type": "Point", "coordinates": _xy(x, y)}, "properties": props}
 
 
 @pytest.fixture
@@ -48,7 +52,9 @@ def test_crossing_nodes_from_keeps_every_value_by_default():
     all_nodes = _crossing_nodes_from(gdf)
     assert sorted(all_nodes["osm_id"]) == [1, 2, 3]
     assert dict(zip(all_nodes["osm_id"], all_nodes["tactile_paving"])) == {
-        1: "yes", 2: "", 3: "contrasted",
+        1: "yes",
+        2: "",
+        3: "contrasted",
     }
     in_scope = _crossing_nodes_from(gdf, _IN_SCOPE_VALUES)
     assert list(in_scope["osm_id"]) == [1]
@@ -306,8 +312,10 @@ def test_untagged_crossing_does_not_change_coherence_results(scene):
             _cw([(17, 0), (20, 0), (23, 0)], 102),
         ],
         [
-            _kerb(-3, 0, "yes", 201), _kerb(3, 0, "no", 202),
-            _kerb(17, 0, None, 203), _kerb(23, 0, "no", 204),
+            _kerb(-3, 0, "yes", 201),
+            _kerb(3, 0, "no", 202),
+            _kerb(17, 0, None, 203),
+            _kerb(23, 0, "no", 204),
         ],
     )
     stats = detect_tactile_paving_issues()
@@ -433,14 +441,20 @@ def test_kerb_no_between_two_crossing_ways_is_an_extremity(scene):
 
 
 def test_load_kerb_nodes_keeps_barrier_and_kerb_no_only(tmp_path):
-    _write(tmp_path / "kerbs_raw.geojson", [
-        _kerb(0, 0, "yes", 1),
-        _kerb_no(1, 0, None, 2),
-        _kerb_no(2, 0, "no", 3, barrier="kerb"),
-        _kerb_no(3, 0, None, 4, highway="crossing"),
-        {"type": "Feature", "geometry": {"type": "Point", "coordinates": _xy(4, 0)},
-         "properties": {"kerb": "lowered", "@id": 5}},
-    ])
+    _write(
+        tmp_path / "kerbs_raw.geojson",
+        [
+            _kerb(0, 0, "yes", 1),
+            _kerb_no(1, 0, None, 2),
+            _kerb_no(2, 0, "no", 3, barrier="kerb"),
+            _kerb_no(3, 0, None, 4, highway="crossing"),
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": _xy(4, 0)},
+                "properties": {"kerb": "lowered", "@id": 5},
+            },
+        ],
+    )
     gdf, geoms, tree = _load_kerb_nodes(str(tmp_path / "kerbs_raw.geojson"))
     assert sorted(gdf["osm_id"]) == [1, 2, 3]
     assert len(geoms) == 3

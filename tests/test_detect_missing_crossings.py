@@ -4,34 +4,38 @@ import pytest
 
 from detect_missing_crossings import _load_crossing_nodes
 from front_contract import assert_layer_contract
-from geo_fixtures import lambert_line as _line, lambert_ll as _ll, write_features as _write_geojson
+from geo_fixtures import lambert_line as _line
+from geo_fixtures import lambert_ll as _ll
+from geo_fixtures import write_features as _write_geojson
 
 
 def test_load_crossing_nodes_reads_osm_id_and_continuous(tmp_path):
     p = tmp_path / "highways.geojson"
-    _write_geojson(p, [
-        {
-            "type": "Feature",
-            "geometry": {"type": "Point", "coordinates": [4.35, 50.85]},
-            "properties": {"highway": "crossing", "@type": "node", "@id": 123456789},
-        },
-        {
-            "type": "Feature",
-            "geometry": {"type": "Point", "coordinates": [4.36, 50.86]},
-            "properties": {"highway": "crossing", "crossing:continuous": "yes"},
-        },
-        {
-            "type": "Feature",
-            "geometry": {"type": "Point", "coordinates": [4.37, 50.87]},
-            "properties": {"highway": "elevator", "@id": 42},
-        },
-        {
-            "type": "Feature",
-            "geometry": {"type": "LineString",
-                         "coordinates": [[4.35, 50.85], [4.36, 50.86]]},
-            "properties": {"highway": "footway", "@id": 7},
-        },
-    ])
+    _write_geojson(
+        p,
+        [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [4.35, 50.85]},
+                "properties": {"highway": "crossing", "@type": "node", "@id": 123456789},
+            },
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [4.36, 50.86]},
+                "properties": {"highway": "crossing", "crossing:continuous": "yes"},
+            },
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [4.37, 50.87]},
+                "properties": {"highway": "elevator", "@id": 42},
+            },
+            {
+                "type": "Feature",
+                "geometry": {"type": "LineString", "coordinates": [[4.35, 50.85], [4.36, 50.86]]},
+                "properties": {"highway": "footway", "@id": 7},
+            },
+        ],
+    )
 
     gdf = _load_crossing_nodes(str(p))
     assert len(gdf) == 2
@@ -44,11 +48,16 @@ def test_load_crossing_nodes_reads_osm_id_and_continuous(tmp_path):
 
 def test_load_crossing_nodes_tolerates_bad_id(tmp_path):
     p = tmp_path / "highways.geojson"
-    _write_geojson(p, [{
-        "type": "Feature",
-        "geometry": {"type": "Point", "coordinates": [4.35, 50.85]},
-        "properties": {"highway": "crossing", "@id": "not-a-number"},
-    }])
+    _write_geojson(
+        p,
+        [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [4.35, 50.85]},
+                "properties": {"highway": "crossing", "@id": "not-a-number"},
+            }
+        ],
+    )
     gdf = _load_crossing_nodes(str(p))
     assert len(gdf) == 1
     assert gdf.iloc[0]["osm_id"] == 0
@@ -57,18 +66,35 @@ def test_load_crossing_nodes_tolerates_bad_id(tmp_path):
 from detect_missing_crossings import detect_missing_crossings
 
 
-def _run_scenario(tmp_path, monkeypatch, connector_props, node_props=None, connector=None, extra=None,
-                  node_xy=(50, 0), sidewalk_offsets=(6, -6), excluded=None):
+def _run_scenario(
+    tmp_path,
+    monkeypatch,
+    connector_props,
+    node_props=None,
+    connector=None,
+    extra=None,
+    node_xy=(50, 0),
+    sidewalk_offsets=(6, -6),
+    excluded=None,
+):
     node = {"highway": "crossing", "@id": 1}
     node.update(node_props or {})
-    _write_geojson(tmp_path / "highways.geojson", [{
-        "type": "Feature",
-        "geometry": {"type": "Point", "coordinates": _ll(*node_xy)},
-        "properties": node,
-    }])
-    _write_geojson(tmp_path / "roads.geojson", [
-        _line([(0, 0), (50, 0), (100, 0)], {"highway": "residential", "name": "Rue Test", "@id": 10}),
-    ])
+    _write_geojson(
+        tmp_path / "highways.geojson",
+        [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": _ll(*node_xy)},
+                "properties": node,
+            }
+        ],
+    )
+    _write_geojson(
+        tmp_path / "roads.geojson",
+        [
+            _line([(0, 0), (50, 0), (100, 0)], {"highway": "residential", "name": "Rue Test", "@id": 10}),
+        ],
+    )
     footways = [
         _line([(0, dy), (100, dy)], {"highway": "footway", "footway": "sidewalk", "@id": 20 + i})
         for i, dy in enumerate(sidewalk_offsets)
@@ -96,8 +122,7 @@ def _run_scenario(tmp_path, monkeypatch, connector_props, node_props=None, conne
 
 
 def test_sidewalk_through_crossing_node_is_wrong_tag(tmp_path, monkeypatch):
-    stats, feats = _run_scenario(tmp_path, monkeypatch,
-                                 {"highway": "footway", "footway": "sidewalk", "@id": 99})
+    stats, feats = _run_scenario(tmp_path, monkeypatch, {"highway": "footway", "footway": "sidewalk", "@id": 99})
     assert stats["wrong_crossing_tag"] == 1
     assert len(feats) == 1
     p = feats[0]["properties"]
@@ -108,19 +133,22 @@ def test_sidewalk_through_crossing_node_is_wrong_tag(tmp_path, monkeypatch):
 
 
 def test_wrong_tag_skipped_when_continuous(tmp_path, monkeypatch):
-    stats, feats = _run_scenario(tmp_path, monkeypatch,
-                                 {"highway": "footway", "footway": "sidewalk", "@id": 99},
-                                 node_props={"crossing:continuous": "yes"})
+    stats, feats = _run_scenario(
+        tmp_path,
+        monkeypatch,
+        {"highway": "footway", "footway": "sidewalk", "@id": 99},
+        node_props={"crossing:continuous": "yes"},
+    )
     assert stats["wrong_crossing_tag"] == 0
     assert feats == []
 
 
 def test_wrong_tag_detected_even_with_crossing_way_nearby(tmp_path, monkeypatch):
     stats, feats = _run_scenario(
-        tmp_path, monkeypatch,
+        tmp_path,
+        monkeypatch,
         {"highway": "footway", "footway": "sidewalk", "@id": 99},
-        extra=[_line([(60, -6), (60, 0), (60, 6)],
-                     {"highway": "footway", "footway": "crossing", "@id": 98})],
+        extra=[_line([(60, -6), (60, 0), (60, 6)], {"highway": "footway", "footway": "crossing", "@id": 98})],
     )
     assert stats["wrong_crossing_tag"] == 1
     assert stats["crossing_fully_mapped"] == 0
@@ -128,8 +156,7 @@ def test_wrong_tag_detected_even_with_crossing_way_nearby(tmp_path, monkeypatch)
 
 
 def test_crossing_tag_is_not_flagged(tmp_path, monkeypatch):
-    stats, feats = _run_scenario(tmp_path, monkeypatch,
-                                 {"highway": "footway", "footway": "crossing", "@id": 99})
+    stats, feats = _run_scenario(tmp_path, monkeypatch, {"highway": "footway", "footway": "crossing", "@id": 99})
     assert stats["wrong_crossing_tag"] == 0
     assert stats["crossing_fully_mapped"] == 1
     assert feats == []
@@ -143,9 +170,9 @@ def test_untagged_footway_stays_missing_tag(tmp_path, monkeypatch):
 
 
 def test_sidewalk_near_but_not_through_node_is_not_wrong_tag(tmp_path, monkeypatch):
-    stats, feats = _run_scenario(tmp_path, monkeypatch,
-                                 {"highway": "footway", "footway": "sidewalk", "@id": 99},
-                                 connector=[(0, 2), (100, 2)])
+    stats, feats = _run_scenario(
+        tmp_path, monkeypatch, {"highway": "footway", "footway": "sidewalk", "@id": 99}, connector=[(0, 2), (100, 2)]
+    )
     assert stats["wrong_crossing_tag"] == 0
     assert all(f["properties"]["type"] != "wrong_tag" for f in feats)
 
@@ -189,22 +216,24 @@ def test_no_footway_at_node_is_missing_way(tmp_path, monkeypatch):
 
 
 def test_continuous_does_not_exempt_missing_way(tmp_path, monkeypatch):
-    stats, feats = _run_scenario(tmp_path, monkeypatch, None,
-                                 node_props={"crossing:continuous": "yes"})
+    stats, feats = _run_scenario(tmp_path, monkeypatch, None, node_props={"crossing:continuous": "yes"})
     assert stats == _expected(missing_crossing_way=1)
     assert [f["properties"]["type"] for f in feats] == ["missing_way"]
 
 
 def test_continuous_exempts_missing_tag(tmp_path, monkeypatch):
-    stats, feats = _run_scenario(tmp_path, monkeypatch, {"highway": "footway", "@id": 99},
-                                 node_props={"crossing:continuous": "yes"})
+    stats, feats = _run_scenario(
+        tmp_path, monkeypatch, {"highway": "footway", "@id": 99}, node_props={"crossing:continuous": "yes"}
+    )
     assert stats == _expected(crossing_continuous=1)
     assert feats == []
 
 
 def test_crossing_way_of_another_crossing_does_not_count(tmp_path, monkeypatch):
     stats, feats = _run_scenario(
-        tmp_path, monkeypatch, None,
+        tmp_path,
+        monkeypatch,
+        None,
         extra=[_line([(60, -6), (60, 0), (60, 6)], _CROSSING)],
     )
     assert stats == _expected(missing_crossing_way=1)
@@ -213,7 +242,9 @@ def test_crossing_way_of_another_crossing_does_not_count(tmp_path, monkeypatch):
 
 def test_crossing_way_within_tolerance_counts(tmp_path, monkeypatch):
     stats, feats = _run_scenario(
-        tmp_path, monkeypatch, None,
+        tmp_path,
+        monkeypatch,
+        None,
         extra=[_line([(52, -6), (52, 0), (52, 6)], _CROSSING)],
     )
     assert stats == _expected(crossing_fully_mapped=1)
@@ -222,7 +253,9 @@ def test_crossing_way_within_tolerance_counts(tmp_path, monkeypatch):
 
 def test_untagged_footway_with_distant_crossing_way_is_missing_tag(tmp_path, monkeypatch):
     stats, feats = _run_scenario(
-        tmp_path, monkeypatch, {"highway": "footway", "@id": 99},
+        tmp_path,
+        monkeypatch,
+        {"highway": "footway", "@id": 99},
         extra=[_line([(65, -6), (65, 0), (65, 6)], _CROSSING)],
     )
     assert stats == _expected(missing_crossing_tag=1)
@@ -250,7 +283,9 @@ def test_connected_only_to_pedestrian_is_skipped(tmp_path, monkeypatch):
 
 def test_excluded_way_touching_node_skips_crossing(tmp_path, monkeypatch):
     stats, feats = _run_scenario(
-        tmp_path, monkeypatch, None,
+        tmp_path,
+        monkeypatch,
+        None,
         excluded={"cycleway": [_line([(50, 0), (50, 40)], {"highway": "cycleway"})]},
     )
     assert stats == _expected(on_excluded_way=1)
@@ -259,16 +294,20 @@ def test_excluded_way_touching_node_skips_crossing(tmp_path, monkeypatch):
 
 def test_excluded_way_farther_than_road_is_ignored(tmp_path, monkeypatch):
     stats, feats = _run_scenario(
-        tmp_path, monkeypatch, None,
+        tmp_path,
+        monkeypatch,
+        None,
         excluded={"service": [_line([(0, 15), (100, 15)], {"highway": "service"})]},
     )
     assert stats == _expected(missing_crossing_way=1)
     assert [f["properties"]["type"] for f in feats] == ["missing_way"]
 
 
-@pytest.mark.parametrize("connector", [None, {"highway": "footway", "@id": 99},
-                                       {"highway": "footway", "footway": "sidewalk", "@id": 99}],
-                         ids=["missing_way", "missing_tag", "wrong_tag"])
+@pytest.mark.parametrize(
+    "connector",
+    [None, {"highway": "footway", "@id": 99}, {"highway": "footway", "footway": "sidewalk", "@id": 99}],
+    ids=["missing_way", "missing_tag", "wrong_tag"],
+)
 def test_layer_matches_front_contract(tmp_path, monkeypatch, connector):
     _run_scenario(tmp_path, monkeypatch, connector)
     assert_layer_contract(tmp_path / "missing_crossings.geojson", "missing_crossings")

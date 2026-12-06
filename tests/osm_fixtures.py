@@ -11,12 +11,14 @@ def one_way_per_case_xml(cases):
         nodes.append(f'<node id="{b}" lat="{lat:.4f}" lon="4.3010" version="1"/>')
         tag_xml = "".join(f'<tag k="{k}" v="{v}"/>' for k, v in tags.items())
         ways.append(
-            f'<way id="{100 + i}" version="1"><nd ref="{a}"/><nd ref="{b}"/>'
-            f'<tag k="name" v="{name}"/>{tag_xml}</way>'
+            f'<way id="{100 + i}" version="1"><nd ref="{a}"/><nd ref="{b}"/><tag k="name" v="{name}"/>{tag_xml}</way>'
         )
     return (
         "<?xml version='1.0' encoding='UTF-8'?>\n<osm version=\"0.6\" generator=\"test\">\n"
-        + "\n".join(nodes) + "\n" + "\n".join(ways) + "\n</osm>\n"
+        + "\n".join(nodes)
+        + "\n"
+        + "\n".join(ways)
+        + "\n</osm>\n"
     )
 
 

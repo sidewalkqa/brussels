@@ -34,7 +34,9 @@ def _html(path):
 
 
 def _csp(html):
-    content = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html).group(1)
+    found = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+    assert found
+    content = found.group(1)
     return {d.split()[0]: d.split()[1:] for d in (p.strip() for p in content.split(";")) if d}
 
 
@@ -129,7 +131,12 @@ def test_devtest_loads_the_guarded_editor_before_the_map(site):
 
 
 def test_every_local_reference_of_the_edit_pages_exists(site, prod_site):
-    for root, page in [(site, DEVTEST_PAGE), (site, DEVTEST_LAND), (prod_site, PROD_LAND), *[(prod_site, p) for p in _public_index_pages()]]:
+    for root, page in [
+        (site, DEVTEST_PAGE),
+        (site, DEVTEST_LAND),
+        (prod_site, PROD_LAND),
+        *[(prod_site, p) for p in _public_index_pages()],
+    ]:
         path = root / page
         for ref in _local_refs(_html(path)):
             target = (path.parent / ref).resolve()
@@ -184,14 +191,13 @@ def test_devtest_panel_has_a_queue(site):
 
 def test_only_raster_basemaps_name_their_imagery_for_changesets():
     src = (ROOT / "map" / "basemaps.js").read_text(encoding="utf-8")
-    block = src[src.index("export const BASEMAPS = ["):src.index("export const BASEMAP_STORAGE_KEY")]
+    block = src[src.index("export const BASEMAPS = [") : src.index("export const BASEMAP_STORAGE_KEY")]
     entries = re.split(r"\n  \{", block)[1:]
     assert len(entries) >= 4
     for entry in entries:
         assert ("osmName:" in entry) == ("wms:" in entry), entry[:60]
     assert re.findall(r'osmName: "([^"]+)"', block) == ["UrbIS Ortho"]
     assert src.count("if (bm.osmName) store.imageryUsed.add(bm.osmName);") == 2
-
 
 
 def test_dev_pages_exist_in_every_published_language_with_a_working_switch(site):
@@ -203,7 +209,7 @@ def test_dev_pages_exist_in_every_published_language_with_a_working_switch(site)
     assert devtest_path(build_site.DEVTEST_LANG) == DEVTEST_PAGE
     assert set(build_site.all_edit_pages(config)) == set(pages)
     main_page = DEVTEST_PAGE
-    other_pages = []
+    other_pages: list[str] = []
     for path, spec in pages.items():
         html = _html(site / path)
         assert f'<html lang="{spec["lang"]}"' in html
@@ -220,27 +226,37 @@ def test_dev_pages_exist_in_every_published_language_with_a_working_switch(site)
         assert '<meta name="robots" content="noindex, nofollow" />' in html
 
 
-
 def test_editing_lives_in_its_own_panel_outside_the_header(site):
     html = _html(site / DEVTEST_PAGE)
-    header = html[html.index('<div id="header"'):html.index('<div id="route-panel"')]
+    header = html[html.index('<div id="header"') : html.index('<div id="route-panel"')]
     assert 'id="edit-panel"' not in header
-    dock = html[html.index('<aside id="edit-dock"'):html.index("</aside>")]
+    dock = html[html.index('<aside id="edit-dock"') : html.index("</aside>")]
     for part in ("edit-dock-toggle", "edit-auth", "edit-status", "edit-detail", "edit-queue"):
         assert f'id="{part}"' in dock
 
 
-ALLOWLIST_ON = {"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWED_UIDS_DEV": "77, 12 77", "BPN_EDIT_ALLOWED_UIDS_PROD": "9001"}
+ALLOWLIST_ON = {
+    "BPN_EDIT_ALLOWLIST": "on",
+    "BPN_EDIT_ALLOWED_UIDS_DEV": "77, 12 77",
+    "BPN_EDIT_ALLOWED_UIDS_PROD": "9001",
+}
 
 
 def _html_tag(html):
-    return re.search(r"<html[^>]*>", html).group(0)
+    found = re.search(r"<html[^>]*>", html)
+    assert found
+    return found.group(0)
 
 
 def test_edit_allowlist_is_closed_unless_switched_off_explicitly():
     closed = {"dev": {"restricted": True, "uids": []}, "prod": {"restricted": True, "uids": []}}
     assert build_site.edit_access({}) == closed
-    assert build_site.edit_access({"BPN_EDIT_ALLOWLIST": " ", "BPN_EDIT_ALLOWLIST_DEV": "", "BPN_EDIT_ALLOWLIST_PROD": "\t"}) == closed
+    assert (
+        build_site.edit_access(
+            {"BPN_EDIT_ALLOWLIST": " ", "BPN_EDIT_ALLOWLIST_DEV": "", "BPN_EDIT_ALLOWLIST_PROD": "\t"}
+        )
+        == closed
+    )
     for off in ("off", "OFF", "false", "0", "no", " off "):
         access = build_site.edit_access({"BPN_EDIT_ALLOWLIST": off, "BPN_EDIT_ALLOWED_UIDS_DEV": "5"})
         assert access["dev"] == {"restricted": False, "uids": []}, off
@@ -249,31 +265,45 @@ def test_edit_allowlist_is_closed_unless_switched_off_explicitly():
 def test_edit_allowlist_on_keeps_each_environment_to_its_own_uids():
     access = build_site.edit_access(ALLOWLIST_ON)
     assert access == {"dev": {"restricted": True, "uids": [77, 12]}, "prod": {"restricted": True, "uids": [9001]}}
-    assert build_site.edit_access({"BPN_EDIT_ALLOWLIST": "on"}) == {"dev": {"restricted": True, "uids": []}, "prod": {"restricted": True, "uids": []}}
+    assert build_site.edit_access({"BPN_EDIT_ALLOWLIST": "on"}) == {
+        "dev": {"restricted": True, "uids": []},
+        "prod": {"restricted": True, "uids": []},
+    }
 
 
 def test_each_environment_has_its_own_allowlist_switch():
-    access = build_site.edit_access({"BPN_EDIT_ALLOWLIST_PROD": "on", "BPN_EDIT_ALLOWED_UIDS_PROD": "9001", "BPN_EDIT_ALLOWED_UIDS_DEV": "5"})
+    access = build_site.edit_access(
+        {"BPN_EDIT_ALLOWLIST_PROD": "on", "BPN_EDIT_ALLOWED_UIDS_PROD": "9001", "BPN_EDIT_ALLOWED_UIDS_DEV": "5"}
+    )
     assert access == {"dev": {"restricted": True, "uids": [5]}, "prod": {"restricted": True, "uids": [9001]}}
-    access = build_site.edit_access({"BPN_EDIT_ALLOWLIST_DEV": "on", "BPN_EDIT_ALLOWLIST_PROD": "off", "BPN_EDIT_ALLOWED_UIDS_DEV": "5"})
+    access = build_site.edit_access(
+        {"BPN_EDIT_ALLOWLIST_DEV": "on", "BPN_EDIT_ALLOWLIST_PROD": "off", "BPN_EDIT_ALLOWED_UIDS_DEV": "5"}
+    )
     assert access == {"dev": {"restricted": True, "uids": [5]}, "prod": {"restricted": False, "uids": []}}
     assert build_site.edit_access_summary(access) == "edit allowlist: dev on, 1 uid(s); prod off"
 
 
 def test_an_environment_switch_overrides_the_shared_one_which_stays_the_fallback():
-    access = build_site.edit_access({"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWLIST_DEV": "off", "BPN_EDIT_ALLOWED_UIDS_PROD": "9001"})
+    access = build_site.edit_access(
+        {"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWLIST_DEV": "off", "BPN_EDIT_ALLOWED_UIDS_PROD": "9001"}
+    )
     assert access == {"dev": {"restricted": False, "uids": []}, "prod": {"restricted": True, "uids": [9001]}}
-    access = build_site.edit_access({"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWLIST_PROD": "  ", "BPN_EDIT_ALLOWED_UIDS_PROD": "9001"})
+    access = build_site.edit_access(
+        {"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWLIST_PROD": "  ", "BPN_EDIT_ALLOWED_UIDS_PROD": "9001"}
+    )
     assert access["prod"] == {"restricted": True, "uids": [9001]}
 
 
-@pytest.mark.parametrize("environ, message", [
-    ({"BPN_EDIT_ALLOWLIST": "maybe"}, "BPN_EDIT_ALLOWLIST"),
-    ({"BPN_EDIT_ALLOWLIST_PROD": "yes please"}, "BPN_EDIT_ALLOWLIST_PROD"),
-    ({"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWED_UIDS_DEV": "12 abc"}, "BPN_EDIT_ALLOWED_UIDS_DEV"),
-    ({"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWED_UIDS_PROD": "0"}, "BPN_EDIT_ALLOWED_UIDS_PROD"),
-    ({"BPN_EDIT_ALLOWED_UIDS_DEV": "-4"}, "BPN_EDIT_ALLOWED_UIDS_DEV"),
-])
+@pytest.mark.parametrize(
+    "environ, message",
+    [
+        ({"BPN_EDIT_ALLOWLIST": "maybe"}, "BPN_EDIT_ALLOWLIST"),
+        ({"BPN_EDIT_ALLOWLIST_PROD": "yes please"}, "BPN_EDIT_ALLOWLIST_PROD"),
+        ({"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWED_UIDS_DEV": "12 abc"}, "BPN_EDIT_ALLOWED_UIDS_DEV"),
+        ({"BPN_EDIT_ALLOWLIST": "on", "BPN_EDIT_ALLOWED_UIDS_PROD": "0"}, "BPN_EDIT_ALLOWED_UIDS_PROD"),
+        ({"BPN_EDIT_ALLOWED_UIDS_DEV": "-4"}, "BPN_EDIT_ALLOWED_UIDS_DEV"),
+    ],
+)
 def test_a_mistyped_allowlist_stops_the_build(environ, message):
     with pytest.raises(ValueError, match=message):
         build_site.edit_access(environ)
@@ -338,5 +368,12 @@ def test_allowlist_reaches_each_edit_page_with_its_own_environment_uids(tmp_path
 def test_site_workflow_hands_the_repository_variables_to_the_build():
     workflow = (ROOT / ".github/workflows/site.yml").read_text(encoding="utf-8")
     step = workflow.split("- name: Render pages", 1)[1].split("- name:", 1)[0]
-    for var in ("BPN_EDIT_PROD", "BPN_EDIT_ALLOWLIST", "BPN_EDIT_ALLOWLIST_DEV", "BPN_EDIT_ALLOWLIST_PROD", "BPN_EDIT_ALLOWED_UIDS_DEV", "BPN_EDIT_ALLOWED_UIDS_PROD"):
+    for var in (
+        "BPN_EDIT_PROD",
+        "BPN_EDIT_ALLOWLIST",
+        "BPN_EDIT_ALLOWLIST_DEV",
+        "BPN_EDIT_ALLOWLIST_PROD",
+        "BPN_EDIT_ALLOWED_UIDS_DEV",
+        "BPN_EDIT_ALLOWED_UIDS_PROD",
+    ):
         assert f"{var}: ${{{{ vars.{var} }}}}" in step, var

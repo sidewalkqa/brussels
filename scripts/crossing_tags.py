@@ -60,7 +60,7 @@ class CrossingTagCounter:
     def __init__(self) -> None:
         self.nodes = 0
         self.counts: dict[str, Counter] = {name: Counter() for name, _, _ in _KEYS}
-        self.status = Counter()
+        self.status: Counter[str] = Counter()
 
     def add(self, tags: Mapping) -> None:
         self.nodes += 1
@@ -84,15 +84,15 @@ class CrossingTagCounter:
 def history_fields(counter: CrossingTagCounter) -> dict:
     s = counter.summary()
     return {
-        "crossing_values":          s["crossing"],
+        "crossing_values": s["crossing"],
         "crossing_markings_values": s["markings"],
-        "crossing_signals_values":  s["signals"],
-        "crossing_with_value":      s["with_crossing"],
-        "crossing_with_markings":   s["with_markings"],
-        "crossing_with_signals":    s["with_signals"],
-        "crossing_value_pct":       s["with_crossing_pct"],
-        "crossing_markings_pct":    s["with_markings_pct"],
-        "crossing_signals_pct":     s["with_signals_pct"],
-        "crossing_status":          s["status"],
-        "crossing_complete_pct":    s["complete_pct"],
+        "crossing_signals_values": s["signals"],
+        "crossing_with_value": s["with_crossing"],
+        "crossing_with_markings": s["with_markings"],
+        "crossing_with_signals": s["with_signals"],
+        "crossing_value_pct": s["with_crossing_pct"],
+        "crossing_markings_pct": s["with_markings_pct"],
+        "crossing_signals_pct": s["with_signals_pct"],
+        "crossing_status": s["status"],
+        "crossing_complete_pct": s["complete_pct"],
     }

@@ -36,7 +36,7 @@ def _principal_axis(coords: np.ndarray) -> np.ndarray:
     cov = np.cov(centered.T)
     if cov.ndim < 2:
         return np.array([1.0, 0.0])
-    eigvals, eigvecs = np.linalg.eigh(cov)
+    _eigvals, eigvecs = np.linalg.eigh(cov)
     axis = eigvecs[:, -1]
     norm = np.linalg.norm(axis)
     return axis / norm if norm > 0 else np.array([1.0, 0.0])
@@ -134,7 +134,7 @@ def sample_od_points(
                 proj_max = float(all_proj.max())
                 t_axis_project += time.time() - _t
 
-                even_mask = (nums % 2 == 0)
+                even_mask = nums % 2 == 0
                 street_str = str(street)
 
                 sides_sampled = 0
@@ -148,7 +148,10 @@ def sample_od_points(
 
                     _t = time.time()
                     selected = _sample_side_geographic(
-                        side_proj, OD_SAMPLE_INTERVAL_M, proj_min, proj_max,
+                        side_proj,
+                        OD_SAMPLE_INTERVAL_M,
+                        proj_min,
+                        proj_max,
                     )
                     t_sample_side += time.time() - _t
                     if not selected:
@@ -210,19 +213,17 @@ def snap_to_graph(
 ) -> tuple[list[int], dict]:
     print("Snapping OD points to graph edges...")
 
-    node_xy = np.column_stack([
-        nodes_gdf.loc[node_list, "x"].to_numpy(dtype=np.float64),
-        nodes_gdf.loc[node_list, "y"].to_numpy(dtype=np.float64),
-    ])
-    n_nodes = len(node_xy)
-    allowed = (
-        np.ones(n_nodes, dtype=bool) if vertex_mask is None
-        else np.asarray(vertex_mask, dtype=bool)
+    node_xy = np.column_stack(
+        [
+            nodes_gdf.loc[node_list, "x"].to_numpy(dtype=np.float64),
+            nodes_gdf.loc[node_list, "y"].to_numpy(dtype=np.float64),
+        ]
     )
+    n_nodes = len(node_xy)
+    allowed = np.ones(n_nodes, dtype=bool) if vertex_mask is None else np.asarray(vertex_mask, dtype=bool)
 
     snappable = (
-        np.ones(len(edge_geoms), dtype=bool) if edge_snappable is None
-        else np.asarray(edge_snappable, dtype=bool)
+        np.ones(len(edge_geoms), dtype=bool) if edge_snappable is None else np.asarray(edge_snappable, dtype=bool)
     )
 
     with step("STRtree build (nodes + edges)"):
@@ -248,24 +249,20 @@ def snap_to_graph(
         if not valid_edge_geoms:
             raise ValueError("No edge available for snapping")
 
-        allowed_nodes = np.array(sorted(
-            {n for eid in valid_edge_indices for n in edge_tuples[eid]}
-        ), dtype=np.intp)
+        allowed_nodes = np.array(sorted({n for eid in valid_edge_indices for n in edge_tuples[eid]}), dtype=np.intp)
         node_tree = STRtree([Point(node_xy[i]) for i in allowed_nodes])
 
         edge_tree = STRtree(valid_edge_geoms)
         other_tree = STRtree(other_edge_geoms) if other_edge_geoms else None
-    print(f"  Valid edges for snapping: {len(valid_edge_indices)} "
-          f"/ {len(edge_geoms)} total "
-          f"(outside main network: {len(other_edge_geoms)}, "
-          f"not at ground level: {n_off_ground})")
+    print(
+        f"  Valid edges for snapping: {len(valid_edge_indices)} "
+        f"/ {len(edge_geoms)} total "
+        f"(outside main network: {len(other_edge_geoms)}, "
+        f"not at ground level: {n_off_ground})"
+    )
 
-    src_xy = np.array([
-        node_xy[edge_tuples[eid][0]] for eid in valid_edge_indices
-    ])
-    tgt_xy = np.array([
-        node_xy[edge_tuples[eid][1]] for eid in valid_edge_indices
-    ])
+    src_xy = np.array([node_xy[edge_tuples[eid][0]] for eid in valid_edge_indices])
+    tgt_xy = np.array([node_xy[edge_tuples[eid][1]] for eid in valid_edge_indices])
 
     snapped: list[int] = []
     n_edge_snapped = 0
@@ -295,10 +292,7 @@ def snap_to_graph(
             if best_dist > 0:
                 search_dist = best_dist * _AMBIGUITY_RATIO
                 candidate_indices = edge_tree.query(pt.buffer(search_dist))
-                n_tied = sum(
-                    1 for ci in candidate_indices
-                    if valid_edge_geoms[ci].distance(pt) <= search_dist
-                )
+                n_tied = sum(1 for ci in candidate_indices if valid_edge_geoms[ci].distance(pt) <= search_dist)
                 if n_tied > 2:
                     use_fallback = True
 
@@ -319,10 +313,11 @@ def snap_to_graph(
                 snapped.append(edge_tuples[real_eid][1])
             n_edge_snapped += 1
 
-    print(f"  Edge-snapped: {n_edge_snapped} | "
-          f"Fallback (nearest node): {n_fallback}")
-    print(f"  Redirected from an island to the main network: {n_redirected} | "
-          f"Dropped (> {max_snap_m} m from main network): {n_too_far}")
+    print(f"  Edge-snapped: {n_edge_snapped} | Fallback (nearest node): {n_fallback}")
+    print(
+        f"  Redirected from an island to the main network: {n_redirected} | "
+        f"Dropped (> {max_snap_m} m from main network): {n_too_far}"
+    )
     return snapped, {
         "points_redirected_from_islands": n_redirected,
         "points_dropped_too_far": n_too_far,

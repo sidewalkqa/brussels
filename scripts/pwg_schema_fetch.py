@@ -16,10 +16,7 @@ WIKI_BASE = "https://wiki.openstreetmap.org"
 API_URL = f"{WIKI_BASE}/w/api.php"
 DEFAULT_PAGE = "PWG_Schema"
 DEFAULT_OUTPUT = Path(__file__).resolve().parent.parent / "pwg" / "schema.yaml"
-USER_AGENT = (
-    "Brussels-Pedestrian-Network/pwg-schema "
-    "(+https://github.com/sidewalkqa/brussels)"
-)
+USER_AGENT = "Brussels-Pedestrian-Network/pwg-schema (+https://github.com/sidewalkqa/brussels)"
 FORMAT_VERSION = 1
 TIERS = ("bronze", "silver", "gold", "diamond")
 GUIDELINES_SECTION = "tagging guidelines"
@@ -36,7 +33,7 @@ class PwgStructureError(RuntimeError):
 
 
 class _Cell:
-    __slots__ = ("header", "colspan", "rowspan", "parts", "codes", "alts")
+    __slots__ = ("alts", "codes", "colspan", "header", "parts", "rowspan")
 
     def __init__(self, header: bool, colspan: int, rowspan: int) -> None:
         self.header = header
@@ -61,7 +58,6 @@ def _span(value: str | None) -> int:
 
 
 class _WikiCollector(HTMLParser):
-
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.tables: list[dict] = []
@@ -90,16 +86,20 @@ class _WikiCollector(HTMLParser):
             self._heading_tag = tag
             self._heading_buf = []
         elif tag == "table":
-            self._stack.append({
-                "h2": self._headings["h2"],
-                "h3": self._headings["h3"],
-                "rows": [],
-            })
+            self._stack.append(
+                {
+                    "h2": self._headings["h2"],
+                    "h3": self._headings["h3"],
+                    "rows": [],
+                }
+            )
         elif tag == "tr" and self._stack:
             self._row = []
         elif tag in ("td", "th") and self._row is not None:
             self._cell = _Cell(
-                tag == "th", _span(attrs.get("colspan")), _span(attrs.get("rowspan")),
+                tag == "th",
+                _span(attrs.get("colspan")),
+                _span(attrs.get("rowspan")),
             )
         elif self._cell is not None:
             if tag == "code":
@@ -164,12 +164,12 @@ def _grid(rows: list[list[_Cell]]) -> list[list[_Cell | None]]:
         col = 0
         while True:
             if col in carry:
-                remaining, cell = carry[col]
-                line.append(cell)
+                remaining, carried = carry[col]
+                line.append(carried)
                 if remaining <= 1:
                     del carry[col]
                 else:
-                    carry[col] = (remaining - 1, cell)
+                    carry[col] = (remaining - 1, carried)
                 col += 1
                 continue
             cell = next(cells, None)
@@ -196,7 +196,7 @@ def _expand_key(key: str) -> list[str]:
     match = _ALTERNATION_RE.search(key)
     if not match:
         return [key]
-    head, tail = key[:match.start()], key[match.end():]
+    head, tail = key[: match.start()], key[match.end() :]
     out: list[str] = []
     for option in match.group(1).split("|"):
         out.extend(_expand_key(f"{head}{option.strip()}{tail}"))
@@ -255,8 +255,9 @@ def _parse_table(table: dict, warnings: list[str]) -> list[dict]:
 
     width = len(grid[header_idx])
     rows: list[dict] = []
-    for line in grid[header_idx + 1:]:
-        def at(idx: int | None) -> _Cell | None:
+    for line in grid[header_idx + 1 :]:
+
+        def at(idx: int | None, line: list[_Cell | None] = line) -> _Cell | None:
             return line[idx] if idx is not None and idx < len(line) else None
 
         tags = _parse_tags(at(tag_col))
@@ -286,12 +287,14 @@ def _parse_table(table: dict, warnings: list[str]) -> list[dict]:
             levels[tier] = {"description": cell.text, "values": values}
         if not levels:
             continue
-        rows.append({
-            "tags": tags,
-            "elements": _parse_elements(at(element_col)),
-            "tier": next(t for t in TIERS if t in levels),
-            "levels": levels,
-        })
+        rows.append(
+            {
+                "tags": tags,
+                "elements": _parse_elements(at(element_col)),
+                "tier": next(t for t in TIERS if t in levels),
+                "levels": levels,
+            }
+        )
     return rows
 
 
@@ -305,12 +308,14 @@ def _build_feature(title: str, rows: list[dict]) -> dict:
 
     selectors = []
     for row in selector_rows:
-        selectors.append({
-            "tags": {k: v for k, v in row["tags"]},
-            "elements": row["elements"],
-            "tier": row["tier"],
-            "description": row["levels"][row["tier"]]["description"],
-        })
+        selectors.append(
+            {
+                "tags": dict(row["tags"]),
+                "elements": row["elements"],
+                "tier": row["tier"],
+                "description": row["levels"][row["tier"]]["description"],
+            }
+        )
 
     key_counts: dict[str, int] = {}
     for row in criterion_rows:
@@ -328,15 +333,17 @@ def _build_feature(title: str, rows: list[dict]) -> dict:
             for expanded in _expand_key(k):
                 if expanded not in keys:
                     keys.append(expanded)
-        criteria.append({
-            "id": crit_id,
-            "tag": " + ".join(f"{k}={v}" for k, v in row["tags"]),
-            "keys": keys,
-            "value": raw_value,
-            "elements": row["elements"],
-            "tier": row["tier"],
-            "levels": row["levels"],
-        })
+        criteria.append(
+            {
+                "id": crit_id,
+                "tag": " + ".join(f"{k}={v}" for k, v in row["tags"]),
+                "keys": keys,
+                "value": raw_value,
+                "elements": row["elements"],
+                "tier": row["tier"],
+                "levels": row["levels"],
+            }
+        )
 
     ids = [c["id"] for c in criteria]
     if len(ids) != len(set(ids)):
@@ -450,7 +457,11 @@ _Dumper.add_representer(str, _represent_str)
 
 def dump_yaml(document: dict) -> str:
     return yaml.dump(
-        document, Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=1000,
+        document,
+        Dumper=_Dumper,
+        sort_keys=False,
+        allow_unicode=True,
+        width=1000,
     )
 
 
@@ -461,8 +472,9 @@ def _summary(document: dict) -> str:
         for crit in feature["criteria"]:
             by_tier[crit["tier"]] = by_tier.get(crit["tier"], 0) + 1
         detail = ", ".join(f"{t}={by_tier[t]}" for t in TIERS if t in by_tier)
-        lines.append(f"  {slug}: {len(feature['selectors'])} sélecteur(s), "
-                     f"{len(feature['criteria'])} critère(s) [{detail}]")
+        lines.append(
+            f"  {slug}: {len(feature['selectors'])} sélecteur(s), {len(feature['criteria'])} critère(s) [{detail}]"
+        )
     return "\n".join(lines)
 
 
@@ -470,16 +482,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Extrait le schéma PWG du wiki OSM vers un fichier YAML.",
     )
-    parser.add_argument("--page", default=DEFAULT_PAGE,
-                        help="Page wiki (ex. PWG_Schema, PWG_Schema_Draft, "
-                             ".../Schema/1.0.1)")
-    parser.add_argument("--html", type=Path,
-                        help="Parser un fichier HTML local au lieu d'appeler l'API")
-    parser.add_argument("--revision", type=int,
-                        help="Numéro de révision à indiquer avec --html")
+    parser.add_argument(
+        "--page", default=DEFAULT_PAGE, help="Page wiki (ex. PWG_Schema, PWG_Schema_Draft, .../Schema/1.0.1)"
+    )
+    parser.add_argument("--html", type=Path, help="Parser un fichier HTML local au lieu d'appeler l'API")
+    parser.add_argument("--revision", type=int, help="Numéro de révision à indiquer avec --html")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--check", action="store_true",
-                        help="Ne rien écrire ; code de sortie 1 si le fichier diffère")
+    parser.add_argument("--check", action="store_true", help="Ne rien écrire ; code de sortie 1 si le fichier diffère")
     args = parser.parse_args(argv)
 
     if args.html:

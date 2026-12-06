@@ -17,7 +17,6 @@ from config import (
     EDGE_COST_DEFAULT,
     FOOT_ALLOWED,
     FOOT_FORBIDDEN,
-    PED_HIGHWAY_TYPES,
 )
 from timing import step
 
@@ -94,6 +93,7 @@ GROUND_LEVELS = frozenset({"", "0"})
 def is_ground_level(level: str) -> bool:
     return level in GROUND_LEVELS
 
+
 _UNDERGROUND_TUNNEL_EXEMPT = frozenset({"", "no", "building_passage"})
 _INDOOR_EXEMPT = frozenset({"", "no"})
 _UNDERGROUND_LOCATIONS = frozenset({"underground", "indoor"})
@@ -144,7 +144,19 @@ def build_graph(osm_path: str = "routing_clean.osm") -> GraphBundle:
 
     print("Building osmnx graph (simplified)...")
 
-    _extra_tags = {"foot", "route", "sidewalk", "sidewalk:left", "sidewalk:right", "sidewalk:both", "segregated", "level", "indoor", "tunnel", "location"}
+    _extra_tags = {
+        "foot",
+        "route",
+        "sidewalk",
+        "sidewalk:left",
+        "sidewalk:right",
+        "sidewalk:both",
+        "segregated",
+        "level",
+        "indoor",
+        "tunnel",
+        "location",
+    }
     if hasattr(ox, "settings"):
         existing = set(getattr(ox.settings, "useful_tags_way", []))
         if not _extra_tags.issubset(existing):
@@ -155,23 +167,32 @@ def build_graph(osm_path: str = "routing_clean.osm") -> GraphBundle:
             ox.settings.useful_tags_node = list(existing_nodes | {"highway", "amenity"})
 
     _ATTRS_NO_MERGE = [
-        "name", "highway", "access", "foot",
-        "sidewalk", "sidewalk:left", "sidewalk:right", "sidewalk:both",
+        "name",
+        "highway",
+        "access",
+        "foot",
+        "sidewalk",
+        "sidewalk:left",
+        "sidewalk:right",
+        "sidewalk:both",
         "level",
     ]
 
     with step("ox.graph_from_xml"):
         G = ox.graph_from_xml(
-            osm_path, retain_all=True, simplify=False, bidirectional=True,
+            osm_path,
+            retain_all=True,
+            simplify=False,
+            bidirectional=True,
         )
     with step("ox.simplify_graph (edge_attrs_differ)"):
         try:
             G = ox.simplification.simplify_graph(
-                G, edge_attrs_differ=_ATTRS_NO_MERGE,
+                G,
+                edge_attrs_differ=_ATTRS_NO_MERGE,
             )
         except TypeError:
-            print("  WARNING: osmnx.simplify_graph lacks edge_attrs_differ; "
-                  "falling back to plain simplification")
+            print("  WARNING: osmnx.simplify_graph lacks edge_attrs_differ; falling back to plain simplification")
             G = ox.simplification.simplify_graph(G)
     with step("ox.project_graph (→ EPSG:31370)"):
         G_proj = ox.project_graph(G, to_crs="EPSG:31370")
@@ -243,17 +264,23 @@ def build_graph(osm_path: str = "routing_clean.osm") -> GraphBundle:
             edge_names.append(_first_str(row.get("name", "")))
 
             edge_osm_ids.append(_osm_way_ids(row.get("osmid")))
-            edge_levels.append(_edge_level(
-                row.get("level"), row.get("tunnel"),
-                row.get("indoor"), row.get("location"),
-            ))
+            edge_levels.append(
+                _edge_level(
+                    row.get("level"),
+                    row.get("tunnel"),
+                    row.get("indoor"),
+                    row.get("location"),
+                )
+            )
 
-    print(f"  Edges skipped, ferry: {skipped_ferry}, foot=no: {skipped_foot}, "
-          f"access=no/private: {skipped_access}, no highway tag: {skipped_no_highway}, "
-          f"bridleway without foot=yes: {skipped_bridleway}")
+    print(
+        f"  Edges skipped, ferry: {skipped_ferry}, foot=no: {skipped_foot}, "
+        f"access=no/private: {skipped_access}, no highway tag: {skipped_no_highway}, "
+        f"bridleway without foot=yes: {skipped_bridleway}"
+    )
 
     n_cyc_foot = sum(1 for h, c in zip(edge_highways, edge_cycleway_nf) if h == "cycleway" and not c)
-    n_cyc_nf   = sum(1 for h, c in zip(edge_highways, edge_cycleway_nf) if h == "cycleway" and c)
+    n_cyc_nf = sum(1 for h, c in zip(edge_highways, edge_cycleway_nf) if h == "cycleway" and c)
     print(f"  Cycleways, foot=yes: {n_cyc_foot} | no foot: {n_cyc_nf}")
 
     with step("ig.Graph assembly"):

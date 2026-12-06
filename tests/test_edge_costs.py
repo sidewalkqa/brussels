@@ -54,9 +54,7 @@ def bundle(tmp_path_factory):
 
 
 def _edges_named(bundle, name):
-    return [
-        eid for eid, edge_name in enumerate(bundle.edges.names) if edge_name == name
-    ]
+    return [eid for eid, edge_name in enumerate(bundle.edges.names) if edge_name == name]
 
 
 @pytest.mark.parametrize("name, tags, cost, cycleway_nf", _CASES, ids=[c[0] for c in _CASES])

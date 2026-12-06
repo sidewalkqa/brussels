@@ -1,0 +1,26 @@
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = [".", "scripts", "tests", ".github/scripts"]
+extend-exclude = ["node_modules", "vendor", "_site"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4", "PERF", "RUF"]
+ignore = ["E501", "B905", "RUF001", "RUF002", "RUF003", "RUF005", "SIM108", "PERF401"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E402"]
+"scripts/debug_snap.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["build_site.py", "check_i18n.py", "scripts", "tests", ".github/scripts"]
+mypy_path = ["scripts", "tests"]
+explicit_package_bases = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["osmnx.*", "igraph.*", "geopandas.*", "shapely.*", "osmium.*", "pyogrio.*", "pandas.*"]
+ignore_missing_imports = true

@@ -211,8 +211,11 @@ def groups(bundle):
 
 def _flagged_nodes(bundle, groups, untagged_as_ground=False):
     found = find_level_discontinuities(
-        groups, bundle.edges.tuples, bundle.edges.highways,
-        bundle.edges.levels, bundle.elevator_vertices,
+        groups,
+        bundle.edges.tuples,
+        bundle.edges.highways,
+        bundle.edges.levels,
+        bundle.elevator_vertices,
         untagged_as_ground=untagged_as_ground,
     )
     return {bundle.node_list[v]: (g, m) for v, g, m in found}
@@ -279,9 +282,13 @@ def test_consistent_steps_are_not_flagged(bundle, groups):
 def test_level_rows_written_to_islands_layer(bundle, groups, tmp_path):
     out = tmp_path / "graph_islands.geojson"
     _, stats = detect_graph_islands(
-        bundle.graph, groups,
-        bundle.edges.tuples, bundle.edges.geoms, bundle.edges.lengths,
-        bundle.edges.highways, bundle.edges.osm_ids,
+        bundle.graph,
+        groups,
+        bundle.edges.tuples,
+        bundle.edges.geoms,
+        bundle.edges.lengths,
+        bundle.edges.highways,
+        bundle.edges.osm_ids,
         output_path=str(out),
         platforms_path=str(tmp_path / "missing.geojson"),
         edge_levels=bundle.edges.levels,
@@ -290,10 +297,7 @@ def test_level_rows_written_to_islands_layer(bundle, groups, tmp_path):
     )
     assert stats["level_discontinuities"] == 2
     features = json.loads(out.read_text())["features"]
-    level = {
-        f["properties"]["node_id"]: f["properties"]
-        for f in features if f["properties"]["type"] == "level"
-    }
+    level = {f["properties"]["node_id"]: f["properties"] for f in features if f["properties"]["type"] == "level"}
     assert set(level) == {2, 62}
     assert (level[62]["level_values"], level[62]["level_missing"]) == ("1;2", "1")
     assert set(level[62]["way_ids"].split(",")) == {"601", "602"}
@@ -304,10 +308,17 @@ def test_level_rows_written_to_islands_layer(bundle, groups, tmp_path):
 def test_islands_layer_matches_front_contract(bundle, groups, tmp_path):
     out = tmp_path / "graph_islands.geojson"
     detect_graph_islands(
-        bundle.graph, groups, bundle.edges.tuples, bundle.edges.geoms, bundle.edges.lengths,
-        bundle.edges.highways, bundle.edges.osm_ids,
-        output_path=str(out), platforms_path=str(tmp_path / "absent.geojson"),
-        edge_levels=bundle.edges.levels, elevator_vertices=bundle.elevator_vertices,
+        bundle.graph,
+        groups,
+        bundle.edges.tuples,
+        bundle.edges.geoms,
+        bundle.edges.lengths,
+        bundle.edges.highways,
+        bundle.edges.osm_ids,
+        output_path=str(out),
+        platforms_path=str(tmp_path / "absent.geojson"),
+        edge_levels=bundle.edges.levels,
+        elevator_vertices=bundle.elevator_vertices,
         node_list=bundle.node_list,
     )
     features = assert_layer_contract(out, "graph_islands")

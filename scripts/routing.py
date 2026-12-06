@@ -34,7 +34,7 @@ def _enumerate_valid_pairs(
     od_xy: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, int, int]:
     n = len(od_xy)
-    min_d2 = MIN_OD_DISTANCE_M ** 2
+    min_d2 = MIN_OD_DISTANCE_M**2
 
     pts = shapely.points(od_xy)
     tree = STRtree(pts)
@@ -45,7 +45,7 @@ def _enumerate_valid_pairs(
     n_near = 0
 
     for start in range(0, n, _OD_QUERY_CHUNK):
-        chunk = pts[start:start + _OD_QUERY_CHUNK]
+        chunk = pts[start : start + _OD_QUERY_CHUNK]
         qi, qj = tree.query(chunk, predicate="dwithin", distance=MAX_OD_DISTANCE_M)
         qi = qi + start
         mask = qi < qj
@@ -94,10 +94,7 @@ def generate_od_pairs(
     src_idx = np.where(flip, pair_j, pair_i)
     tgt_idx = np.where(flip, pair_i, pair_j)
 
-    od_pairs = [
-        (int(snapped_arr[a]), int(snapped_arr[b]))
-        for a, b in zip(src_idx.tolist(), tgt_idx.tolist())
-    ]
+    od_pairs = [(int(snapped_arr[a]), int(snapped_arr[b])) for a, b in zip(src_idx.tolist(), tgt_idx.tolist())]
 
     print(f"  Valid pairs available ({MIN_OD_DISTANCE_M:.0f}–{MAX_OD_DISTANCE_M:.0f} m): {n_valid}")
     print(f"  Excluded, same snapped node: {n_same_node}")
@@ -132,12 +129,14 @@ def route_pairs(
     for done, (src, targets) in enumerate(pairs_by_src.items()):
         if done % 2000 == 0:
             elapsed = time.time() - t_route
-            print(f"  Sources: {done}/{n_sources} | "
-                  f"Pairs routed: {routed} | {elapsed:.0f}s")
+            print(f"  Sources: {done}/{n_sources} | Pairs routed: {routed} | {elapsed:.0f}s")
 
         _td0 = time.time()
         all_paths = graph.get_shortest_paths(
-            src, to=targets, weights="weight", output="epath",
+            src,
+            to=targets,
+            weights="weight",
+            output="epath",
         )
         t_dijkstra += time.time() - _td0
 

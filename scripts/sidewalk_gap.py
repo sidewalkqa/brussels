@@ -29,9 +29,8 @@ _MIN_CLIPPED_LENGTH = 3.0
 def _safe_str(val) -> str:
     if val is None:
         return ""
-    if isinstance(val, float):
-        if math.isnan(val):
-            return ""
+    if isinstance(val, float) and math.isnan(val):
+        return ""
     return str(val).strip().lower()
 
 
@@ -141,23 +140,12 @@ def _load_sidewalk_footways(footways_geojson_path: str) -> tuple[list, dict]:
     fw_gdf["_highway"] = fw_gdf["highway"].apply(_safe_str)
     fw_gdf["_footway"] = fw_gdf["footway"].apply(_safe_str)
 
-    mask_sidewalk = (
-        (fw_gdf["_highway"] == "footway") & (fw_gdf["_footway"] == "sidewalk")
-    )
-    mask_link = (
-        (fw_gdf["_highway"] == "footway") & (fw_gdf["_footway"] == "link")
-    )
-    mask_crossing = (
-        (fw_gdf["_highway"] == "footway") & (fw_gdf["_footway"] == "crossing")
-    )
-    mask_traffic_island = (
-        (fw_gdf["_highway"] == "footway") & (fw_gdf["_footway"] == "traffic_island")
-    )
-    mask_pedestrian = (fw_gdf["_highway"] == "pedestrian")
-    keep_mask = (
-        mask_sidewalk | mask_link | mask_crossing | mask_traffic_island
-        | mask_pedestrian
-    )
+    mask_sidewalk = (fw_gdf["_highway"] == "footway") & (fw_gdf["_footway"] == "sidewalk")
+    mask_link = (fw_gdf["_highway"] == "footway") & (fw_gdf["_footway"] == "link")
+    mask_crossing = (fw_gdf["_highway"] == "footway") & (fw_gdf["_footway"] == "crossing")
+    mask_traffic_island = (fw_gdf["_highway"] == "footway") & (fw_gdf["_footway"] == "traffic_island")
+    mask_pedestrian = fw_gdf["_highway"] == "pedestrian"
+    keep_mask = mask_sidewalk | mask_link | mask_crossing | mask_traffic_island | mask_pedestrian
 
     n_sidewalk = int(mask_sidewalk.sum())
     n_link = int(mask_link.sum())
@@ -170,10 +158,12 @@ def _load_sidewalk_footways(footways_geojson_path: str) -> tuple[list, dict]:
     fw_gdf = fw_gdf[keep_mask]
     geoms = list(fw_gdf.geometry)
 
-    print(f"  Footways kept: {n_kept} "
-          f"(sidewalk: {n_sidewalk} | link: {n_link} | crossing: {n_crossing} "
-          f"| traffic_island: {n_traffic_island} | pedestrian: {n_pedestrian}) "
-          f"| dropped: {n_dropped} / {n_raw}")
+    print(
+        f"  Footways kept: {n_kept} "
+        f"(sidewalk: {n_sidewalk} | link: {n_link} | crossing: {n_crossing} "
+        f"| traffic_island: {n_traffic_island} | pedestrian: {n_pedestrian}) "
+        f"| dropped: {n_dropped} / {n_raw}"
+    )
 
     return geoms, {
         "raw": n_raw,
@@ -194,10 +184,12 @@ def detect_sidewalk_gaps(
     boundary=None,
 ) -> dict:
     print("Detecting sidewalk gaps (footway on one side only)...")
-    print(f"  Offset: {SIDEWALK_GAP_OFFSET_M}m | "
-          f"Search radius: {SIDEWALK_GAP_SEARCH_M}m | "
-          f"Max angle: {SIDEWALK_GAP_MAX_ANGLE}° | "
-          f"Min coverage: {SIDEWALK_GAP_MIN_COVERAGE:.0%}")
+    print(
+        f"  Offset: {SIDEWALK_GAP_OFFSET_M}m | "
+        f"Search radius: {SIDEWALK_GAP_SEARCH_M}m | "
+        f"Max angle: {SIDEWALK_GAP_MAX_ANGLE}° | "
+        f"Min coverage: {SIDEWALK_GAP_MIN_COVERAGE:.0%}"
+    )
 
     with step("load + filter footways"):
         footway_geoms, footway_filter_stats = _load_sidewalk_footways(
@@ -209,8 +201,7 @@ def detect_sidewalk_gaps(
         footway_geoms = footway_geoms + cycleway_geoms
         footway_filter_stats["kept_cycleway_foot"] = cycleway_filter_stats["kept"]
         footway_tree = STRtree(footway_geoms) if footway_geoms else None
-    print(f"  Footway segments indexed: {len(footway_geoms)} "
-          f"(incl. {len(cycleway_geoms)} cycleways with foot access)")
+    print(f"  Footway segments indexed: {len(footway_geoms)} (incl. {len(cycleway_geoms)} cycleways with foot access)")
 
     with step("load + filter roads"):
         print(f"  Reading raw roads from: {roads_geojson_path}")
@@ -276,12 +267,18 @@ def detect_sidewalk_gaps(
                 right_candidates = footway_tree.query(right_zone)
 
             left_cov = _parallel_coverage(
-                left_zone, road_bearing, road_length,
-                left_candidates, footway_geoms,
+                left_zone,
+                road_bearing,
+                road_length,
+                left_candidates,
+                footway_geoms,
             )
             right_cov = _parallel_coverage(
-                right_zone, road_bearing, road_length,
-                right_candidates, footway_geoms,
+                right_zone,
+                road_bearing,
+                road_length,
+                right_candidates,
+                footway_geoms,
             )
 
             has_left = left_cov >= SIDEWALK_GAP_MIN_COVERAGE
@@ -293,20 +290,24 @@ def detect_sidewalk_gaps(
                 if not sw and not sw_l and not sw_r and not sw_b:
                     n_separate_candidates += 1
                     separate_candidate_length_m += road_length
-                    candidate_rows.append({
-                        "geometry": geom,
-                        "name": _safe_str(road.get("name")) or "",
-                    })
+                    candidate_rows.append(
+                        {
+                            "geometry": geom,
+                            "name": _safe_str(road.get("name")) or "",
+                        }
+                    )
             elif not has_left and not has_right:
                 n_none += 1
                 none_length_m += road_length
             else:
                 n_gap += 1
                 gap_length_m += road_length
-                rows.append({
-                    "geometry": geom,
-                    "name": _safe_str(road.get("name")) or "",
-                })
+                rows.append(
+                    {
+                        "geometry": geom,
+                        "name": _safe_str(road.get("name")) or "",
+                    }
+                )
 
     with step("write sidewalk_gaps.geojson"):
         fb = {"geometry": None, "name": ""}
@@ -320,21 +321,20 @@ def detect_sidewalk_gaps(
         fb_cand = {"geometry": None, "name": ""}
         if candidate_rows:
             candidates_gdf = gpd.GeoDataFrame(
-                candidate_rows, crs="EPSG:31370",
+                candidate_rows,
+                crs="EPSG:31370",
             ).to_crs("EPSG:4326")
         else:
             candidates_gdf = gpd.GeoDataFrame([fb_cand], crs="EPSG:4326")
         candidates_gdf.to_file(
-            "sidewalk_separate_candidates.geojson", driver="GeoJSON",
+            "sidewalk_separate_candidates.geojson",
+            driver="GeoJSON",
         )
 
-    print(f"  Roads analysed: {n_roads} | "
-          f"Skipped (sidewalk=no on a side): {n_skipped_no_sidewalk}")
-    print(f"  Both sides: {n_both} | One side (gap): {n_gap} | "
-          f"Neither side: {n_none}")
+    print(f"  Roads analysed: {n_roads} | Skipped (sidewalk=no on a side): {n_skipped_no_sidewalk}")
+    print(f"  Both sides: {n_both} | One side (gap): {n_gap} | Neither side: {n_none}")
     print(f"  Sidewalk gaps exported: {len(rows)}")
-    print(f"  sidewalk:both=separate candidates (no tag, both sides covered): "
-          f"{n_separate_candidates}")
+    print(f"  sidewalk:both=separate candidates (no tag, both sides covered): {n_separate_candidates}")
 
     return {
         "roads_outside_boundary": n_outside,
@@ -350,6 +350,7 @@ def detect_sidewalk_gaps(
         "footway_filter": footway_filter_stats,
         "separate_candidates": n_separate_candidates,
         "separate_candidates_length_km": round(
-            separate_candidate_length_m / 1000, 2,
+            separate_candidate_length_m / 1000,
+            2,
         ),
     }

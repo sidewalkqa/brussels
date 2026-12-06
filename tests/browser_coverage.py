@@ -67,6 +67,7 @@ def track(context, page, origin):
         def wrapped(*args, **kwargs):
             coverage.save(target, final=False)
             return navigate(*args, **kwargs)
+
         return wrapped
 
     page.close = close

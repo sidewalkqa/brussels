@@ -6,98 +6,155 @@ import build_site
 
 ROOT = Path(__file__).resolve().parent.parent
 
-STATS_HTML_PATHS = frozenset({
-    "crossing_tags.complete_pct",
-    "crossing_tags.crossing",
-    "crossing_tags.markings",
-    "crossing_tags.nodes",
-    "crossing_tags.signals",
-    "crossing_tags.status.complete",
-    "crossing_tags.status.legacy",
-    "crossing_tags.status.missing",
-    "crossing_tags.status.partial",
-    "crossing_tags.with_markings",
-    "crossing_tags.with_markings_pct",
-    "crossing_tags.with_signals",
-    "crossing_tags.with_signals_pct",
-    "graph.edges",
-    "graph.nodes",
-    "missing_crossings.crossing_continuous",
-    "missing_crossings.crossing_nodes_found",
-    "missing_crossings.missing_crossing_tag",
-    "missing_crossings.missing_crossing_way",
-    "missing_crossings.on_excluded_way",
-    "missing_crossings.wrong_crossing_tag",
-    "network.km_by_category.cycleway_foot_yes",
-    "network.km_by_category.cycleway_no_foot",
-    "network.km_by_category.pedestrian",
-    "network.km_by_category.road",
-    "network.km_by_highway",
-    "network.total_km",
-    "od_sampling.od_points",
-    "routing.avg_distance_m",
-    "routing.routed_trips",
-    "routing.routing_time_s",
-    "sidewalk_gaps.both_length_km",
-    "sidewalk_gaps.both_sides",
-    "sidewalk_gaps.footway_filter.kept",
-    "sidewalk_gaps.footway_filter.kept_crossing",
-    "sidewalk_gaps.footway_filter.kept_cycleway_foot",
-    "sidewalk_gaps.footway_filter.kept_link",
-    "sidewalk_gaps.footway_filter.kept_pedestrian",
-    "sidewalk_gaps.footway_filter.kept_sidewalk",
-    "sidewalk_gaps.footway_filter.kept_traffic_island",
-    "sidewalk_gaps.gap_length_km",
-    "sidewalk_gaps.neither_length_km",
-    "sidewalk_gaps.neither_side",
-    "sidewalk_gaps.one_side_gap",
-    "sidewalk_gaps.roads_analysed",
-    "sidewalk_gaps.skipped_no_sidewalk",
-    "sidewalk_roads.by_status",
-    "sidewalk_roads.km_by_status",
-    "sidewalk_roads.pct_by_status.documented",
-    "sidewalk_roads.pct_by_status.partial",
-    "sidewalk_roads.pct_by_status.separate",
-    "sidewalk_roads.pct_by_status.unknown",
-    "sidewalk_roads.pct_by_status.yes",
-    "sidewalk_roads.separate_all_sides.pct",
-    "sidewalk_roads.total_road_ways",
-})
+STATS_HTML_PATHS = frozenset(
+    {
+        "crossing_tags.complete_pct",
+        "crossing_tags.crossing",
+        "crossing_tags.markings",
+        "crossing_tags.nodes",
+        "crossing_tags.signals",
+        "crossing_tags.status.complete",
+        "crossing_tags.status.legacy",
+        "crossing_tags.status.missing",
+        "crossing_tags.status.partial",
+        "crossing_tags.with_markings",
+        "crossing_tags.with_markings_pct",
+        "crossing_tags.with_signals",
+        "crossing_tags.with_signals_pct",
+        "graph.edges",
+        "graph.nodes",
+        "missing_crossings.crossing_continuous",
+        "missing_crossings.crossing_nodes_found",
+        "missing_crossings.missing_crossing_tag",
+        "missing_crossings.missing_crossing_way",
+        "missing_crossings.on_excluded_way",
+        "missing_crossings.wrong_crossing_tag",
+        "network.km_by_category.cycleway_foot_yes",
+        "network.km_by_category.cycleway_no_foot",
+        "network.km_by_category.pedestrian",
+        "network.km_by_category.road",
+        "network.km_by_highway",
+        "network.total_km",
+        "od_sampling.od_points",
+        "routing.avg_distance_m",
+        "routing.routed_trips",
+        "routing.routing_time_s",
+        "sidewalk_gaps.both_length_km",
+        "sidewalk_gaps.both_sides",
+        "sidewalk_gaps.footway_filter.kept",
+        "sidewalk_gaps.footway_filter.kept_crossing",
+        "sidewalk_gaps.footway_filter.kept_cycleway_foot",
+        "sidewalk_gaps.footway_filter.kept_link",
+        "sidewalk_gaps.footway_filter.kept_pedestrian",
+        "sidewalk_gaps.footway_filter.kept_sidewalk",
+        "sidewalk_gaps.footway_filter.kept_traffic_island",
+        "sidewalk_gaps.gap_length_km",
+        "sidewalk_gaps.neither_length_km",
+        "sidewalk_gaps.neither_side",
+        "sidewalk_gaps.one_side_gap",
+        "sidewalk_gaps.roads_analysed",
+        "sidewalk_gaps.skipped_no_sidewalk",
+        "sidewalk_roads.by_status",
+        "sidewalk_roads.km_by_status",
+        "sidewalk_roads.pct_by_status.documented",
+        "sidewalk_roads.pct_by_status.partial",
+        "sidewalk_roads.pct_by_status.separate",
+        "sidewalk_roads.pct_by_status.unknown",
+        "sidewalk_roads.pct_by_status.yes",
+        "sidewalk_roads.separate_all_sides.pct",
+        "sidewalk_roads.total_road_ways",
+    }
+)
 
-APP_STATS_PATHS = frozenset()
+APP_STATS_PATHS: frozenset[str] = frozenset()
 
-HISTORY_PATHS = frozenset({
-    "crossing_complete_pct", "crossing_continuous", "crossing_markings_pct", "crossing_nodes",
-    "crossing_signals_pct", "crossing_status", "crossing_tagged_pct", "cycleway_km",
-    "footway_crossing", "footway_link", "footway_no_subtag", "footway_other",
-    "footway_sidewalk", "footway_smoothness_pct", "footway_surface_pct",
-    "footway_traffic_island", "footway_ways", "km_by_highway", "ped_km", "road_km",
-    "road_sidewalk_no_explicit", "road_sidewalk_partial", "road_sidewalk_separate",
-    "road_sidewalk_yes_or_both", "road_ways", "sidewalk_documented_pct",
-    "sidewalk_separate_pct", "tactile_paving_pct",
-})
+HISTORY_PATHS = frozenset(
+    {
+        "crossing_complete_pct",
+        "crossing_continuous",
+        "crossing_markings_pct",
+        "crossing_nodes",
+        "crossing_signals_pct",
+        "crossing_status",
+        "crossing_tagged_pct",
+        "cycleway_km",
+        "footway_crossing",
+        "footway_link",
+        "footway_no_subtag",
+        "footway_other",
+        "footway_sidewalk",
+        "footway_smoothness_pct",
+        "footway_surface_pct",
+        "footway_traffic_island",
+        "footway_ways",
+        "km_by_highway",
+        "ped_km",
+        "road_km",
+        "road_sidewalk_no_explicit",
+        "road_sidewalk_partial",
+        "road_sidewalk_separate",
+        "road_sidewalk_yes_or_both",
+        "road_ways",
+        "sidewalk_documented_pct",
+        "sidewalk_separate_pct",
+        "tactile_paving_pct",
+    }
+)
 
 LAYER_PROPS = {
     "highways": frozenset({"highway", "amenity"}),
     "flow_edges": frozenset({"flow_pct", "highway", "infra_type"}),
     "footway_crossing_candidates": frozenset({"length_m", "name", "osm_id"}),
-    "graph_islands": frozenset({
-        "bbox_e", "bbox_n", "bbox_s", "bbox_w", "gap_m", "highways",
-        "length_m", "level_missing", "level_values", "node_id", "type", "way_ids",
-    }),
-    "kerb_issues": frozenset({
-        "crossing_osm_id", "kerb_osm_id", "partner_way_osm_id", "type", "way_osm_id",
-    }),
-    "missing_crossings": frozenset({
-        "detect_radius", "footway_value", "name", "nearest_tag_m",
-        "osm_id", "type", "way_osm_id",
-    }),
+    "graph_islands": frozenset(
+        {
+            "bbox_e",
+            "bbox_n",
+            "bbox_s",
+            "bbox_w",
+            "gap_m",
+            "highways",
+            "length_m",
+            "level_missing",
+            "level_values",
+            "node_id",
+            "type",
+            "way_ids",
+        }
+    ),
+    "kerb_issues": frozenset(
+        {
+            "crossing_osm_id",
+            "kerb_osm_id",
+            "partner_way_osm_id",
+            "type",
+            "way_osm_id",
+        }
+    ),
+    "missing_crossings": frozenset(
+        {
+            "detect_radius",
+            "footway_value",
+            "name",
+            "nearest_tag_m",
+            "osm_id",
+            "type",
+            "way_osm_id",
+        }
+    ),
     "sidewalk_gaps": frozenset({"name"}),
     "sidewalk_roads": frozenset({"highway", "length_m", "name", "osm_id", "short", "sw"}),
-    "tactile_paving_issues": frozenset({
-        "crossing_tp", "kerb1_tp", "kerb2_tp", "osm_id", "partner_way_osm_id",
-        "reason", "sides_checked", "way_osm_id",
-    }),
+    "tactile_paving_issues": frozenset(
+        {
+            "crossing_tp",
+            "kerb1_tp",
+            "kerb2_tp",
+            "osm_id",
+            "partner_way_osm_id",
+            "reason",
+            "sides_checked",
+            "way_osm_id",
+        }
+    ),
 }
 
 FILTER_VALUES = {
@@ -133,13 +190,17 @@ def local_scripts(html: str) -> set:
 def deployed_files() -> set:
     files = set(build_site.STATIC)
     for folder in build_site.STATIC_DIRS:
-        files |= {p.relative_to(ROOT).as_posix() for p in (ROOT / folder).rglob("*") if p.is_file() and p.name not in build_site.STATIC_DIR_IGNORE}
+        files |= {
+            p.relative_to(ROOT).as_posix()
+            for p in (ROOT / folder).rglob("*")
+            if p.is_file() and p.name not in build_site.STATIC_DIR_IGNORE
+        }
     return files
 
 
 def push_trigger_paths(workflow: str) -> set:
     start = workflow.index("paths:", workflow.index("push:"))
-    block = workflow[start:workflow.index("workflow_dispatch", start)]
+    block = workflow[start : workflow.index("workflow_dispatch", start)]
     return set(re.findall(r'-\s*"([^"]+)"', block))
 
 
@@ -191,7 +252,7 @@ def app_stats_block(src: str) -> str:
     if 'fetch(i18n.dataUrl("stats.json"))' not in src:
         return ""
     start = src.index('fetch(i18n.dataUrl("stats.json"))')
-    return src[start:src.index(".catch(", start)]
+    return src[start : src.index(".catch(", start)]
 
 
 _LAYER_RE = re.compile(
@@ -219,9 +280,7 @@ def _gets(text: str) -> set:
 def layer_props(src: str) -> dict:
     sources = layer_sources(src)
     consts = {
-        name: _gets(_block(src, m.end()))
-        for m in re.finditer(r"const\s+(\w+)\s*=\s*\[", src)
-        for name in [m.group(1)]
+        name: _gets(_block(src, m.end())) for m in re.finditer(r"const\s+(\w+)\s*=\s*\[", src) for name in [m.group(1)]
     }
     props: dict = {}
     for m in _LAYER_RE.finditer(src):
@@ -241,7 +300,7 @@ def layer_props(src: str) -> dict:
         for layer_id in re.findall(r'"([^"]+)"', m.group(1)):
             props.setdefault(_layer_of(layer_id, sources), set()).update(found)
 
-    for (layer, prop), _ in filter_values(src).items():
+    for layer, prop in filter_values(src):
         props.setdefault(layer, set()).add(prop)
     return props
 
@@ -252,7 +311,9 @@ def filter_values(src: str) -> dict:
     for layer_id, prop, items in re.findall(
         r'makeMembershipFilterUpdater\([^,]+,\s*"([^"]+)",\s*"([^"]+)",\s*\w+,\s*(\w+)\)', src
     ):
-        array = _block(src, re.search(r"const\s+" + items + r"\s*=\s*\[", src).end())
+        start = re.search(r"const\s+" + items + r"\s*=\s*\[", src)
+        assert start
+        array = _block(src, start.end())
         out[(sources[layer_id], prop)] = frozenset(re.findall(r'value:\s*"([^"]+)"', array))
     return out
 
@@ -304,4 +365,6 @@ def history_reads(src: str) -> set:
 
 
 def evolution_ped_types(src: str) -> set:
-    return set(re.findall(r"'(\w+)'", re.search(r"const PED_TYPES = \[([^\]]*)\]", src).group(1)))
+    found = re.search(r"const PED_TYPES = \[([^\]]*)\]", src)
+    assert found
+    return set(re.findall(r"'(\w+)'", found.group(1)))

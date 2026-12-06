@@ -14,7 +14,6 @@ from analysis_boundary import inside
 from config import TACTILE_PAVING_KERB_MATCH_M, TACTILE_PAVING_WAY_MATCH_M
 from timing import step
 
-
 _IN_SCOPE_VALUES = frozenset({"yes", "no", "incorrect"})
 
 
@@ -34,7 +33,8 @@ def _safe_id(val) -> int:
 
 
 def _crossing_nodes_from(
-    gdf: gpd.GeoDataFrame, values: frozenset | None = None,
+    gdf: gpd.GeoDataFrame,
+    values: frozenset | None = None,
 ) -> gpd.GeoDataFrame:
     gdf = gdf[gdf.geometry.geom_type == "Point"].copy()
     for col in ("highway", "tactile_paving"):
@@ -62,10 +62,7 @@ def _load_crossing_ways(
             gdf[col] = ""
     if "@id" not in gdf.columns:
         gdf["@id"] = 0
-    mask = (
-        (gdf["highway"].apply(_safe_str) == "footway") &
-        (gdf["footway"].apply(_safe_str) == "crossing")
-    )
+    mask = (gdf["highway"].apply(_safe_str) == "footway") & (gdf["footway"].apply(_safe_str) == "crossing")
     gdf = gdf[mask].reset_index(drop=True)
 
     vertex_points: list[Point] = []
@@ -94,7 +91,10 @@ def _crossing_points_from(gdf: gpd.GeoDataFrame) -> tuple[list, list, STRtree | 
 
 
 def _other_way_vertices_near(
-    sources, crossing_way_ids: set, targets: list, tol_m: float,
+    sources,
+    crossing_way_ids: set,
+    targets: list,
+    tol_m: float,
 ) -> tuple[list, STRtree | None]:
     if not targets:
         return [], None
@@ -115,10 +115,7 @@ def _other_way_vertices_near(
                 gdf[col] = ""
         if "@id" not in gdf.columns:
             gdf["@id"] = 0
-        is_crossing = (
-            (gdf["highway"].apply(_safe_str) == "footway") &
-            (gdf["footway"].apply(_safe_str) == "crossing")
-        )
+        is_crossing = (gdf["highway"].apply(_safe_str) == "footway") & (gdf["footway"].apply(_safe_str) == "crossing")
         known = gdf["@id"].apply(_safe_id).isin(crossing_way_ids)
         gdf = gdf[~is_crossing & ~known].to_crs("EPSG:31370")
         if gdf.empty:
@@ -136,11 +133,19 @@ def _any_within(pt: Point, tree: STRtree | None, geoms: list, tol_m: float) -> b
 
 
 class _ContiguousPairs:
-
     def __init__(
-        self, way_gdf, vertex_tree, vertex_points, vertex_way_idx,
-        kerb_tree, kerb_geoms, xing_tree, xing_geoms, xing_tps,
-        other_tree, other_geoms,
+        self,
+        way_gdf,
+        vertex_tree,
+        vertex_points,
+        vertex_way_idx,
+        kerb_tree,
+        kerb_geoms,
+        xing_tree,
+        xing_geoms,
+        xing_tps,
+        other_tree,
+        other_geoms,
     ):
         self.way_gdf = way_gdf
         self.vertex_tree = vertex_tree
@@ -223,10 +228,7 @@ def _load_kerb_nodes(
     if "@id" not in gdf.columns:
         gdf["@id"] = 0
     is_barrier = gdf["barrier"].apply(_safe_str) == "kerb"
-    is_kerb_no = (
-        (gdf["kerb"].apply(_safe_str) == "no") &
-        (gdf["highway"].apply(_safe_str) != "crossing")
-    )
+    is_kerb_no = (gdf["kerb"].apply(_safe_str) == "no") & (gdf["highway"].apply(_safe_str) != "crossing")
     gdf = gdf[is_barrier | is_kerb_no].copy()
     gdf["tactile_paving"] = gdf["tactile_paving"].apply(_safe_str)
     gdf["osm_id"] = gdf["@id"].apply(_safe_id)
@@ -265,8 +267,10 @@ def _match_crossing_way(
 
 
 def _kerb_tp_at(
-    endpoint: Point, kerb_gdf: gpd.GeoDataFrame,
-    kerb_tree: STRtree | None, kerb_geoms: list,
+    endpoint: Point,
+    kerb_gdf: gpd.GeoDataFrame,
+    kerb_tree: STRtree | None,
+    kerb_geoms: list,
 ) -> tuple[str | None, int]:
     idx = _nearest_within(endpoint, kerb_tree, kerb_geoms, TACTILE_PAVING_KERB_MATCH_M)
     if idx is None:
@@ -278,10 +282,7 @@ def _kerb_tp_at(
 
 def _is_footway_crossing(way_row) -> bool:
 
-    return (
-        _safe_str(way_row.get("highway")) == "footway" and
-        _safe_str(way_row.get("footway")) == "crossing"
-    )
+    return _safe_str(way_row.get("highway")) == "footway" and _safe_str(way_row.get("footway")) == "crossing"
 
 
 def _classify(crossing_tp: str, tp1: str | None, tp2: str | None) -> str | None:
@@ -302,9 +303,7 @@ def _classify(crossing_tp: str, tp1: str | None, tp2: str | None) -> str | None:
 
 def _classify_single(crossing_tp: str, tp: str | None) -> str | None:
 
-    assert crossing_tp in ("yes", "no"), (
-        "incorrect_not_mixed can't be evaluated from a single side"
-    )
+    assert crossing_tp in ("yes", "no"), "incorrect_not_mixed can't be evaluated from a single side"
     if tp is None:
         return "kerb_missing"
     if tp == "":
@@ -332,7 +331,10 @@ def _resolve_extremities(
     pairs: _ContiguousPairs,
 ) -> tuple[str, _Extremities | None]:
     way_idx, ambiguous = _match_crossing_way(
-        node_pt, vertex_tree, vertex_points, vertex_way_idx,
+        node_pt,
+        vertex_tree,
+        vertex_points,
+        vertex_way_idx,
         TACTILE_PAVING_WAY_MATCH_M,
     )
     if way_idx is None:
@@ -376,13 +378,15 @@ def _resolve_extremities(
                 else:
                     p2 = q
 
-    partner_wid = (
-        _safe_id(way_gdf.iloc[partner_idx].get("@id"))
-        if partner_idx is not None else 0
-    )
+    partner_wid = _safe_id(way_gdf.iloc[partner_idx].get("@id")) if partner_idx is not None else 0
     ends = (single_pt,) if single_pt is not None else (p1, p2)
     return "ok", _Extremities(
-        way_idx, own_wid, partner_idx, partner_wid, single_pt, ends,
+        way_idx,
+        own_wid,
+        partner_idx,
+        partner_wid,
+        single_pt,
+        ends,
     )
 
 
@@ -415,23 +419,25 @@ def _missing_kerb_rows(
             if key in seen:
                 continue
             seen.add(key)
-            rows.append({
-                "geometry":           pt,
-                "type":               "kerb_missing",
-                "crossing_osm_id":    int(node_row["osm_id"]),
-                "way_osm_id":         ext.own_wid,
-                "partner_way_osm_id": ext.partner_wid,
-                "kerb_osm_id":        0,
-            })
+            rows.append(
+                {
+                    "geometry": pt,
+                    "type": "kerb_missing",
+                    "crossing_osm_id": int(node_row["osm_id"]),
+                    "way_osm_id": ext.own_wid,
+                    "partner_way_osm_id": ext.partner_wid,
+                    "kerb_osm_id": 0,
+                }
+            )
         if has_missing:
             n_with_missing += 1
 
     return rows, {
         "kerb_check_crossings": len(crossing_gdf),
-        "kerb_check_resolved":  n_resolved,
-        "kerb_check_skipped":   n_unresolved,
+        "kerb_check_resolved": n_resolved,
+        "kerb_check_skipped": n_unresolved,
         "kerb_missing_crossings": n_with_missing,
-        "kerb_missing_points":  len(rows),
+        "kerb_missing_points": len(rows),
     }
 
 
@@ -461,7 +467,7 @@ _STAT_KEYS = (
 
 
 def _stats(**counts: int) -> dict:
-    stats = {key: 0 for key in _STAT_KEYS}
+    stats = dict.fromkeys(_STAT_KEYS, 0)
     stats.update(counts)
     return stats
 
@@ -469,14 +475,13 @@ def _stats(**counts: int) -> dict:
 def detect_tactile_paving_issues(
     highways_geojson_path: str = "highways.geojson",
     footways_geojson_path: str = "sidewalk_footways_raw.geojson",
-    kerbs_geojson_path:    str = "kerbs_raw.geojson",
+    kerbs_geojson_path: str = "kerbs_raw.geojson",
     other_ways_geojson_paths: tuple = (),
     boundary=None,
 ) -> dict:
     print("Detecting tactile_paving incoherences (crossing ↔ kerb)...")
     print(
-        f"  Way match tolerance: {TACTILE_PAVING_WAY_MATCH_M} m | "
-        f"Kerb match tolerance: {TACTILE_PAVING_KERB_MATCH_M} m"
+        f"  Way match tolerance: {TACTILE_PAVING_WAY_MATCH_M} m | Kerb match tolerance: {TACTILE_PAVING_KERB_MATCH_M} m"
     )
 
     with step("load crossing nodes"):
@@ -485,13 +490,12 @@ def detect_tactile_paving_issues(
         in_area = inside(all_crossing_gdf.geometry, boundary)
         n_outside = int((~in_area).sum())
         all_crossing_gdf = all_crossing_gdf[in_area].reset_index(drop=True)
-        crossing_gdf = all_crossing_gdf[
-            all_crossing_gdf["tactile_paving"].isin(_IN_SCOPE_VALUES)
-        ].reset_index(drop=True)
+        crossing_gdf = all_crossing_gdf[all_crossing_gdf["tactile_paving"].isin(_IN_SCOPE_VALUES)].reset_index(
+            drop=True
+        )
     print(f"  highway=crossing nodes outside the analysis boundary: {n_outside}")
     print(f"  highway=crossing nodes (all): {len(all_crossing_gdf)}")
-    print(f"  highway=crossing nodes with in-scope tactile_paving "
-          f"(yes/no/incorrect): {len(crossing_gdf)}")
+    print(f"  highway=crossing nodes with in-scope tactile_paving (yes/no/incorrect): {len(crossing_gdf)}")
 
     if all_crossing_gdf.empty:
         print("  Nothing to analyse, skipping.")
@@ -510,46 +514,60 @@ def detect_tactile_paving_issues(
     with step("index contiguous footway=crossing pairs"):
         xing_geoms, xing_tps, xing_tree = _crossing_points_from(highways_gdf)
         crossing_way_ids = {i for i in way_gdf["@id"].apply(_safe_id) if i}
-        way_ends = [
-            Point(c)
-            for geom in way_gdf.geometry
-            for c in (geom.coords[0], geom.coords[-1])
-        ]
+        way_ends = [Point(c) for geom in way_gdf.geometry for c in (geom.coords[0], geom.coords[-1])]
         other_geoms, other_tree = _other_way_vertices_near(
             (highways_gdf, footways_geojson_path, *other_ways_geojson_paths),
-            crossing_way_ids, way_ends, TACTILE_PAVING_WAY_MATCH_M,
+            crossing_way_ids,
+            way_ends,
+            TACTILE_PAVING_WAY_MATCH_M,
         )
         del highways_gdf
         pairs = _ContiguousPairs(
-            way_gdf, vertex_tree, vertex_points, vertex_way_idx,
-            kerb_tree, kerb_geoms, xing_tree, xing_geoms, xing_tps,
-            other_tree, other_geoms,
+            way_gdf,
+            vertex_tree,
+            vertex_points,
+            vertex_way_idx,
+            kerb_tree,
+            kerb_geoms,
+            xing_tree,
+            xing_geoms,
+            xing_tps,
+            other_tree,
+            other_geoms,
         )
     print(f"  Other-way vertices indexed for junction test: {len(other_geoms)}")
 
     def resolve(node_pt: Point):
         return _resolve_extremities(
-            node_pt, way_gdf, vertex_tree, vertex_points, vertex_way_idx, pairs,
+            node_pt,
+            way_gdf,
+            vertex_tree,
+            vertex_points,
+            vertex_way_idx,
+            pairs,
         )
 
     with step("kerb presence loop (all crossings)"):
         missing_rows, presence_stats = _missing_kerb_rows(
-            all_crossing_gdf, resolve, kerb_tree, kerb_geoms,
+            all_crossing_gdf,
+            resolve,
+            kerb_tree,
+            kerb_geoms,
         )
 
     rows: list[dict] = []
     untagged_rows: list[dict] = []
-    n_no_way          = 0
-    n_ambiguous_way    = 0
-    n_degenerate_way   = 0
+    n_no_way = 0
+    n_ambiguous_way = 0
+    n_degenerate_way = 0
     n_half_mapped_sides = 0
     n_half_mapped_incorrect_skipped = 0
-    n_kerb_missing     = 0
-    n_kerb_untagged    = 0
+    n_kerb_missing = 0
+    n_kerb_untagged = 0
     n_kerb_untagged_points = 0
-    n_value_mismatch   = 0
-    n_incorrect_mixed  = 0
-    n_ok               = 0
+    n_value_mismatch = 0
+    n_incorrect_mixed = 0
+    n_ok = 0
     n_contiguous_sides = 0
     n_contiguous_conflict = 0
     emitted_pair_points: set = set()
@@ -611,31 +629,35 @@ def detect_tactile_paving_issues(
                     n_kerb_untagged += 1
                     if not _pair_point_seen("kerb_untagged", pt, own_wid, partner_wid):
                         n_kerb_untagged_points += 1
-                        untagged_rows.append({
-                            "geometry":           pt,
-                            "type":               "kerb_untagged",
-                            "crossing_osm_id":    int(node_row["osm_id"]),
-                            "way_osm_id":         own_wid,
-                            "partner_way_osm_id": partner_wid,
-                            "kerb_osm_id":        kerb_id,
-                        })
+                        untagged_rows.append(
+                            {
+                                "geometry": pt,
+                                "type": "kerb_untagged",
+                                "crossing_osm_id": int(node_row["osm_id"]),
+                                "way_osm_id": own_wid,
+                                "partner_way_osm_id": partner_wid,
+                                "kerb_osm_id": kerb_id,
+                            }
+                        )
                     continue
                 else:
                     n_value_mismatch += 1
 
-                rows.append({
-                    "geometry":      node_pt,
-                    "osm_id":        int(node_row["osm_id"]),
-                    "way_osm_id":    own_wid,
-                    "partner_way_osm_id": partner_wid,
-                    "crossing_tp":   crossing_tp,
-                    "sides_checked": 1,
-                    "kerb1_tp":      tp or "",
-                    "kerb1_osm_id":  kerb_id,
-                    "kerb2_tp":      "",
-                    "kerb2_osm_id":  0,
-                    "reason":        reason,
-                })
+                rows.append(
+                    {
+                        "geometry": node_pt,
+                        "osm_id": int(node_row["osm_id"]),
+                        "way_osm_id": own_wid,
+                        "partner_way_osm_id": partner_wid,
+                        "crossing_tp": crossing_tp,
+                        "sides_checked": 1,
+                        "kerb1_tp": tp or "",
+                        "kerb1_osm_id": kerb_id,
+                        "kerb2_tp": "",
+                        "kerb2_osm_id": 0,
+                        "reason": reason,
+                    }
+                )
                 continue
 
             p1, p2 = ext.ends
@@ -655,33 +677,37 @@ def detect_tactile_paving_issues(
                 for pt, tp, kid in ((p1, tp1, kerb1_id), (p2, tp2, kerb2_id)):
                     if tp == "" and not _pair_point_seen("kerb_untagged", pt, own_wid, partner_wid):
                         n_kerb_untagged_points += 1
-                        untagged_rows.append({
-                            "geometry":           pt,
-                            "type":               "kerb_untagged",
-                            "crossing_osm_id":    int(node_row["osm_id"]),
-                            "way_osm_id":         own_wid,
-                            "partner_way_osm_id": partner_wid,
-                            "kerb_osm_id":        kid,
-                        })
+                        untagged_rows.append(
+                            {
+                                "geometry": pt,
+                                "type": "kerb_untagged",
+                                "crossing_osm_id": int(node_row["osm_id"]),
+                                "way_osm_id": own_wid,
+                                "partner_way_osm_id": partner_wid,
+                                "kerb_osm_id": kid,
+                            }
+                        )
                 continue
             elif reason == "value_mismatch":
                 n_value_mismatch += 1
             else:
                 n_incorrect_mixed += 1
 
-            rows.append({
-                "geometry":      node_pt,
-                "osm_id":        int(node_row["osm_id"]),
-                "way_osm_id":    own_wid,
-                "partner_way_osm_id": partner_wid,
-                "crossing_tp":   crossing_tp,
-                "sides_checked": 2,
-                "kerb1_tp":      tp1 or "",
-                "kerb1_osm_id":  kerb1_id,
-                "kerb2_tp":      tp2 or "",
-                "kerb2_osm_id":  kerb2_id,
-                "reason":        reason,
-            })
+            rows.append(
+                {
+                    "geometry": node_pt,
+                    "osm_id": int(node_row["osm_id"]),
+                    "way_osm_id": own_wid,
+                    "partner_way_osm_id": partner_wid,
+                    "crossing_tp": crossing_tp,
+                    "sides_checked": 2,
+                    "kerb1_tp": tp1 or "",
+                    "kerb1_osm_id": kerb1_id,
+                    "kerb2_tp": tp2 or "",
+                    "kerb2_osm_id": kerb2_id,
+                    "reason": reason,
+                }
+            )
 
     kerb_issue_rows = missing_rows + untagged_rows
 
@@ -701,9 +727,11 @@ def detect_tactile_paving_issues(
 
     n_total = len(crossing_gdf)
     n_flagged = len(rows)
-    print(f"  Kerb presence, crossings checked (all):    {presence_stats['kerb_check_resolved']}"
-          f" / {presence_stats['kerb_check_crossings']}"
-          f" ({presence_stats['kerb_check_skipped']} without usable footway=crossing way)")
+    print(
+        f"  Kerb presence, crossings checked (all):    {presence_stats['kerb_check_resolved']}"
+        f" / {presence_stats['kerb_check_crossings']}"
+        f" ({presence_stats['kerb_check_skipped']} without usable footway=crossing way)"
+    )
     print(f"  Kerb presence, crossings with a gap:       {presence_stats['kerb_missing_crossings']}")
     print(f"  Crossings in scope (yes/no/incorrect):     {n_total}")
     print(f"  Skipped, no footway=crossing way found:   {n_no_way}")
@@ -714,8 +742,12 @@ def detect_tactile_paving_issues(
     print(f"  Contiguous crossing pairs, merged sides:  {n_contiguous_sides}")
     print(f"  Skipped, contiguous pair tp conflict:     {n_contiguous_conflict}")
     print(f"  Coherent (not flagged):                    {n_ok}")
-    print(f"  Skipped, kerb missing at an extremity:    {n_kerb_missing} (data gap, not flagged, see kerb_issues.geojson)")
-    print(f"  Skipped, kerb without tactile_paving:     {n_kerb_untagged} (data gap, not flagged, see kerb_issues.geojson)")
+    print(
+        f"  Skipped, kerb missing at an extremity:    {n_kerb_missing} (data gap, not flagged, see kerb_issues.geojson)"
+    )
+    print(
+        f"  Skipped, kerb without tactile_paving:     {n_kerb_untagged} (data gap, not flagged, see kerb_issues.geojson)"
+    )
     print(f"  Kerb-issue points, kerb absent:            {presence_stats['kerb_missing_points']} (all crossings)")
     print(f"  Kerb-issue points, kerb sans tactile_paving:{n_kerb_untagged_points}")
     print(f"  Flagged, kerb value mismatch:              {n_value_mismatch}")
@@ -749,11 +781,21 @@ def detect_tactile_paving_issues(
 
 def _empty_gdf() -> gpd.GeoDataFrame:
     return gpd.GeoDataFrame(
-        [{"geometry": None, "osm_id": 0, "way_osm_id": 0,
-          "partner_way_osm_id": 0,
-          "crossing_tp": "", "sides_checked": 0,
-          "kerb1_tp": "", "kerb1_osm_id": 0,
-          "kerb2_tp": "", "kerb2_osm_id": 0, "reason": ""}],
+        [
+            {
+                "geometry": None,
+                "osm_id": 0,
+                "way_osm_id": 0,
+                "partner_way_osm_id": 0,
+                "crossing_tp": "",
+                "sides_checked": 0,
+                "kerb1_tp": "",
+                "kerb1_osm_id": 0,
+                "kerb2_tp": "",
+                "kerb2_osm_id": 0,
+                "reason": "",
+            }
+        ],
         crs="EPSG:4326",
     )
 
@@ -764,8 +806,16 @@ def _write_empty_output() -> None:
 
 def _empty_kerb_issues_gdf() -> gpd.GeoDataFrame:
     return gpd.GeoDataFrame(
-        [{"geometry": None, "type": "", "crossing_osm_id": 0,
-          "way_osm_id": 0, "partner_way_osm_id": 0, "kerb_osm_id": 0}],
+        [
+            {
+                "geometry": None,
+                "type": "",
+                "crossing_osm_id": 0,
+                "way_osm_id": 0,
+                "partner_way_osm_id": 0,
+                "kerb_osm_id": 0,
+            }
+        ],
         crs="EPSG:4326",
     )
 

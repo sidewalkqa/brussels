@@ -14,7 +14,10 @@ UNSUPPORTED = (
     (re.compile(r"\$t\("), "nested $t() calls are not supported"),
     (re.compile(r"\{\{\s*-"), "unescaped {{- }} interpolation is not supported"),
     (re.compile(r"\{\{\s*\w+\s*,"), "formatted {{value, format}} interpolation is not supported"),
-    (re.compile(r"</?[A-Za-z][^>]*>|&[A-Za-z]+;|&#\d+;"), "HTML markup is not allowed: values are plain text, escaped where they are inserted"),
+    (
+        re.compile(r"</?[A-Za-z][^>]*>|&[A-Za-z]+;|&#\d+;"),
+        "HTML markup is not allowed: values are plain text, escaped where they are inserted",
+    ),
 )
 FRAGMENT_ID = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""")
 FRAGMENT_CODE = re.compile(r"<code\b")
@@ -34,7 +37,7 @@ class Report:
 
 
 def families(flat):
-    grouped = {}
+    grouped: dict[str, dict[str, object]] = {}
     for key, value in flat.items():
         grouped.setdefault(base_key(key), {})[key] = value
     return grouped
@@ -101,7 +104,7 @@ def site_sources(templates_dir=TEMPLATES_DIR, root=ROOT):
 
 
 def used_keys(sources):
-    used = {}
+    used: dict[str, list[str]] = {}
     for path in sources:
         for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
             for pattern in (KEY_CALL, KEY_PROPERTY):
@@ -145,7 +148,9 @@ def check_fragments(config, templates_dir, report):
                 continue
             ids, codes = fragment_signature(sources[lang].read_text(encoding="utf-8"))
             if ids != expected_ids:
-                report.error(f"{name}: anchors differ from {reference}.html ({', '.join(sorted(set(ids) ^ set(expected_ids))) or 'order or count'})")
+                report.error(
+                    f"{name}: anchors differ from {reference}.html ({', '.join(sorted(set(ids) ^ set(expected_ids))) or 'order or count'})"
+                )
             if codes != expected_codes:
                 report.error(f"{name}: {codes} <code> element(s), {expected_codes} in {reference}.html")
         for lang in sorted(set(sources) - set(config["languages"])):

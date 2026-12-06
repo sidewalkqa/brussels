@@ -51,43 +51,58 @@ BENCH_N_SOURCES = _int("BENCH_N_SOURCES", 1000)
 BENCH_N_TARGETS = _int("BENCH_N_TARGETS", 50)
 
 
-PED_HIGHWAY_TYPES = frozenset({
-    "footway", "pedestrian", "path",
-    "living_street", "steps", "elevator",
-    "track", "bridleway",
-    "platform", "corridor",
-})
+PED_HIGHWAY_TYPES = frozenset(
+    {
+        "footway",
+        "pedestrian",
+        "path",
+        "living_street",
+        "steps",
+        "elevator",
+        "track",
+        "bridleway",
+        "platform",
+        "corridor",
+    }
+)
 
 EDIT_CANDIDATE_HIGHWAYS = frozenset({"residential"})
 
-ROAD_TYPES_SIDEWALK_EXPECTED = frozenset({
-    "residential", "service", "unclassified",
-    "tertiary", "tertiary_link",
-    "secondary", "secondary_link",
-    "primary", "primary_link",
-})
+ROAD_TYPES_SIDEWALK_EXPECTED = frozenset(
+    {
+        "residential",
+        "service",
+        "unclassified",
+        "tertiary",
+        "tertiary_link",
+        "secondary",
+        "secondary_link",
+        "primary",
+        "primary_link",
+    }
+)
 
 
 EDGE_COST = {
-    "pedestrian":     1.0,
-    "footway":        1.0,
-    "corridor":       1.0,
-    "path":           1.2,
-    "track":          1.2,
-    "bridleway":      1.2,
-    "living_street":  1.2,
-    "elevator":       1.4,
-    "steps":          1.5,
-    "platform":       1.6,
-    "residential":    2.0,
-    "service":        2.0,
-    "unclassified":   2.2,
-    "tertiary":       3.5,
-    "tertiary_link":  3.5,
-    "secondary":      5.0,
+    "pedestrian": 1.0,
+    "footway": 1.0,
+    "corridor": 1.0,
+    "path": 1.2,
+    "track": 1.2,
+    "bridleway": 1.2,
+    "living_street": 1.2,
+    "elevator": 1.4,
+    "steps": 1.5,
+    "platform": 1.6,
+    "residential": 2.0,
+    "service": 2.0,
+    "unclassified": 2.2,
+    "tertiary": 3.5,
+    "tertiary_link": 3.5,
+    "secondary": 5.0,
     "secondary_link": 5.0,
-    "primary":        8.0,
-    "primary_link":   8.0,
+    "primary": 8.0,
+    "primary_link": 8.0,
 }
 
 EDGE_COST_DEFAULT = 2.5
@@ -106,7 +121,9 @@ ACCESS_EXCLUDED = frozenset({"no", "private"})
 FOOT_ALLOWED = frozenset({"yes", "designated", "permissive"})
 
 
-BLOCKED_BARRIER_RULES = frozenset({
-    ("gate", "private"),
-    ("gate", "no"),
-})
+BLOCKED_BARRIER_RULES = frozenset(
+    {
+        ("gate", "private"),
+        ("gate", "no"),
+    }
+)

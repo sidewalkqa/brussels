@@ -3,7 +3,9 @@ import pytest
 from compute_history import _BrusselsStatsHandler, _build_record
 from config import PED_HIGHWAY_TYPES
 from front_contract import HISTORY_PATHS
-from geo_fixtures import TO_WGS as _TO_WGS, X0 as _X0, Y0 as _Y0
+from geo_fixtures import TO_WGS as _TO_WGS
+from geo_fixtures import X0 as _X0
+from geo_fixtures import Y0 as _Y0
 
 
 def _way(tags, length_m=1000.0, dy=0.0):
@@ -12,8 +14,7 @@ def _way(tags, length_m=1000.0, dy=0.0):
 
 
 def _node(tags):
-    return {"geometry": {"type": "Point", "coordinates": list(_TO_WGS.transform(_X0, _Y0))},
-            "properties": tags}
+    return {"geometry": {"type": "Point", "coordinates": list(_TO_WGS.transform(_X0, _Y0))}, "properties": tags}
 
 
 def _record(*features):
@@ -26,7 +27,7 @@ def _record(*features):
 def test_empty_snapshot_has_every_key_at_zero():
     record = _record()
     assert record["date"] == "2026-11-01"
-    assert HISTORY_PATHS <= set(record)
+    assert set(record) >= HISTORY_PATHS
     for key in HISTORY_PATHS - {"km_by_highway", "crossing_status"}:
         assert record[key] == 0, key
     assert record["km_by_highway"] == {}
@@ -37,7 +38,7 @@ def test_empty_snapshot_has_every_key_at_zero():
 def test_pedestrian_km_follows_config_types():
     ped = sorted(PED_HIGHWAY_TYPES)
     record = _record(*[_way({"highway": hw}, dy=i * 10) for i, hw in enumerate(ped)])
-    assert record["km_by_highway"] == {hw: 1.0 for hw in ped}
+    assert record["km_by_highway"] == dict.fromkeys(ped, 1.0)
     assert record["ped_km"] == float(len(ped))
     assert record["road_km"] == 0
     assert record["cycleway_km"] == 0
@@ -62,7 +63,10 @@ def test_road_cycleway_and_untracked_types():
         _way({"highway": "construction"}, dy=40),
     )
     assert record["km_by_highway"] == {
-        "residential": 1.0, "primary_link": 0.5, "service": 1.0, "cycleway": 0.2,
+        "residential": 1.0,
+        "primary_link": 0.5,
+        "service": 1.0,
+        "cycleway": 0.2,
     }
     assert record["road_km"] == 1.5
     assert record["cycleway_km"] == 0.2
@@ -82,7 +86,12 @@ def test_crossing_nodes():
     )
     assert record["crossing_nodes"] == 4
     assert record["crossing_values"] == {
-        "uncontrolled": 0, "traffic_signals": 1, "unmarked": 1, "marked": 1, "other": 0, "absent": 1,
+        "uncontrolled": 0,
+        "traffic_signals": 1,
+        "unmarked": 1,
+        "marked": 1,
+        "other": 0,
+        "absent": 1,
     }
     assert record["crossing_with_value"] == 3
     assert record["crossing_value_pct"] == 75.0
@@ -127,17 +136,29 @@ def test_ignored_geometries(geometry):
 
 def test_crossing_markings_and_signals():
     record = _record(
-        _node({"highway": "crossing", "crossing": "uncontrolled",
-               "crossing:markings": "zebra", "crossing:signals": "no"}),
-        _node({"highway": "crossing", "crossing": "traffic_signals",
-               "crossing:markings": "zebra", "crossing:signals": "yes"}),
+        _node(
+            {"highway": "crossing", "crossing": "uncontrolled", "crossing:markings": "zebra", "crossing:signals": "no"}
+        ),
+        _node(
+            {
+                "highway": "crossing",
+                "crossing": "traffic_signals",
+                "crossing:markings": "zebra",
+                "crossing:signals": "yes",
+            }
+        ),
         _node({"highway": "crossing", "crossing": "Informal", "crossing:markings": "dashes;zebra"}),
         _node({"highway": "crossing"}),
         _node({"highway": "traffic_signals", "crossing": "uncontrolled", "crossing:markings": "zebra"}),
     )
     assert record["crossing_nodes"] == 4
     assert record["crossing_values"] == {
-        "uncontrolled": 1, "traffic_signals": 1, "unmarked": 0, "marked": 0, "other": 1, "absent": 1,
+        "uncontrolled": 1,
+        "traffic_signals": 1,
+        "unmarked": 0,
+        "marked": 0,
+        "other": 1,
+        "absent": 1,
     }
     assert record["crossing_markings_values"] == {"zebra": 2, "no": 0, "yes": 0, "other": 1, "absent": 1}
     assert record["crossing_signals_values"] == {"yes": 1, "no": 1, "other": 0, "absent": 2}

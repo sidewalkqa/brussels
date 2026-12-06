@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from typing import Sequence
 
 from config import BLOCKED_BARRIER_RULES, FOOT_ALLOWED, FOOT_FORBIDDEN
 
@@ -10,15 +9,13 @@ def _find_blocked_nodes(root: ET.Element) -> set[str]:
     rules = set(BLOCKED_BARRIER_RULES)
     blocked: set[str] = set()
     for node in root.findall("node"):
-        tags = {t.get("k"): t.get("v") for t in node.findall("tag")}
+        tags = {t.get("k", ""): t.get("v", "") for t in node.findall("tag")}
         barrier = tags.get("barrier", "")
         if not barrier:
             continue
         foot = tags.get("foot", "").lower()
-        if foot in FOOT_FORBIDDEN:
-            blocked.add(node.get("id"))
-        elif (barrier, tags.get("access", "")) in rules and foot not in FOOT_ALLOWED:
-            blocked.add(node.get("id"))
+        if foot in FOOT_FORBIDDEN or ((barrier, tags.get("access", "")) in rules and foot not in FOOT_ALLOWED):
+            blocked.add(node.get("id", ""))
     return blocked
 
 
@@ -29,12 +26,12 @@ def _split_way_at_barriers(
     id_counter: list[int],
 ) -> tuple[int, int]:
     nds = way.findall("nd")
-    refs = [nd.get("ref") for nd in nds]
+    refs = [nd.get("ref", "") for nd in nds]
     blocked_indices = [i for i, ref in enumerate(refs) if ref in blocked]
     if not blocked_indices:
         return 0, 0
 
-    way_tags = [(t.get("k"), t.get("v")) for t in way.findall("tag")]
+    way_tags = [(t.get("k", ""), t.get("v", "")) for t in way.findall("tag")]
 
     segments: list[list[str]] = []
     prev = 0
@@ -87,7 +84,7 @@ def _remove_pedestrian_areas(root: ET.Element) -> int:
     for way in list(root.findall("way")):
         tags = {t.get("k"): (t.get("v") or "").strip().lower() for t in way.findall("tag")}
         if tags.get("highway") == "pedestrian" and tags.get("area") == "yes":
-            removed_refs.update(nd.get("ref") for nd in way.findall("nd"))
+            removed_refs.update(nd.get("ref", "") for nd in way.findall("nd"))
             root.remove(way)
             removed += 1
     if removed_refs:
@@ -110,8 +107,7 @@ def _remove_dangling_ways(root: ET.Element) -> int:
     return removed
 
 
-def clean_osm(input_path: str = "routing_raw.osm",
-              output_path: str = "routing_clean.osm") -> None:
+def clean_osm(input_path: str = "routing_raw.osm", output_path: str = "routing_clean.osm") -> None:
     print("Cleaning OSM XML...")
     tree = ET.parse(input_path)
     root = tree.getroot()

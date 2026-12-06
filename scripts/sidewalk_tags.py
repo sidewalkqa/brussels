@@ -39,15 +39,22 @@ def _clean(value) -> str:
 
 def normalize(sw, sw_left, sw_right, sw_both) -> tuple[str, str, str, str]:
     sw = _clean(sw)
-    sides = tuple(_clean(v) for v in (sw_left, sw_right, sw_both))
+    left, right, both = (v if v in SIDE_VALUES else "" for v in map(_clean, (sw_left, sw_right, sw_both)))
     return (
         sw if sw in SIDEWALK_VALUES else "",
-        *(v if v in SIDE_VALUES else "" for v in sides),
+        left,
+        right,
+        both,
     )
 
 
 def resolve_sides(
-    sw, sw_left, sw_right, sw_both, *, left_right_implies_no: bool = True,
+    sw,
+    sw_left,
+    sw_right,
+    sw_both,
+    *,
+    left_right_implies_no: bool = True,
 ) -> tuple[str, str]:
     sw, sw_left, sw_right, sw_both = normalize(sw, sw_left, sw_right, sw_both)
     base = _BASE_SIDES if left_right_implies_no else _BASE_SIDES_LEFT_RIGHT_ONE_SIDED
@@ -75,9 +82,15 @@ def side_category(left: str, right: str) -> str | None:
 
 
 def stats_category(sw, sw_left, sw_right, sw_both) -> str | None:
-    return side_category(*resolve_sides(
-        sw, sw_left, sw_right, sw_both, left_right_implies_no=False,
-    ))
+    return side_category(
+        *resolve_sides(
+            sw,
+            sw_left,
+            sw_right,
+            sw_both,
+            left_right_implies_no=False,
+        )
+    )
 
 
 def has_absent_side(sw, sw_left, sw_right, sw_both) -> bool:

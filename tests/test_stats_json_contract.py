@@ -4,13 +4,15 @@ import math
 import pytest
 
 from build_graph import build_graph
-from crossing_tag_stats import compute_crossing_tag_stats
 from clean_osm import clean_osm
+from crossing_tag_stats import compute_crossing_tag_stats
 from detect_missing_crossings import detect_missing_crossings
 from export import compute_graph_stats, compute_network_stats, save_stats, undirected_edge_groups
 from export_sidewalk_roads import export_sidewalk_roads
 from front_contract import APP_STATS_PATHS, ROOT, STATS_HTML_PATHS, get_path, page_text
-from geo_fixtures import lambert_line as _line, lambert_point as _point, write_features as _write
+from geo_fixtures import lambert_line as _line
+from geo_fixtures import lambert_point as _point
+from geo_fixtures import write_features as _write
 from sidewalk_gap import detect_sidewalk_gaps
 
 _OSM = """<?xml version='1.0' encoding='UTF-8'?>
@@ -37,13 +39,15 @@ _EMPTY_OSM = """<?xml version='1.0' encoding='UTF-8'?>
 def _build_stats(tmp_path, monkeypatch, populated: bool) -> dict:
     monkeypatch.chdir(tmp_path)
     road = {"highway": "residential", "name": "Rue Test", "sidewalk:both": "separate"}
-    roads = [_line([(0, 0), (100, 0)], road)] if populated else [
-        _line([(0, 0), (100, 0)], {"highway": "service"})
-    ]
-    footways = [
-        _line([(0, 6), (100, 6)], {"highway": "footway", "footway": "sidewalk", "@id": 20}),
-        _line([(0, -6), (100, -6)], {"highway": "footway", "footway": "sidewalk", "@id": 21}),
-    ] if populated else []
+    roads = [_line([(0, 0), (100, 0)], road)] if populated else [_line([(0, 0), (100, 0)], {"highway": "service"})]
+    footways = (
+        [
+            _line([(0, 6), (100, 6)], {"highway": "footway", "footway": "sidewalk", "@id": 20}),
+            _line([(0, -6), (100, -6)], {"highway": "footway", "footway": "sidewalk", "@id": 21}),
+        ]
+        if populated
+        else []
+    )
     nodes = [_point(50, 0, {"highway": "crossing", "@id": 1})] if populated else []
     _write(tmp_path / "roads.geojson", roads)
     _write(tmp_path / "footways.geojson", footways)
@@ -55,11 +59,20 @@ def _build_stats(tmp_path, monkeypatch, populated: bool) -> dict:
     groups = undirected_edge_groups(gb.edges.tuples, gb.edges.geoms, gb.edges.lengths)
 
     save_stats(
-        12 if populated else 0, 9000.0 if populated else 0.0,
-        40 if populated else 0, 80 if populated else 0, 3, 2, 1.5,
+        12 if populated else 0,
+        9000.0 if populated else 0.0,
+        40 if populated else 0,
+        80 if populated else 0,
+        3,
+        2,
+        1.5,
         graph_stats=compute_graph_stats(gb, groups),
         network_stats=compute_network_stats(
-            groups, gb.edges.highways, gb.edges.lengths, gb.edges.cycleway_nf, gb.edges.foot_tags,
+            groups,
+            gb.edges.highways,
+            gb.edges.lengths,
+            gb.edges.cycleway_nf,
+            gb.edges.foot_tags,
         ),
         sidewalk_gap_stats=detect_sidewalk_gaps("roads.geojson", "footways.geojson"),
         sidewalk_road_stats=export_sidewalk_roads("roads.geojson"),

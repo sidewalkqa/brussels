@@ -24,12 +24,14 @@ import(process.argv[1]).then(m => {
 
 def run_js(payload):
     module = (ROOT / "edit" / "dev-data.js").as_uri()
-    out = subprocess.run(["node", "-e", NODE, module], input=json.dumps(payload), capture_output=True, text=True, check=True)
+    out = subprocess.run(
+        ["node", "-e", NODE, module], input=json.dumps(payload), capture_output=True, text=True, check=True
+    )
     return json.loads(out.stdout)
 
 
 def test_the_page_classifies_sidewalks_exactly_like_the_pipeline():
-    combos = [dict((k, v) for k, v in zip(KEYS, values) if v) for values in itertools.product(VALUES, repeat=4)]
+    combos = [{k: v for k, v in zip(KEYS, values) if v} for values in itertools.product(VALUES, repeat=4)]
     js = run_js(combos)
     expected = [_classify_edge_sidewalk(*(_safe_str(tags.get(k)) for k in KEYS)) for tags in combos]
     mismatches = [(tags, py, got) for tags, py, got in zip(combos, expected, js["statuses"]) if py != got]

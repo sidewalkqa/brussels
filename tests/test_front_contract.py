@@ -3,17 +3,15 @@ import json
 import re
 
 import build_site
-
 from config import PED_HIGHWAY_TYPES
 from front_contract import (
     APP_STATS_PATHS,
-    HISTORY_PATHS,
     FILTER_VALUES,
+    HISTORY_PATHS,
     LAYER_PROPS,
     PAGES,
     STATS_HTML_PATHS,
     app_stats_block,
-    push_trigger_paths,
     built_layers,
     deployed_files,
     evolution_ped_types,
@@ -24,6 +22,7 @@ from front_contract import (
     layer_sources,
     local_scripts,
     page_text,
+    push_trigger_paths,
     read_text,
     slim_highway_props,
     stats_reads,
@@ -89,6 +88,7 @@ def test_data_pipeline_is_not_triggered_by_site_sources():
     triggers = push_trigger_paths(read_text(".github/workflows/build.yml"))
     assert triggers == {".github/workflows/build.yml", "scripts/**", "requirements/pipeline.txt"}
 
+
 def test_both_workflows_render_checked_pages():
     for name in ("build.yml", "site.yml"):
         workflow = read_text(f".github/workflows/{name}")
@@ -97,7 +97,9 @@ def test_both_workflows_render_checked_pages():
 
 def test_every_site_render_receives_the_edit_allowlist():
     import yaml
+
     from build_site import EDIT_ALLOWED_UIDS_VARS, EDIT_ALLOWLIST_VAR, EDIT_ALLOWLIST_VARS, EDIT_PROD_VAR
+
     expected = {EDIT_PROD_VAR, EDIT_ALLOWLIST_VAR, *EDIT_ALLOWLIST_VARS.values(), *EDIT_ALLOWED_UIDS_VARS.values()}
     renders = 0
     for name in ("build.yml", "site.yml"):
@@ -125,8 +127,8 @@ def test_deploying_workflows_never_overlap():
 def test_site_deploy_republishes_every_data_file():
     site = read_text(".github/workflows/site.yml")
     build = read_text(".github/workflows/build.yml")
-    copied = build[build.index("name: Prepare site"):]
-    copied = copied[copied.index("cp "):copied.index("_site/", copied.index("cp "))].split()[1:]
+    step = build[build.index("name: Prepare site") :]
+    copied = step[step.index("cp ") : step.index("_site/", step.index("cp "))].split()[1:]
     assert set(copied) == {"state.txt", "stats.json", "graph.json", "pedestrian.pmtiles", "history.json"}
     for name in copied:
         assert name in site
@@ -152,3 +154,13 @@ def test_site_builds_install_the_pinned_libraries_first():
     for name in ("build.yml", "site.yml"):
         workflow = read_text(f".github/workflows/{name}")
         assert workflow.index("npm ci") < workflow.index("python3 build_site.py --out _site"), name
+
+
+def test_ci_lints_formats_and_type_checks_the_python():
+    workflow = read_text(".github/workflows/tests.yml")
+    for command in ("run: ruff check .", "run: ruff format --check .", "run: mypy"):
+        assert command in workflow, command
+    assert workflow.count('- "pyproject.toml"') == 2
+    tools = read_text("requirements/tests.txt")
+    for name in ("ruff==", "mypy==", "types-pyyaml=="):
+        assert name in tools, name

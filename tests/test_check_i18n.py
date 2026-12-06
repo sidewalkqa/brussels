@@ -131,16 +131,19 @@ def test_plain_key_and_plural_family_cannot_share_a_name(project):
     assert _one(run().errors, "en.json: map.trips is both a plain key and a plural family")
 
 
-@pytest.mark.parametrize("value, reason", [
-    ("  ", "is empty"),
-    ("{{minutes} min", "malformed"),
-    ("$t(route.noRoute)", "nested $t()"),
-    ("{{- minutes}} min", "unescaped"),
-    ("{{minutes, number}} min", "formatted"),
-    ("<b>{{minutes}}</b> min", "HTML markup"),
-    ("{{minutes}} min <br/>", "HTML markup"),
-    ("{{minutes}}&nbsp;min", "HTML markup"),
-])
+@pytest.mark.parametrize(
+    "value, reason",
+    [
+        ("  ", "is empty"),
+        ("{{minutes} min", "malformed"),
+        ("$t(route.noRoute)", "nested $t()"),
+        ("{{- minutes}} min", "unescaped"),
+        ("{{minutes, number}} min", "formatted"),
+        ("<b>{{minutes}}</b> min", "HTML markup"),
+        ("{{minutes}} min <br/>", "HTML markup"),
+        ("{{minutes}}&nbsp;min", "HTML markup"),
+    ],
+)
 def test_invalid_values_are_rejected(project, value, reason):
     _, write, run = project
     write(fr={**FR, "route": {**FR["route"], "walkTime": value}})
@@ -157,7 +160,9 @@ def test_plain_text_with_symbols_is_accepted(project, value):
 def test_used_keys_must_exist_in_the_reference(project):
     root, _, run = project
     extra = root / "extra.js"
-    extra.write_text('el.textContent = t("route.unknown");\nconst L = [{ titleKey: "legend.title" }];\n', encoding="utf-8")
+    extra.write_text(
+        'el.textContent = t("route.unknown");\nconst L = [{ titleKey: "legend.title" }];\n', encoding="utf-8"
+    )
     errors = run([root / "app.js", extra]).errors
     assert _one(errors, "extra.js:1: key route.unknown is not in the reference dictionary")
     assert _one(errors, "extra.js:2: key legend.title is not in the reference dictionary")

@@ -6,8 +6,7 @@ from geo_fixtures import metric_xy
 def _node(x, y, tp, props):
     if tp is not None:
         props["tactile_paving"] = tp
-    return {"type": "Feature", "geometry": {"type": "Point", "coordinates": metric_xy(x, y)},
-            "properties": props}
+    return {"type": "Feature", "geometry": {"type": "Point", "coordinates": metric_xy(x, y)}, "properties": props}
 
 
 def crossing_node(x, y, tp, fid):
@@ -19,9 +18,11 @@ def kerb_node(x, y, tp, fid):
 
 
 def tagged_line(coords, fid, **tags):
-    return {"type": "Feature",
-            "geometry": {"type": "LineString", "coordinates": [metric_xy(x, y) for x, y in coords]},
-            "properties": {**tags, "@id": fid}}
+    return {
+        "type": "Feature",
+        "geometry": {"type": "LineString", "coordinates": [metric_xy(x, y) for x, y in coords]},
+        "properties": {**tags, "@id": fid},
+    }
 
 
 def crossing_way(coords, fid):

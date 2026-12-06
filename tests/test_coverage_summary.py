@@ -3,6 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("coverage_summary", ROOT / ".github" / "scripts" / "coverage_summary.py")
+assert spec is not None and spec.loader is not None
 summary = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(summary)
 
@@ -21,7 +22,9 @@ def write_tree(tmp_path, names):
 def test_floors_pass_when_every_edit_module_is_exercised(tmp_path):
     write_tree(tmp_path, ["edit/osm.js", "edit/app/upload.js", "map/main.js"])
     lcov = tmp_path / "lcov.info"
-    lcov.write_text(record("edit/osm.js", 99, 100) + record("edit/app/upload.js", 90, 100) + record("map/main.js", 0, 10))
+    lcov.write_text(
+        record("edit/osm.js", 99, 100) + record("edit/app/upload.js", 90, 100) + record("map/main.js", 0, 10)
+    )
     files = summary.parse_lcov(lcov, tmp_path)
     assert summary.floor_failures(files, summary.js_sources(tmp_path)) == []
 
@@ -29,7 +32,11 @@ def test_floors_pass_when_every_edit_module_is_exercised(tmp_path):
 def test_an_untested_edit_module_or_a_drop_below_the_floor_fails(tmp_path):
     write_tree(tmp_path, ["edit/osm.js", "edit/new.js", "edit/app/upload.js", "edit/app/thin.js"])
     lcov = tmp_path / "lcov.info"
-    lcov.write_text(record(str(tmp_path / "edit/osm.js"), 99, 100) + record("edit/app/upload.js", 80, 100) + record("edit/app/thin.js", 50, 100))
+    lcov.write_text(
+        record(str(tmp_path / "edit/osm.js"), 99, 100)
+        + record("edit/app/upload.js", 80, 100)
+        + record("edit/app/thin.js", 50, 100)
+    )
     files = summary.parse_lcov(lcov, tmp_path)
     assert "edit/osm.js" in files
     failures = summary.floor_failures(files, summary.js_sources(tmp_path))

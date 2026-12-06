@@ -17,9 +17,9 @@ def _required():
 def require_playwright():
     try:
         from playwright.sync_api import sync_playwright
-    except ImportError:
+    except ImportError as error:
         if _required():
-            raise RuntimeError("REQUIRE_BROWSER_TESTS=1 but playwright is not installed")
+            raise RuntimeError("REQUIRE_BROWSER_TESTS=1 but playwright is not installed") from error
         pytest.skip("playwright not installed", allow_module_level=True)
     return sync_playwright
 
