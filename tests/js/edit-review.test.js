@@ -68,7 +68,7 @@ test("the review zoom setting accepts only sensible zoom levels", async () => {
 });
 
 test("an unfinished close look locks the choice and says how much is left", async () => {
-  const { detailView, editLock } = await load("panel.js");
+  const { detailView, editLock } = await load("views/detail.js");
   const base = { kind: "way", editable: true, seenWhole: true, way: { id: 5, version: 1, tags: {} }, choice: { mode: "both", both: "", left: "", right: "" } };
   assert.equal(editLock({ ...base, review: { zoom: 18.6, percent: 40, done: false } }), "detail");
   assert.equal(editLock({ ...base, review: { zoom: 18.6, percent: 100, done: true } }), null);
@@ -93,7 +93,7 @@ test("by default a street is framed between zoom 17 and 19 and checked close up 
 });
 
 test("the review gate keeps the same shape before and after the close look and sits above the choices", async () => {
-  const { detailView } = await load("panel.js");
+  const { detailView } = await load("views/detail.js");
   const base = { kind: "way", editable: true, seenWhole: true, way: { id: 5, version: 1, tags: {} }, choice: { mode: "both", both: "", left: "", right: "" } };
   const shape = (out) => {
     const start = out.indexOf('class="edit-gate');
@@ -120,7 +120,7 @@ test("the review gate keeps the same shape before and after the close look and s
 });
 
 test("without a close look the gate still holds its place once the whole street was seen", async () => {
-  const { detailView } = await load("panel.js");
+  const { detailView } = await load("views/detail.js");
   const base = { kind: "way", editable: true, seenWhole: true, review: null, way: { id: 5, version: 1, tags: {} }, choice: { mode: "both", both: "", left: "", right: "" } };
   const out = String(detailView(base, i18nFor("en"), "https://x", { autoQueue: true }));
   assert.match(out, /class="edit-gate" role="status"[\s\S]*Whole street seen/);
@@ -128,7 +128,7 @@ test("without a close look the gate still holds its place once the whole street 
 });
 
 test("each queued street can be reopened from the queue", async () => {
-  const { queueView } = await load("panel.js");
+  const { queueView } = await load("views/queue.js");
   const form = { remark: "", sources: [], sourceOther: "", hashtags: "", review: false };
   const out = String(queueView({
     items: [{ wayId: 5, set: { "sidewalk:both": "no" }, name: "Rue <A>" }], form, plan: null, busy: false, loggedIn: true, result: null,

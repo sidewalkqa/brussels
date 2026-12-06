@@ -201,7 +201,7 @@ test("the look hint only appears after five of the last ten streets were decided
 });
 
 test("the choice waits for the orthophoto, the look time and the pace pause, never for a queued street", async () => {
-  const { editLock, detailView } = await load("panel.js");
+  const { editLock, detailView } = await load("views/detail.js");
   const base = { kind: "way", editable: true, seenWhole: true, basemapOk: true, lookLeftMs: 0, paceLeftMs: 0, lookMode: "block", way: { id: 5, version: 1, tags: {} }, choice: { mode: "both", both: "", left: "", right: "" } };
   assert.equal(editLock(base), null);
   assert.equal(editLock({ ...base, basemapOk: false, lookLeftMs: 3000 }), "basemap");

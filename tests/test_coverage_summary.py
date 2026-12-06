@@ -36,3 +36,13 @@ def test_an_untested_edit_module_or_a_drop_below_the_floor_fails(tmp_path):
     assert any("`edit/new.js` : jamais chargé" in f for f in failures)
     assert any(f.startswith("`edit/app/` :") for f in failures)
     assert any(f.startswith("`edit/app/thin.js` :") for f in failures)
+
+
+def test_view_modules_have_their_own_floor_and_cannot_go_untested(tmp_path):
+    write_tree(tmp_path, ["edit/osm.js", "edit/views/queue.js", "edit/views/new.js"])
+    lcov = tmp_path / "lcov.info"
+    lcov.write_text(record("edit/osm.js", 99, 100) + record("edit/views/queue.js", 60, 100))
+    failures = summary.floor_failures(summary.parse_lcov(lcov, tmp_path), summary.js_sources(tmp_path))
+    assert any("`edit/views/new.js` : jamais chargé" in f for f in failures)
+    assert any(f.startswith("`edit/views/` :") for f in failures)
+    assert any(f.startswith("`edit/views/queue.js` :") for f in failures)

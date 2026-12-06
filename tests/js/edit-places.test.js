@@ -116,7 +116,7 @@ test("changesets of one upload each get a comment about their own ways", async (
 });
 
 test("the plan shows one comment per changeset and the remark field replaces the free comment", async () => {
-  const { queueView } = await load("panel.js");
+  const { queueView } = await load("views/queue.js");
   const intent = { wayId: 5, set: { "sidewalk:both": "no" }, name: "Rue A" };
   const form = { remark: "<b>ok</b>", sources: [], sourceOther: "", hashtags: "", review: false };
   const out = String(queueView({
@@ -132,7 +132,7 @@ test("the plan shows one comment per changeset and the remark field replaces the
 });
 
 test("results report the automatic retry and the ways dropped for changed geometry", async () => {
-  const { queueView } = await load("panel.js");
+  const { queueView } = await load("views/queue.js");
   const form = { remark: "", sources: [], sourceOther: "", hashtags: "", review: false };
   const out = String(queueView({
     items: [], form, plan: null, busy: false, loggedIn: true,
@@ -145,7 +145,7 @@ test("results report the automatic retry and the ways dropped for changed geomet
 });
 
 test("the sources carry no usage note for street-level imagery", async () => {
-  const { queueView } = await load("panel.js");
+  const { queueView } = await load("views/queue.js");
   const intent = { wayId: 5, set: { "sidewalk:both": "no" }, name: "Rue A" };
   const form = { remark: "", sources: [], sourceOther: "", hashtags: "", review: false };
   const out = String(queueView({

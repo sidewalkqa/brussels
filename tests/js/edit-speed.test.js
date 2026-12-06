@@ -116,7 +116,7 @@ test("fitting a way keeps it clear of the panel and never asks for more room tha
 });
 
 test("the edit form is locked until the whole street is on screen", async () => {
-  const { detailView, editLock } = await load("panel.js");
+  const { detailView, editLock } = await load("views/detail.js");
   const base = { kind: "way", editable: true, way: { id: 5, version: 1, tags: {} }, choice: { mode: "both", both: "", left: "", right: "" } };
   assert.equal(editLock({ ...base, seenWhole: false }), "hidden");
   assert.equal(editLock({ ...base, visible: true, fitting: true }), "moving");
@@ -135,7 +135,7 @@ test("the edit form is locked until the whole street is on screen", async () => 
 });
 
 test("a street that would need one changeset too many cannot be edited until the queue is sent", async () => {
-  const { detailView, editLock } = await load("panel.js");
+  const { detailView, editLock } = await load("views/detail.js");
   const base = { kind: "way", editable: true, visible: true, way: { id: 5, version: 1, tags: {} }, choice: { mode: "both", both: "", left: "", right: "" } };
   const full = { zones: 3, after: 4, max: 3, fits: false };
   assert.equal(editLock({ ...base, room: full }), "full");
@@ -162,7 +162,7 @@ test("the queue counts its zones against the per-upload limit", async () => {
 });
 
 test("the queue shows how many changesets it will need and warns at the limit", async () => {
-  const { queueView } = await load("panel.js");
+  const { queueView } = await load("views/queue.js");
   const form = { remark: "", sources: [], sourceOther: "", hashtags: "", review: false };
   const items = [{ wayId: 1, set: { "sidewalk:both": "no" }, name: "Rue A" }];
   const base = { items, form, plan: null, result: null, busy: false, loggedIn: true };
@@ -174,7 +174,7 @@ test("the queue shows how many changesets it will need and warns at the limit", 
 });
 
 test("an over-long source or hashtag list is reported in the form and blocks sending", async () => {
-  const { queueView } = await load("panel.js");
+  const { queueView } = await load("views/queue.js");
   const form = { remark: "", sources: ["survey"], sourceOther: "", hashtags: "", review: false };
   const items = [{ wayId: 1, set: { "sidewalk:both": "no" }, name: "Rue A" }];
   const plan = { ready: [{}], dropped: [], groups: [{}], tooMany: false, max: 3 };
@@ -188,7 +188,7 @@ test("an over-long source or hashtag list is reported in the form and blocks sen
 });
 
 test("the form shows the keys and offers to skip or move on", async () => {
-  const { detailView, navView } = await load("panel.js");
+  const { detailView, navView } = await load("views/detail.js");
   const out = String(detailView({ kind: "way", editable: true, way: { id: 5, version: 1, tags: {} }, choice: { mode: "both", both: "", left: "", right: "" } },
     i18nFor("fr"), "https://dev", { autoQueue: true }));
   assert.match(out, /data-value="separate"[^>]*><u>s<\/u>eparate</);
@@ -205,7 +205,7 @@ test("the form shows the keys and offers to skip or move on", async () => {
 });
 
 test("the new controls speak every published language", async () => {
-  const { detailView, navView } = await load("panel.js");
+  const { detailView, navView } = await load("views/detail.js");
   for (const lang of ["en", "fr", "nl"]) {
     const warnings = [];
     const i18n = i18nFor(lang, warnings);
@@ -229,7 +229,7 @@ test("automatic advance is on by default and can be turned off", async () => {
 });
 
 test("below the candidate zoom the status says the loaded candidates stay", async () => {
-  const { statusView } = await load("panel.js");
+  const { statusView } = await load("views/status.js");
   for (const lang of ["en", "fr", "nl"]) {
     const warnings = [];
     const i18n = i18nFor(lang, warnings);

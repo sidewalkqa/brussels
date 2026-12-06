@@ -6,7 +6,7 @@ import { APP_NAME, APP_VERSION } from "../env.js";
 import { errorKind, errorMessage } from "../errors.js";
 import { choiceFromIntent } from "../intent.js";
 import { closeEmptyChangesets, planUpload, uploadGroups, zonesFor } from "../osm.js";
-import { queueView, tooLongMessage } from "../panel.js";
+import { queueView, tooLongMessage } from "../views/queue.js";
 import { composeComment, describeGroup, indexCommunes } from "../places.js";
 
 export function installUpload(ctx) {

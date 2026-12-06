@@ -1,6 +1,6 @@
 import { i18n } from "../../map/i18n.js";
 import { nextCandidate } from "../next.js";
-import { navView } from "../panel.js";
+import { navView } from "../views/detail.js";
 
 export function installNavigation(ctx) {
   const { env, queue, skipped } = ctx;
