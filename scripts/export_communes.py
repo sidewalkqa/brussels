@@ -22,7 +22,7 @@ def _text(value) -> str:
 
 
 def _round_coords(geom):
-    return shapely.set_precision(geom, 10 ** -DECIMALS)
+    return shapely.set_precision(geom, 10**-DECIMALS)
 
 
 def municipalities(src_path: str, boundary_path: str | None) -> gpd.GeoDataFrame:
@@ -51,15 +51,17 @@ def export_communes(src_path: str, boundary_path: str | None, out_path: str) -> 
     features = []
     for _, row in gdf.sort_values("name").iterrows() if not gdf.empty else []:
         geom = _round_coords(row.geometry)
-        features.append({
-            "type": "Feature",
-            "properties": {
-                "name": _text(row["name"]),
-                "name_fr": _text(row["name:fr"]),
-                "name_nl": _text(row["name:nl"]),
-            },
-            "geometry": shapely.geometry.mapping(geom),
-        })
+        features.append(
+            {
+                "type": "Feature",
+                "properties": {
+                    "name": _text(row["name"]),
+                    "name_fr": _text(row["name:fr"]),
+                    "name_nl": _text(row["name:nl"]),
+                },
+                "geometry": shapely.geometry.mapping(geom),
+            }
+        )
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump({"type": "FeatureCollection", "features": features}, fh, ensure_ascii=False, separators=(",", ":"))
     print(f"  Municipalities exported: {len(features)} -> {out_path}")

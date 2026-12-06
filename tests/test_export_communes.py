@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from export_communes import export_communes  # noqa: E402
+from export_communes import export_communes
 
 POLY = """brussels
 1
@@ -33,7 +33,11 @@ def _square(x0, y0, size, steps=40):
 
 
 def _feature(props, x0, y0, size=0.02):
-    return {"type": "Feature", "properties": props, "geometry": {"type": "Polygon", "coordinates": _square(x0, y0, size)}}
+    return {
+        "type": "Feature",
+        "properties": props,
+        "geometry": {"type": "Polygon", "coordinates": _square(x0, y0, size)},
+    }
 
 
 def _write(tmp_path, features):
@@ -45,14 +49,30 @@ def _write(tmp_path, features):
 
 
 def test_keeps_only_brussels_municipalities_with_bilingual_names(tmp_path):
-    src, poly = _write(tmp_path, [
-        _feature({"boundary": "administrative", "admin_level": "8", "name": "Ixelles - Elsene",
-                  "name:fr": "Ixelles", "name:nl": "Elsene", "ref:INS": "21009"}, 4.35, 50.82),
-        _feature({"boundary": "administrative", "admin_level": "8", "name": "Tervuren",
-                  "name:nl": "Tervuren"}, 4.50, 50.82),
-        _feature({"boundary": "administrative", "admin_level": "4", "name": "Région"}, 4.31, 50.81),
-        _feature({"boundary": "postal_code", "admin_level": "8", "name": "1050"}, 4.33, 50.85),
-    ])
+    src, poly = _write(
+        tmp_path,
+        [
+            _feature(
+                {
+                    "boundary": "administrative",
+                    "admin_level": "8",
+                    "name": "Ixelles - Elsene",
+                    "name:fr": "Ixelles",
+                    "name:nl": "Elsene",
+                    "ref:INS": "21009",
+                },
+                4.35,
+                50.82,
+            ),
+            _feature(
+                {"boundary": "administrative", "admin_level": "8", "name": "Tervuren", "name:nl": "Tervuren"},
+                4.50,
+                50.82,
+            ),
+            _feature({"boundary": "administrative", "admin_level": "4", "name": "Région"}, 4.31, 50.81),
+            _feature({"boundary": "postal_code", "admin_level": "8", "name": "1050"}, 4.33, 50.85),
+        ],
+    )
     out = tmp_path / "communes.geojson"
     assert export_communes(str(src), str(poly), str(out)) == 1
     data = json.loads(out.read_text(encoding="utf-8"))
@@ -62,9 +82,16 @@ def test_keeps_only_brussels_municipalities_with_bilingual_names(tmp_path):
 
 
 def test_outlines_are_simplified_and_rounded(tmp_path):
-    src, poly = _write(tmp_path, [
-        _feature({"boundary": "administrative", "admin_level": "8", "name": "A", "name:fr": "A", "name:nl": "A"}, 4.35, 50.82),
-    ])
+    src, poly = _write(
+        tmp_path,
+        [
+            _feature(
+                {"boundary": "administrative", "admin_level": "8", "name": "A", "name:fr": "A", "name:nl": "A"},
+                4.35,
+                50.82,
+            ),
+        ],
+    )
     out = tmp_path / "communes.geojson"
     export_communes(str(src), str(poly), str(out))
     ring = json.loads(out.read_text(encoding="utf-8"))["features"][0]["geometry"]["coordinates"][0]
@@ -74,9 +101,12 @@ def test_outlines_are_simplified_and_rounded(tmp_path):
 
 
 def test_missing_boundary_keeps_every_municipality(tmp_path):
-    src, _ = _write(tmp_path, [
-        _feature({"boundary": "administrative", "admin_level": "8", "name": "Tervuren"}, 4.50, 50.82),
-    ])
+    src, _ = _write(
+        tmp_path,
+        [
+            _feature({"boundary": "administrative", "admin_level": "8", "name": "Tervuren"}, 4.50, 50.82),
+        ],
+    )
     out = tmp_path / "communes.geojson"
     assert export_communes(str(src), str(tmp_path / "absent.poly"), str(out)) == 1
 

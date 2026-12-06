@@ -3,20 +3,23 @@ from __future__ import annotations
 
 import time
 
+from analysis_boundary import load_analysis_boundary
+from build_graph import build_graph
+from clean_osm import clean_osm
 from config import (
     MAX_OD_DISTANCE_M,
-    MAX_SNAP_DISTANCE_M,
     MAX_OD_PAIRS,
+    MAX_SNAP_DISTANCE_M,
     MIN_OD_DISTANCE_M,
     OD_SAMPLE_INTERVAL_M,
     POINTS_PER_SIDE,
     TOP_RANK_PCT,
 )
-from analysis_boundary import load_analysis_boundary
-from clean_osm import clean_osm
-from build_graph import build_graph
-from sample_od import sample_od_points
-from simulation import simulate_flows
+from crossing_tag_stats import compute_crossing_tag_stats
+from detect_footway_connectivity import detect_footway_connectivity_candidates
+from detect_graph_islands import detect_graph_islands
+from detect_missing_crossings import detect_missing_crossings
+from detect_tactile_paving_issues import detect_tactile_paving_issues
 from export import (
     compute_graph_stats,
     compute_network_stats,
@@ -24,14 +27,11 @@ from export import (
     save_stats,
     undirected_edge_groups,
 )
-from detect_graph_islands import detect_graph_islands
-from sidewalk_gap import detect_sidewalk_gaps
 from export_sidewalk_roads import export_sidewalk_roads
-from detect_missing_crossings import detect_missing_crossings
-from detect_footway_connectivity import detect_footway_connectivity_candidates
-from detect_tactile_paving_issues import detect_tactile_paving_issues
-from crossing_tag_stats import compute_crossing_tag_stats
-from timing import step, print_summary
+from sample_od import sample_od_points
+from sidewalk_gap import detect_sidewalk_gaps
+from simulation import simulate_flows
+from timing import print_summary, step
 
 ANALYSIS_BOUNDARY_PATH = "analysis_boundary.poly"
 
@@ -39,12 +39,14 @@ ANALYSIS_BOUNDARY_PATH = "analysis_boundary.poly"
 def main() -> None:
     t0 = time.time()
 
-    print(f"Config: MIN_DIST={MIN_OD_DISTANCE_M}m "
-          f"MAX_DIST={MAX_OD_DISTANCE_M}m "
-          f"MAX_PAIRS={MAX_OD_PAIRS} "
-          f"TOP_PCT={TOP_RANK_PCT} "
-          f"OD_INTERVAL={OD_SAMPLE_INTERVAL_M}m "
-          f"(legacy POINTS_PER_SIDE={POINTS_PER_SIDE})")
+    print(
+        f"Config: MIN_DIST={MIN_OD_DISTANCE_M}m "
+        f"MAX_DIST={MAX_OD_DISTANCE_M}m "
+        f"MAX_PAIRS={MAX_OD_PAIRS} "
+        f"TOP_PCT={TOP_RANK_PCT} "
+        f"OD_INTERVAL={OD_SAMPLE_INTERVAL_M}m "
+        f"(legacy POINTS_PER_SIDE={POINTS_PER_SIDE})"
+    )
 
     with step("clean_osm"):
         clean_osm("routing_raw.osm", "routing_clean.osm")
@@ -54,10 +56,11 @@ def main() -> None:
 
     with step("undirected_edge_groups"):
         edge_groups = undirected_edge_groups(
-            gb.edges.tuples, gb.edges.geoms, gb.edges.lengths,
+            gb.edges.tuples,
+            gb.edges.geoms,
+            gb.edges.lengths,
         )
-    print(f"  Physical segments: {len(edge_groups)} "
-          f"(directed edges: {gb.graph.ecount()})")
+    print(f"  Physical segments: {len(edge_groups)} (directed edges: {gb.graph.ecount()})")
 
     graph_stats = compute_graph_stats(gb, edge_groups)
 
@@ -66,9 +69,13 @@ def main() -> None:
 
     with step("detect_graph_islands"):
         main_mask, island_stats = detect_graph_islands(
-            gb.graph, edge_groups,
-            gb.edges.tuples, gb.edges.geoms, gb.edges.lengths,
-            gb.edges.highways, gb.edges.osm_ids,
+            gb.graph,
+            edge_groups,
+            gb.edges.tuples,
+            gb.edges.geoms,
+            gb.edges.lengths,
+            gb.edges.highways,
+            gb.edges.osm_ids,
             edge_levels=gb.edges.levels,
             elevator_vertices=gb.elevator_vertices,
             node_list=gb.node_list,
@@ -78,16 +85,22 @@ def main() -> None:
 
     network_stats = compute_network_stats(
         edge_groups,
-        gb.edges.highways, gb.edges.lengths,
-        gb.edges.cycleway_nf, gb.edges.foot_tags,
+        gb.edges.highways,
+        gb.edges.lengths,
+        gb.edges.cycleway_nf,
+        gb.edges.foot_tags,
     )
 
     with step("sample_od_points"):
         od_points, od_streets, od_sides, _ = sample_od_points("addresses.geojson")
 
     sim = simulate_flows(
-        gb, edge_groups, main_mask,
-        od_points, od_streets, od_sides,
+        gb,
+        edge_groups,
+        main_mask,
+        od_points,
+        od_streets,
+        od_sides,
         max_snap_m=MAX_SNAP_DISTANCE_M,
     )
 
@@ -150,10 +163,16 @@ def main() -> None:
 
     with step("export_routing_graph"):
         export_routing_graph(
-            gb.node_list, gb.nodes_gdf,
-            gb.edges.tuples, gb.edges.weights, gb.edges.lengths,
-            gb.edges.highways, gb.edges.geoms, gb.edges.cycleway_nf,
-            gb.edges.foot_tags, edge_levels=gb.edges.levels,
+            gb.node_list,
+            gb.nodes_gdf,
+            gb.edges.tuples,
+            gb.edges.weights,
+            gb.edges.lengths,
+            gb.edges.highways,
+            gb.edges.geoms,
+            gb.edges.cycleway_nf,
+            gb.edges.foot_tags,
+            edge_levels=gb.edges.levels,
         )
 
     print(f"\nTotal time: {time.time() - t0:.1f}s")

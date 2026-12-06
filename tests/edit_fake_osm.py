@@ -68,8 +68,16 @@ class FakeOsm:
             nid = way_id * 100 + i
             self.add_node(nid, lon, lat)
             ids.append(nid)
-        self.ways[way_id] = {"type": "way", "id": way_id, "version": version, "nodes": ids, "tags": dict(tags),
-                             "user": "mapper", "timestamp": "2026-11-09T10:00:00Z", "visible": True}
+        self.ways[way_id] = {
+            "type": "way",
+            "id": way_id,
+            "version": version,
+            "nodes": ids,
+            "tags": dict(tags),
+            "user": "mapper",
+            "timestamp": "2026-11-09T10:00:00Z",
+            "visible": True,
+        }
         return ids
 
     def edit_way(self, way_id, tags=None, nodes=None):
@@ -91,9 +99,22 @@ class FakeOsm:
 
     def inject(self, endpoint, status=None, body="", abort=False, after=False, delay=0.0, times=1, skip=0, hook=None):
         if delay:
-            raise ValueError("a server-side delay blocks the test thread itself, so the page is never observed while waiting; hold the response in the page with hold_api() instead")
-        self.faults.append({"endpoint": endpoint, "status": status, "body": body, "abort": abort,
-                            "after": after, "delay": delay, "times": times, "skip": skip, "hook": hook})
+            raise ValueError(
+                "a server-side delay blocks the test thread itself, so the page is never observed while waiting; hold the response in the page with hold_api() instead"
+            )
+        self.faults.append(
+            {
+                "endpoint": endpoint,
+                "status": status,
+                "body": body,
+                "abort": abort,
+                "after": after,
+                "delay": delay,
+                "times": times,
+                "skip": skip,
+                "hook": hook,
+            }
+        )
 
     def count(self, endpoint):
         return sum(1 for name, _ in self.calls if name == endpoint)
@@ -122,12 +143,17 @@ class FakeOsm:
         parsed = urlparse(req.url)
         if req.method == "OPTIONS":
             return route.fulfill(status=204, headers=CORS)
-        for name, method, pattern in ROUTES:
-            match = pattern.fullmatch(parsed.path)
-            if match and req.method == method:
-                break
-        else:
+        found = next(
+            (
+                (name, match)
+                for name, method, pattern in ROUTES
+                if req.method == method and (match := pattern.fullmatch(parsed.path))
+            ),
+            None,
+        )
+        if found is None:
             return route.fulfill(status=404, body="Not found", headers=TEXT_HEADERS)
+        name, match = found
         with self.lock:
             self.calls.append((name, req.url))
             self.referers.append(req.headers.get("referer"))
@@ -155,7 +181,11 @@ class FakeOsm:
     def _map(self, req, parsed, match):
         w, s, e, n = (float(v) for v in parse_qs(parsed.query)["bbox"][0].split(","))
         inside = {nid for nid, nd in self.nodes.items() if w <= nd["lon"] <= e and s <= nd["lat"] <= n}
-        ways = [self._way_json(wid) for wid in self.ways if wid not in self.deleted and inside & set(self.ways[wid]["nodes"])]
+        ways = [
+            self._way_json(wid)
+            for wid in self.ways
+            if wid not in self.deleted and inside & set(self.ways[wid]["nodes"])
+        ]
         node_ids = {nid for way in ways for nid in way["nodes"]} | inside
         elements = [self.nodes[nid] for nid in sorted(node_ids)] + ways
         return 200, json.dumps({"elements": elements}), JSON_HEADERS
@@ -189,8 +219,11 @@ class FakeOsm:
 
     def _changesets(self, req, parsed, match):
         uid = int(parse_qs(parsed.query).get("user", ["0"])[0])
-        items = [{"id": cid, "open": cs["open"], "changes_count": cs["changes"], "tags": cs["tags"]}
-                 for cid, cs in sorted(self.changesets.items()) if cs["uid"] == uid]
+        items = [
+            {"id": cid, "open": cs["open"], "changes_count": cs["changes"], "tags": cs["tags"]}
+            for cid, cs in sorted(self.changesets.items())
+            if cs["uid"] == uid
+        ]
         return 200, json.dumps({"changesets": items}), JSON_HEADERS
 
     @staticmethod
@@ -216,22 +249,32 @@ class FakeOsm:
         root = ET.fromstring(xml)
         modified = []
         for way in root.iter("way"):
-            wid = int(way.get("id"))
-            provided = int(way.get("version"))
+            wid = int(way.attrib["id"])
+            provided = int(way.attrib["version"])
             if wid in self.deleted:
                 return 410, f"The way with the id {wid} has already been deleted", TEXT_HEADERS
             current = self.ways[wid]["version"]
             if provided != current:
-                text = self.conflict_text or f"Version mismatch: Provided {provided}, server had: {current} of Way {wid}"
+                text = (
+                    self.conflict_text or f"Version mismatch: Provided {provided}, server had: {current} of Way {wid}"
+                )
                 return 409, text, TEXT_HEADERS
-            modified.append((wid, {t.get("k"): t.get("v") for t in way.iter("tag")}, [int(nd.get("ref")) for nd in way.iter("nd")]))
+            modified.append(
+                (
+                    wid,
+                    {t.get("k"): t.get("v") for t in way.iter("tag")},
+                    [int(nd.attrib["ref"]) for nd in way.iter("nd")],
+                )
+            )
         for wid, tags, nds in modified:
             self.ways[wid]["tags"] = tags
             self.ways[wid]["nodes"] = nds
             self.ways[wid]["version"] += 1
         self.changesets[cid]["changes"] += len(modified)
         self.uploads.append({"changeset": cid, "xml": xml, "ways": [m[0] for m in modified]})
-        result = "".join(f'<way old_id="{w}" new_id="{w}" new_version="{self.ways[w]["version"]}"/>' for w, _, _ in modified)
+        result = "".join(
+            f'<way old_id="{w}" new_id="{w}" new_version="{self.ways[w]["version"]}"/>' for w, _, _ in modified
+        )
         return 200, f'<?xml version="1.0"?><diffResult version="0.6">{result}</diffResult>', XML_HEADERS
 
     def _close(self, req, parsed, match):
@@ -264,12 +307,25 @@ class FakeOsm:
             "grant_type": query.get("grant_type") == "authorization_code",
             "client_id": grant is not None and query.get("client_id") == grant.get("client_id"),
             "redirect_uri": grant is not None and query.get("redirect_uri") == grant.get("redirect_uri"),
-            "pkce": grant is not None and grant.get("code_challenge_method") == "S256" and challenge == grant.get("code_challenge"),
+            "pkce": grant is not None
+            and grant.get("code_challenge_method") == "S256"
+            and challenge == grant.get("code_challenge"),
         }
         self.exchanges.append({"query": query, "checks": checks})
-        if not all(checks.values()) or self.oauth_answer == "bad_grant":
-            return 400, json.dumps({"error": "invalid_grant", "error_description": "The provided authorization grant is invalid"}), JSON_HEADERS
-        body = {"access_token": self.issued_token, "token_type": "Bearer", "scope": grant.get("scope", ""), "created_at": 1763200000}
+        if grant is None or not all(checks.values()) or self.oauth_answer == "bad_grant":
+            return (
+                400,
+                json.dumps(
+                    {"error": "invalid_grant", "error_description": "The provided authorization grant is invalid"}
+                ),
+                JSON_HEADERS,
+            )
+        body = {
+            "access_token": self.issued_token,
+            "token_type": "Bearer",
+            "scope": grant.get("scope", ""),
+            "created_at": 1763200000,
+        }
         return 200, json.dumps(body), JSON_HEADERS
 
     def _revoke(self, req, parsed, match):

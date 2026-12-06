@@ -1,5 +1,6 @@
 import dataclasses
 import math
+from typing import Any
 
 import pytest
 
@@ -136,10 +137,17 @@ def test_graph_weights_positive(bundle):
 
 
 def _edge_attrs(n=2, **overrides):
-    values = {
-        "tuples": [(0, 1)] * n, "weights": [1.0] * n, "lengths": [1.0] * n,
-        "highways": ["footway"] * n, "geoms": [None] * n, "cycleway_nf": [False] * n,
-        "foot_tags": [""] * n, "names": [""] * n, "osm_ids": [(1,)] * n, "levels": [""] * n,
+    values: dict[str, Any] = {
+        "tuples": [(0, 1)] * n,
+        "weights": [1.0] * n,
+        "lengths": [1.0] * n,
+        "highways": ["footway"] * n,
+        "geoms": [None] * n,
+        "cycleway_nf": [False] * n,
+        "foot_tags": [""] * n,
+        "names": [""] * n,
+        "osm_ids": [(1,)] * n,
+        "levels": [""] * n,
     }
     values.update(overrides)
     return EdgeAttrs(**values)

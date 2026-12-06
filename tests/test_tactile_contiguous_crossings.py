@@ -1,26 +1,41 @@
 import pytest
 
-from crossing_fixtures import crossing_node as _crossing, crossing_way as _cw, kerb_node as _kerb
-from crossing_fixtures import kerb_issues as _kerb_issues, tactile_issues as _tactile_issues, tagged_line as _line
-from geo_fixtures import write_features as _write
+from crossing_fixtures import crossing_node as _crossing
+from crossing_fixtures import crossing_way as _cw
+from crossing_fixtures import kerb_issues as _kerb_issues
+from crossing_fixtures import kerb_node as _kerb
+from crossing_fixtures import tactile_issues as _tactile_issues
+from crossing_fixtures import tagged_line as _line
 from detect_tactile_paving_issues import detect_tactile_paving_issues
+from geo_fixtures import write_features as _write
 
 
 @pytest.fixture
 def pair(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
 
-    def build(tp1="yes", tp2="yes", kerb_left="yes", kerb_right="yes",
-              extra_footways=(), extra_highways=(), extra_kerbs=(), partner_has_node=True):
+    def build(
+        tp1="yes",
+        tp2="yes",
+        kerb_left="yes",
+        kerb_right="yes",
+        extra_footways=(),
+        extra_highways=(),
+        extra_kerbs=(),
+        partner_has_node=True,
+    ):
         highways = [_crossing(-3, 0, tp1, 1)]
         if partner_has_node:
             highways.append(_crossing(3, 0, tp2, 2))
         _write(tmp_path / "highways.geojson", highways + list(extra_highways))
-        _write(tmp_path / "sidewalk_footways_raw.geojson", [
-            _cw([(-6, 0), (-3, 0), (0, 0)], 101),
-            _cw([(0, 0), (3, 0), (6, 0)], 102),
-            *extra_footways,
-        ])
+        _write(
+            tmp_path / "sidewalk_footways_raw.geojson",
+            [
+                _cw([(-6, 0), (-3, 0), (0, 0)], 101),
+                _cw([(0, 0), (3, 0), (6, 0)], 102),
+                *extra_footways,
+            ],
+        )
         kerbs = list(extra_kerbs)
         if kerb_left is not False:
             kerbs.append(_kerb(-6, 0, kerb_left, 201))
@@ -139,15 +154,21 @@ def test_junction_on_a_crossing_node_is_not_merged(pair):
 
 def test_chain_of_three_crossings_is_not_merged(pair, tmp_path):
     pair(kerb_right=False)
-    _write(tmp_path / "sidewalk_footways_raw.geojson", [
-        _cw([(-6, 0), (-3, 0), (0, 0)], 101),
-        _cw([(0, 0), (3, 0), (6, 0)], 102),
-        _cw([(6, 0), (9, 0)], 103),
-    ])
-    _write(tmp_path / "kerbs_raw.geojson", [
-        _kerb(-6, 0, "yes", 201),
-        _kerb(9, 0, "yes", 203),
-    ])
+    _write(
+        tmp_path / "sidewalk_footways_raw.geojson",
+        [
+            _cw([(-6, 0), (-3, 0), (0, 0)], 101),
+            _cw([(0, 0), (3, 0), (6, 0)], 102),
+            _cw([(6, 0), (9, 0)], 103),
+        ],
+    )
+    _write(
+        tmp_path / "kerbs_raw.geojson",
+        [
+            _kerb(-6, 0, "yes", 201),
+            _kerb(9, 0, "yes", 203),
+        ],
+    )
     stats = detect_tactile_paving_issues()
     assert stats["contiguous_pair_merged"] == 0
     assert stats["kerb_missing"] == 2
@@ -158,14 +179,20 @@ def half_pair(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
 
     def build(tp1="no", tp2="no", kerb="no"):
-        _write(tmp_path / "highways.geojson", [
-            _crossing(-3, 0, tp1, 1),
-            _crossing(3, 0, tp2, 2),
-        ])
-        _write(tmp_path / "sidewalk_footways_raw.geojson", [
-            _cw([(-6, 0), (-3, 0), (0, 0)], 101),
-            _cw([(0, 0), (3, 0)], 102),
-        ])
+        _write(
+            tmp_path / "highways.geojson",
+            [
+                _crossing(-3, 0, tp1, 1),
+                _crossing(3, 0, tp2, 2),
+            ],
+        )
+        _write(
+            tmp_path / "sidewalk_footways_raw.geojson",
+            [
+                _cw([(-6, 0), (-3, 0), (0, 0)], 101),
+                _cw([(0, 0), (3, 0)], 102),
+            ],
+        )
         _write(tmp_path / "kerbs_raw.geojson", [] if kerb is False else [_kerb(-6, 0, kerb, 201)])
         return tmp_path
 

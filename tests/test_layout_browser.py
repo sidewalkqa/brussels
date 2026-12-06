@@ -1,5 +1,3 @@
-import re
-
 import pytest
 
 import build_site
@@ -9,8 +7,16 @@ require_playwright()
 
 
 _VIEWPORTS = [
-    (1920, 1080), (1366, 768), (1280, 720), (1024, 640),
-    (768, 1024), (600, 900), (540, 960), (414, 896), (390, 844), (360, 740),
+    (1920, 1080),
+    (1366, 768),
+    (1280, 720),
+    (1024, 640),
+    (768, 1024),
+    (600, 900),
+    (540, 960),
+    (414, 896),
+    (390, 844),
+    (360, 740),
 ]
 
 _PANELS = ["#legend", "#header", "#basemap-control", "#zoom-badge"]
@@ -158,7 +164,11 @@ def test_user_choice_during_the_route_wins(page):
 
 
 def test_classic_scripts_are_ready_before_the_map_modules(page):
-    assert page.evaluate("() => [typeof makePopupLayers, typeof escapeHTML, typeof html]") == ["function", "function", "function"]
+    assert page.evaluate("() => [typeof makePopupLayers, typeof escapeHTML, typeof html]") == [
+        "function",
+        "function",
+        "function",
+    ]
     assert page.evaluate("() => typeof BPNMap.hoverPopups[0].format") == "function"
     assert page.evaluate("() => typeof toggleLegend") == "undefined"
 
@@ -170,7 +180,12 @@ def test_phone_header_and_legend_never_overlap(page, width, height):
     page.evaluate(_HIDE)
     page.evaluate("() => { BPNMap.setLegendOpen(false); BPNMap.setHeaderOpen(false); }")
     page.wait_for_timeout(400)
-    for action in ["() => BPNMap.toggleLegend()", "() => BPNMap.toggleHeader()", "() => BPNMap.toggleLegend()", "() => BPNMap.setLegendOpen(false)"]:
+    for action in [
+        "() => BPNMap.toggleLegend()",
+        "() => BPNMap.toggleHeader()",
+        "() => BPNMap.toggleLegend()",
+        "() => BPNMap.setLegendOpen(false)",
+    ]:
         page.evaluate(action)
         page.wait_for_timeout(400)
         rects = page.evaluate(_RECTS, ["#header", "#legend"])
@@ -202,7 +217,9 @@ document.addEventListener("securitypolicyviolation", e => window.__cspViolations
 
 
 def test_controls_work_without_inline_scripts(page, server):
-    pg = page.context.browser.new_page(viewport={"width": 1280, "height": 720}, locale=page.evaluate("navigator.language"))
+    pg = page.context.browser.new_page(
+        viewport={"width": 1280, "height": 720}, locale=page.evaluate("navigator.language")
+    )
     pg.add_init_script(_COLLECT_CSP_VIOLATIONS)
     pg.goto(server, wait_until="domcontentloaded")
     pg.wait_for_function("() => window.BPNMap !== undefined")

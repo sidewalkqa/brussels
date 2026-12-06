@@ -20,7 +20,7 @@ def _line_graph(extra_edges=(), extra_weights=(), extra_lengths=()):
 
 
 def _flows_by_edge(graph, flow_arr):
-    out = {}
+    out: dict[tuple[int, int], int] = {}
     for eid, edge in enumerate(graph.es):
         key = (edge.source, edge.target)
         out[key] = out.get(key, 0) + int(flow_arr[eid])
@@ -130,6 +130,7 @@ _FLUSH_PAIRS = [(0, 3), (0, 2), (3, 0), (1, 3), (2, 0), (3, 1), (1, 0)]
 
 def _route_with_flush(monkeypatch, flush_edges):
     import routing
+
     monkeypatch.setattr(routing, "_FLOW_FLUSH_EDGES", flush_edges)
     g, lengths = _line_graph()
     return g, route_pairs(g, _FLUSH_PAIRS, lengths)
@@ -152,7 +153,7 @@ def test_flush_scenario_matches_hand_count(monkeypatch):
 
 @pytest.mark.parametrize("flush_edges", [0, 1, 2, 3, 5])
 def test_flushing_often_does_not_change_flows(monkeypatch, flush_edges):
-    g, reference = _route_with_flush(monkeypatch, 1_000_000)
+    _g, reference = _route_with_flush(monkeypatch, 1_000_000)
     _, flushed = _route_with_flush(monkeypatch, flush_edges)
 
     assert np.array_equal(flushed.flow_arr, reference.flow_arr)
@@ -162,6 +163,7 @@ def test_flushing_often_does_not_change_flows(monkeypatch, flush_edges):
 
 def _count_bincount_calls(monkeypatch):
     import routing
+
     calls = []
     original = routing.np.bincount
 

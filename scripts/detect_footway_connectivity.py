@@ -80,9 +80,9 @@ def _load_footway_candidates(footways_path: str) -> gpd.GeoDataFrame:
     if "@id" not in gdf.columns:
         gdf["@id"] = 0
     mask = (
-        (gdf["highway"].apply(_safe_str) == "footway") &
-        (~gdf["footway"].apply(_safe_str).isin(_ALREADY_CLASSIFIED)) &
-        (gdf["location"].apply(_safe_str) != "underground")
+        (gdf["highway"].apply(_safe_str) == "footway")
+        & (~gdf["footway"].apply(_safe_str).isin(_ALREADY_CLASSIFIED))
+        & (gdf["location"].apply(_safe_str) != "underground")
     )
     return gdf[mask].reset_index(drop=True)
 
@@ -94,9 +94,9 @@ def _load_sidewalk_ways(footways_path: str) -> tuple[list, STRtree | None]:
         if col not in gdf.columns:
             gdf[col] = ""
     mask = (
-        (gdf["highway"].apply(_safe_str) == "footway") &
-        (gdf["footway"].apply(_safe_str) == "sidewalk") &
-        (gdf["location"].apply(_safe_str) != "underground")
+        (gdf["highway"].apply(_safe_str) == "footway")
+        & (gdf["footway"].apply(_safe_str) == "sidewalk")
+        & (gdf["location"].apply(_safe_str) != "underground")
     )
     geoms = list(gdf[mask].geometry)
     return geoms, (STRtree(geoms) if geoms else None)
@@ -130,14 +130,14 @@ _STAT_KEYS = (
 
 
 def _stats(**counts: int) -> dict:
-    stats = {key: 0 for key in _STAT_KEYS}
+    stats = dict.fromkeys(_STAT_KEYS, 0)
     stats.update(counts)
     return stats
 
 
 def detect_footway_connectivity_candidates(
     footways_geojson_path: str = "sidewalk_footways_raw.geojson",
-    roads_geojson_path:    str = "sidewalk_roads_raw.geojson",
+    roads_geojson_path: str = "sidewalk_roads_raw.geojson",
 ) -> dict:
     print("Detecting footway/sidewalk connectivity crossing candidates...")
     print(
@@ -148,8 +148,7 @@ def detect_footway_connectivity_candidates(
 
     with step("load footway candidates"):
         cand_gdf = _load_footway_candidates(footways_geojson_path)
-    print(f"  Candidate footways (highway=footway, not already crossing/"
-          f"sidewalk/traffic_island): {len(cand_gdf)}")
+    print(f"  Candidate footways (highway=footway, not already crossing/sidewalk/traffic_island): {len(cand_gdf)}")
 
     with step("load sidewalks"):
         sw_geoms, sw_tree = _load_sidewalk_ways(footways_geojson_path)
@@ -162,16 +161,16 @@ def detect_footway_connectivity_candidates(
     if cand_gdf.empty or sw_tree is None or road_tree is None:
         print("  Nothing to analyse, skipping.")
         _write_empty_output()
-        return _stats(candidates_scanned=int(len(cand_gdf)))
+        return _stats(candidates_scanned=len(cand_gdf))
 
     has_name_col = "name" in roads_gdf.columns
 
     rows: list[dict] = []
     n_too_short_or_long = 0
-    n_no_road_cross      = 0
-    n_same_side          = 0
-    n_no_sidewalk_both   = 0
-    n_flagged            = 0
+    n_no_road_cross = 0
+    n_same_side = 0
+    n_no_sidewalk_both = 0
+    n_flagged = 0
 
     with step("candidate analysis loop"):
         for _, cand in cand_gdf.iterrows():
@@ -183,7 +182,7 @@ def detect_footway_connectivity_candidates(
                 continue
 
             p_start = Point(geom.coords[0])
-            p_end   = Point(geom.coords[-1])
+            p_end = Point(geom.coords[-1])
 
             best_ri, best_cross_pt, best_mid_dist = None, None, None
             for ri in road_tree.query(geom):
@@ -209,13 +208,12 @@ def detect_footway_connectivity_candidates(
                 n_no_road_cross += 1
                 continue
             side_start = _side(perp, best_cross_pt, p_start)
-            side_end   = _side(perp, best_cross_pt, p_end)
+            side_end = _side(perp, best_cross_pt, p_end)
             if side_start == 0 or side_end == 0 or (side_start > 0) == (side_end > 0):
                 n_same_side += 1
                 continue
 
-            if not (_touches_sidewalk(p_start, sw_tree, sw_geoms) and
-                    _touches_sidewalk(p_end, sw_tree, sw_geoms)):
+            if not (_touches_sidewalk(p_start, sw_tree, sw_geoms) and _touches_sidewalk(p_end, sw_tree, sw_geoms)):
                 n_no_sidewalk_both += 1
                 continue
 
@@ -226,12 +224,14 @@ def detect_footway_connectivity_candidates(
             except (TypeError, ValueError):
                 osm_id = 0
 
-            rows.append({
-                "geometry": geom,
-                "name": road_name,
-                "length_m": round(length, 1),
-                "osm_id": osm_id,
-            })
+            rows.append(
+                {
+                    "geometry": geom,
+                    "name": road_name,
+                    "length_m": round(length, 1),
+                    "osm_id": osm_id,
+                }
+            )
 
     with step("write footway_crossing_candidates.geojson"):
         if rows:

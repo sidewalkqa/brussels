@@ -89,16 +89,18 @@ def _schema_criteria(schema: dict) -> list[Criterion]:
                     v = _as_str(v)
                     if v not in values:
                         values.append(v)
-            out.append(Criterion(
-                id=raw["id"],
-                feature=slug,
-                keys=_str_tuple(raw.get("keys") or [], raw["id"]),
-                elements=_str_tuple(raw.get("elements") or [], raw["id"]),
-                tier=raw["tier"],
-                values=tuple(values),
-                origin="pwg",
-                levels=levels,
-            ))
+            out.append(
+                Criterion(
+                    id=raw["id"],
+                    feature=slug,
+                    keys=_str_tuple(raw.get("keys") or [], raw["id"]),
+                    elements=_str_tuple(raw.get("elements") or [], raw["id"]),
+                    tier=raw["tier"],
+                    values=tuple(values),
+                    origin="pwg",
+                    levels=levels,
+                )
+            )
     return out
 
 
@@ -202,22 +204,18 @@ def load_criteria(
     include_disabled: bool = False,
 ) -> list[Criterion]:
     if not Path(schema_path).exists():
-        raise PwgConfigError(
-            f"{schema_path} introuvable : lancer scripts/pwg_schema_fetch.py pour le générer"
-        )
+        raise PwgConfigError(f"{schema_path} introuvable : lancer scripts/pwg_schema_fetch.py pour le générer")
     schema = _read_yaml(Path(schema_path))
-    overrides = (
-        _read_yaml(Path(overrides_path))
-        if overrides_path is not None and Path(overrides_path).exists()
-        else {}
-    )
+    overrides = _read_yaml(Path(overrides_path)) if overrides_path is not None and Path(overrides_path).exists() else {}
     criteria = merge_criteria(schema, overrides)
     if include_disabled:
         return criteria
     return [c for c in criteria if c.enabled]
 
 
-def up_to_tier(criteria: list[Criterion], tier: str, tiers: tuple[str, ...] = ("bronze", "silver", "gold", "diamond")) -> list[Criterion]:
+def up_to_tier(
+    criteria: list[Criterion], tier: str, tiers: tuple[str, ...] = ("bronze", "silver", "gold", "diamond")
+) -> list[Criterion]:
     if tier not in tiers:
         raise PwgConfigError(f"tier {tier!r} invalide (attendu: {list(tiers)})")
     rank = {t: i for i, t in enumerate(tiers)}

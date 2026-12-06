@@ -28,7 +28,9 @@ _EXPECTED_SEGMENT_FLOWS = [4, 7, 9, 9, 7, 4]
 
 def test_drop_unsnapped_filters_every_column_together():
     snapped, pts, streets = drop_unsnapped(
-        [3, -1, 5, -1, 7], ["a", "b", "c", "d", "e"], ["s1", "s2", "s3", "s4", "s5"],
+        [3, -1, 5, -1, 7],
+        ["a", "b", "c", "d", "e"],
+        ["s1", "s2", "s3", "s4", "s5"],
     )
     assert snapped == [3, 5, 7]
     assert pts == ["a", "c", "e"]
@@ -74,7 +76,10 @@ class _Xml:
     def text(self):
         return (
             "<?xml version='1.0' encoding='UTF-8'?>\n<osm version=\"0.6\" generator=\"test\">\n"
-            + "\n".join(self.nodes) + "\n" + "\n".join(self.ways) + "\n</osm>\n"
+            + "\n".join(self.nodes)
+            + "\n"
+            + "\n".join(self.ways)
+            + "\n</osm>\n"
         )
 
 

@@ -12,17 +12,29 @@ from front_contract import (
     get_path,
     read_text,
 )
-from geo_fixtures import lambert_ll as _ll, write_features as _write
+from geo_fixtures import lambert_ll as _ll
+from geo_fixtures import write_features as _write
 
 STREET = "Rue de l'Essai"
 ISLAND_STREET = "Sentier de l'Îlot"
 
 NODES = {
-    1: (0, 0), 2: (400, 0), 3: (800, 0), 4: (700, 0),
-    11: (0, 6), 12: (400, 6), 13: (800, 6), 14: (700, 6),
-    21: (0, -6), 22: (400, -6), 23: (800, -6), 24: (700, -6),
-    31: (200, 100), 32: (230, 100),
-    41: (600, 100), 42: (630, 100),
+    1: (0, 0),
+    2: (400, 0),
+    3: (800, 0),
+    4: (700, 0),
+    11: (0, 6),
+    12: (400, 6),
+    13: (800, 6),
+    14: (700, 6),
+    21: (0, -6),
+    22: (400, -6),
+    23: (800, -6),
+    24: (700, -6),
+    31: (200, 100),
+    32: (230, 100),
+    41: (600, 100),
+    42: (630, 100),
 }
 
 NODE_TAGS = {
@@ -41,34 +53,45 @@ FOOTWAYS = [
 ]
 
 ADDRESSES = [
-    ((20, 15), "2"), ((150, 15), "10"), ((650, 15), "60"), ((780, 15), "70"),
-    ((20, -15), "1"), ((150, -15), "9"), ((650, -15), "59"), ((780, -15), "69"),
+    ((20, 15), "2"),
+    ((150, 15), "10"),
+    ((650, 15), "60"),
+    ((780, 15), "70"),
+    ((20, -15), "1"),
+    ((150, -15), "9"),
+    ((650, -15), "59"),
+    ((780, -15), "69"),
 ]
 
 PLATFORM_RING = [(595, 95), (635, 95), (635, 105), (595, 105), (595, 95)]
 
 
 def _line(node_ids, props):
-    return {"type": "Feature", "properties": props,
-            "geometry": {"type": "LineString", "coordinates": [_ll(*NODES[n]) for n in node_ids]}}
+    return {
+        "type": "Feature",
+        "properties": props,
+        "geometry": {"type": "LineString", "coordinates": [_ll(*NODES[n]) for n in node_ids]},
+    }
 
 
 def _point(xy, props):
-    return {"type": "Feature", "properties": props,
-            "geometry": {"type": "Point", "coordinates": _ll(*xy)}}
+    return {"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": _ll(*xy)}}
 
 
 def _polygon(ring, props):
-    return {"type": "Feature", "properties": props,
-            "geometry": {"type": "Polygon", "coordinates": [[_ll(*xy) for xy in ring]]}}
+    return {
+        "type": "Feature",
+        "properties": props,
+        "geometry": {"type": "Polygon", "coordinates": [[_ll(*xy) for xy in ring]]},
+    }
 
 
 def _osm_xml():
     out = ["<?xml version='1.0' encoding='UTF-8'?>", '<osm version="0.6" generator="test">']
     for nid, xy in NODES.items():
         lon, lat = _ll(*xy)
-        tags = "".join(f"<tag k={quoteattr(k)} v={quoteattr(v)}/>" for k, v in NODE_TAGS.get(nid, {}).items())
-        out.append(f'  <node id="{nid}" lat="{lat:.7f}" lon="{lon:.7f}">{tags}</node>')
+        node_tags = "".join(f"<tag k={quoteattr(k)} v={quoteattr(v)}/>" for k, v in NODE_TAGS.get(nid, {}).items())
+        out.append(f'  <node id="{nid}" lat="{lat:.7f}" lon="{lon:.7f}">{node_tags}</node>')
     for wid, refs, tags in [ROAD, *FOOTWAYS]:
         nds = "".join(f'<nd ref="{n}"/>' for n in refs)
         tg = "".join(f"<tag k={quoteattr(k)} v={quoteattr(v)}/>" for k, v in tags.items())
@@ -85,26 +108,35 @@ def _write_inputs(folder, complete: bool):
     (folder / "routing_raw.osm").write_text(_osm_xml())
 
     crossing = _point(NODES[2], {**NODE_TAGS[2], "@type": "node", "@id": 2})
-    _write(folder / "highways.geojson",
-           [_line(refs, _with_ids(wid, tags)) for wid, refs, tags in FOOTWAYS] + [crossing])
+    _write(
+        folder / "highways.geojson", [_line(refs, _with_ids(wid, tags)) for wid, refs, tags in FOOTWAYS] + [crossing]
+    )
     _write(folder / "sidewalk_roads_raw.geojson", [_line(ROAD[1], ROAD[2])])
-    _write(folder / "sidewalk_footways_raw.geojson",
-           [_line(refs, _with_ids(wid, tags)) for wid, refs, tags in FOOTWAYS])
+    _write(
+        folder / "sidewalk_footways_raw.geojson", [_line(refs, _with_ids(wid, tags)) for wid, refs, tags in FOOTWAYS]
+    )
 
     addresses = [_point(xy, {"addr:street": STREET, "addr:housenumber": hn}) for xy, hn in ADDRESSES]
     addresses.append(_point((215, 95), {"addr:street": ISLAND_STREET, "addr:housenumber": "1"}))
-    addresses.append(_polygon(
-        [(390, 15), (410, 15), (410, 30), (390, 30), (390, 15)],
-        {"addr:street": STREET, "addr:housenumber": "20", "building": "house"},
-    ))
+    addresses.append(
+        _polygon(
+            [(390, 15), (410, 15), (410, 30), (390, 30), (390, 15)],
+            {"addr:street": STREET, "addr:housenumber": "20", "building": "house"},
+        )
+    )
     _write(folder / "addresses.geojson", addresses)
 
-    kerbs = [
-        _point(NODES[n], {"barrier": "kerb", "kerb": "lowered", "tactile_paving": "no",
-                          "@type": "node", "@id": n})
-        for n in (12, 22)
-    ] if complete else []
-    platforms = [_polygon(PLATFORM_RING, {"public_transport": "platform", "@type": "way", "@id": 900})] if complete else []
+    kerbs = (
+        [
+            _point(NODES[n], {"barrier": "kerb", "kerb": "lowered", "tactile_paving": "no", "@type": "node", "@id": n})
+            for n in (12, 22)
+        ]
+        if complete
+        else []
+    )
+    platforms = (
+        [_polygon(PLATFORM_RING, {"public_transport": "platform", "@type": "way", "@id": 900})] if complete else []
+    )
     _write(folder / "kerbs_raw.geojson", kerbs)
     _write(folder / "platforms_raw.geojson", platforms)
     for name in ("service_roads_raw", "cycleways_raw", "tracks_raw"):
@@ -151,8 +183,15 @@ def test_stats_json_has_every_section_and_every_path_read_by_the_front(run):
     folder, _ = run
     stats = json.loads((folder / "stats.json").read_text())
     for section in (
-        "routing", "od_sampling", "graph", "network", "flow", "sidewalk_gaps",
-        "sidewalk_roads", "missing_crossings", "footway_connectivity_candidates",
+        "routing",
+        "od_sampling",
+        "graph",
+        "network",
+        "flow",
+        "sidewalk_gaps",
+        "sidewalk_roads",
+        "missing_crossings",
+        "footway_connectivity_candidates",
         "tactile_paving_issues",
     ):
         assert stats.get(section), section

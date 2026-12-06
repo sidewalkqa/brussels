@@ -17,13 +17,15 @@ def lambert_ll(x, y):
 
 
 def lambert_line(coords, props):
-    return {"type": "Feature", "properties": props,
-            "geometry": {"type": "LineString", "coordinates": [lambert_ll(*c) for c in coords]}}
+    return {
+        "type": "Feature",
+        "properties": props,
+        "geometry": {"type": "LineString", "coordinates": [lambert_ll(*c) for c in coords]},
+    }
 
 
 def lambert_point(x, y, props):
-    return {"type": "Feature", "properties": props,
-            "geometry": {"type": "Point", "coordinates": lambert_ll(x, y)}}
+    return {"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": lambert_ll(x, y)}}
 
 
 def metric_xy(x_m, y_m):

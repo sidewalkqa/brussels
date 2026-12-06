@@ -29,7 +29,10 @@ _EXCLUDED = [
 
 _KEPT = [
     ("residential access=private foot=yes", {"highway": "residential", "access": "private", "foot": "yes"}),
-    ("residential access=private foot=designated", {"highway": "residential", "access": "private", "foot": "designated"}),
+    (
+        "residential access=private foot=designated",
+        {"highway": "residential", "access": "private", "foot": "designated"},
+    ),
     ("residential access=no foot=permissive", {"highway": "residential", "access": "no", "foot": "permissive"}),
     ("service access=no foot=YES", {"highway": "service", "access": "no", "foot": "YES"}),
     ("service access=destination", {"highway": "service", "access": "destination"}),
@@ -78,9 +81,15 @@ def test_edge_arrays_stay_aligned_after_exclusions(bundle):
     n = bundle.graph.ecount()
     assert n == 2 * len(_KEPT)
     for arr in (
-        bundle.edges.tuples, bundle.edges.weights, bundle.edges.lengths,
-        bundle.edges.highways, bundle.edges.geoms, bundle.edges.cycleway_nf,
-        bundle.edges.foot_tags, bundle.edges.names, bundle.edges.osm_ids,
+        bundle.edges.tuples,
+        bundle.edges.weights,
+        bundle.edges.lengths,
+        bundle.edges.highways,
+        bundle.edges.geoms,
+        bundle.edges.cycleway_nf,
+        bundle.edges.foot_tags,
+        bundle.edges.names,
+        bundle.edges.osm_ids,
         bundle.edges.levels,
     ):
         assert len(arr) == n

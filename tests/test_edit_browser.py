@@ -16,7 +16,9 @@ from map_fixtures import CATCH_MAP_ERRORS, empty_pmtiles
 require_playwright()
 require_node_modules()
 
-BLANK_STYLE = json.dumps({"version": 8, "sources": {}, "layers": [{"id": "bg", "type": "background", "paint": {"background-color": "#eee"}}]})
+BLANK_STYLE = json.dumps(
+    {"version": 8, "sources": {}, "layers": [{"id": "bg", "type": "background", "paint": {"background-color": "#eee"}}]}
+)
 CENTER = (4.4300, 50.8460)
 FAR_SOUTH = (4.3550, 50.7950)
 FAR_WEST = (4.3200, 50.8600)
@@ -30,10 +32,20 @@ def _square(x0, y0, size):
 COMMUNES = {
     "type": "FeatureCollection",
     "features": [
-        {"type": "Feature", "properties": {"name": "Woluwe-Saint-Lambert - Sint-Lambrechts-Woluwe", "name_fr": "Woluwe-Saint-Lambert", "name_nl": "Sint-Lambrechts-Woluwe"},
-         "geometry": {"type": "Polygon", "coordinates": [_square(4.41, 50.83, 0.04)]}},
-        {"type": "Feature", "properties": {"name": "Uccle - Ukkel", "name_fr": "Uccle", "name_nl": "Ukkel"},
-         "geometry": {"type": "Polygon", "coordinates": [_square(4.33, 50.78, 0.04)]}},
+        {
+            "type": "Feature",
+            "properties": {
+                "name": "Woluwe-Saint-Lambert - Sint-Lambrechts-Woluwe",
+                "name_fr": "Woluwe-Saint-Lambert",
+                "name_nl": "Sint-Lambrechts-Woluwe",
+            },
+            "geometry": {"type": "Polygon", "coordinates": [_square(4.41, 50.83, 0.04)]},
+        },
+        {
+            "type": "Feature",
+            "properties": {"name": "Uccle - Ukkel", "name_fr": "Uccle", "name_nl": "Ukkel"},
+            "geometry": {"type": "Polygon", "coordinates": [_square(4.33, 50.78, 0.04)]},
+        },
     ],
 }
 
@@ -72,7 +84,11 @@ def intent_for(fake, way_id, set_tags=None):
     way = fake.ways[way_id]
     coords = [(fake.nodes[n]["lon"], fake.nodes[n]["lat"]) for n in way["nodes"]]
     closed = way["nodes"][0] == way["nodes"][-1]
-    ends = {"closed": True, "nodes": list(way["nodes"])} if closed else {"closed": False, "first": way["nodes"][0], "last": way["nodes"][-1]}
+    ends = (
+        {"closed": True, "nodes": list(way["nodes"])}
+        if closed
+        else {"closed": False, "first": way["nodes"][0], "last": way["nodes"][-1]}
+    )
     return {
         "wayId": way_id,
         "set": set_tags or {"sidewalk:both": "separate"},
@@ -88,16 +104,40 @@ def intent_for(fake, way_id, set_tags=None):
     }
 
 
-BLANK_PNG = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360606060000000050001a5f645400000000049454e44ae426082")
+BLANK_PNG = bytes.fromhex(
+    "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360606060000000050001a5f645400000000049454e44ae426082"
+)
+
 
 class Session:
-    def __init__(self, browser, server, fake, logged_in=True, queue=None, auth_env="dev", center=CENTER, zoom=17.5, editing=True, settings=None, page_name="devtest.html", prod_fake=False, client_ids=None):
+    def __init__(
+        self,
+        browser,
+        server,
+        fake,
+        logged_in=True,
+        queue=None,
+        auth_env="dev",
+        center=CENTER,
+        zoom=17.5,
+        editing=True,
+        settings=None,
+        page_name="devtest.html",
+        prod_fake=False,
+        client_ids=None,
+    ):
         self.fake = fake
         self.client_ids = client_ids or {}
         self.prod_fake = prod_fake
         self.aborted = []
         self.aborted_auth = []
-        self.settings = {"reviewZoom": "null", "minLookMs": "0", "paceMaxMeters": "1000000", "paceBlockMeters": "1000000", **(settings or {})}
+        self.settings = {
+            "reviewZoom": "null",
+            "minLookMs": "0",
+            "paceMaxMeters": "1000000",
+            "paceBlockMeters": "1000000",
+            **(settings or {}),
+        }
         self.problems = []
         self.coverage = []
         self.origin = server
@@ -105,7 +145,9 @@ class Session:
         self.context.route("**/*", self._route)
         seed = {}
         if logged_in:
-            seed["__osmAuth"] = json.dumps({"accessToken": "token", "issuedAt": "2026-11-09", "scopes": ["read_prefs", "write_api"]})
+            seed["__osmAuth"] = json.dumps(
+                {"accessToken": "token", "issuedAt": "2026-11-09", "scopes": ["read_prefs", "write_api"]}
+            )
             seed["bpn.authEnv"] = auth_env
         if queue is not None:
             seed["bpn.queue.dev"] = json.dumps(queue)
@@ -124,7 +166,9 @@ class Session:
         if "geoservices-vector.irisnet.be" in url or "geoservices-grid.irisnet.be" in url:
             return route.fulfill(body=BLANK_PNG, content_type="image/png", headers={"Access-Control-Allow-Origin": "*"})
         if "tiles.openfreemap.org/styles/liberty" in url:
-            return route.fulfill(body=BLANK_STYLE, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"})
+            return route.fulfill(
+                body=BLANK_STYLE, content_type="application/json", headers={"Access-Control-Allow-Origin": "*"}
+            )
         if DEV_HOST in url or (self.prod_fake and url.startswith(PROD_API)):
             return self.fake.handle(route)
         if (self.settings or self.client_ids) and url.split("?")[0].endswith("/edit/env.js"):
@@ -133,7 +177,12 @@ class Session:
                 body, n = re.subn(rf"^(\s*{key}): [^,]+,", rf"\1: {value},", body, flags=re.M)
                 assert n == 1, key
             for env_name, client_id in self.client_ids.items():
-                body, n = re.subn(rf'({env_name}: Object\.freeze\(\{{[^}}]*?clientId: )"[^"]*"', rf"\g<1>{json.dumps(client_id)}", body, flags=re.S)
+                body, n = re.subn(
+                    rf'({env_name}: Object\.freeze\(\{{[^}}]*?clientId: )"[^"]*"',
+                    rf"\g<1>{json.dumps(client_id)}",
+                    body,
+                    flags=re.S,
+                )
                 assert n == 1, env_name
             return route.fulfill(body=body, content_type="application/javascript")
         if url.startswith("http://127.0.0.1"):
@@ -148,7 +197,14 @@ class Session:
         if save:
             self.coverage.append(save)
         page.on("pageerror", lambda e: self.problems.append(f"pageerror: {e}"))
-        page.on("console", lambda m: self.problems.append(m.text) if m.type == "error" and m.text.startswith(("CSP", "MapLibre error")) else None)
+        page.on(
+            "console",
+            lambda m: (
+                self.problems.append(m.text)
+                if m.type == "error" and m.text.startswith(("CSP", "MapLibre error"))
+                else None
+            ),
+        )
         page.goto(self.url)
         wait(page, "() => window.BPNEdit !== undefined && window.BPNMap !== undefined")
         if editing:
@@ -188,7 +244,9 @@ def wait(page, expr, timeout=15):
         if page.evaluate(expr):
             return
         time.sleep(0.1)
-    raise AssertionError(f"timeout: {expr}\n{page.inner_text('#edit-panel') if page.query_selector('#edit-panel') else ''}")
+    raise AssertionError(
+        f"timeout: {expr}\n{page.inner_text('#edit-panel') if page.query_selector('#edit-panel') else ''}"
+    )
 
 
 def queue_text(page):
@@ -243,7 +301,10 @@ def click_way(page, lon, lat, way_id, expect_form=True):
         pt = find_way_pixel(page, lon, lat, way_id)
     page.mouse.click(*pt)
     if expect_form:
-        wait(page, f"() => document.getElementById('edit-detail').textContent.includes('w{way_id}') && !!document.querySelector('[data-edit-action=choose]')")
+        wait(
+            page,
+            f"() => document.getElementById('edit-detail').textContent.includes('w{way_id}') && !!document.querySelector('[data-edit-action=choose]')",
+        )
 
 
 def wait_candidates(page, count):
@@ -253,7 +314,7 @@ def wait_candidates(page, count):
 def uploaded_tags(fake, index=0, way_id=None):
     root = ET.fromstring(fake.uploads[index]["xml"])
     for way in root.iter("way"):
-        if way_id is None or int(way.get("id")) == way_id:
+        if way_id is None or int(way.attrib["id"]) == way_id:
             return {t.get("k"): t.get("v") for t in way.iter("tag")}
     return None
 
@@ -348,7 +409,10 @@ def test_different_sides_queue_only_once_both_are_chosen(session, fake):
     assert queue_ids(s.page) == []
     s.page.click('[data-side="right"][data-value="no"]')
     wait(s.page, "() => document.getElementById('edit-queue').textContent.includes('sidewalk:right=no')")
-    assert json.loads(s.page.evaluate("localStorage.getItem('bpn.queue.dev')"))[0]["set"] == {"sidewalk:left": "yes", "sidewalk:right": "no"}
+    assert json.loads(s.page.evaluate("localStorage.getItem('bpn.queue.dev')"))[0]["set"] == {
+        "sidewalk:left": "yes",
+        "sidewalk:right": "no",
+    }
 
 
 def test_a_queued_way_is_written_with_only_the_sidewalk_key_added(session, fake):
@@ -357,7 +421,12 @@ def test_a_queued_way_is_written_with_only_the_sidewalk_key_added(session, fake)
     prepare(s.page)
     send(s.page)
     assert "1 changeset envoyé" in queue_text(s.page)
-    assert uploaded_tags(fake) == {**street("Rue Test", "Teststraat"), "lit": "yes", "maxspeed": "30", "sidewalk:both": "separate"}
+    assert uploaded_tags(fake) == {
+        **street("Rue Test", "Teststraat"),
+        "lit": "yes",
+        "maxspeed": "30",
+        "sidewalk:both": "separate",
+    }
     assert fake.ways[101]["version"] == 6
     assert queue_ids(s.page) == []
     assert fake.open_changesets() == []
@@ -391,7 +460,7 @@ def test_d2_a_node_added_before_sending_uses_the_fresh_node_list(session, fake):
     prepare(s.page)
     send(s.page)
     root = ET.fromstring(fake.uploads[0]["xml"])
-    assert [int(nd.get("ref")) for nd in root.iter("nd")] == [10100, 10101, 999, 10102]
+    assert [int(nd.attrib["ref"]) for nd in root.iter("nd")] == [10100, 10101, 999, 10102]
 
 
 def test_d2_a_node_added_while_sending_triggers_one_retry(session, fake):
@@ -494,7 +563,7 @@ def test_d10_the_same_queue_sent_from_two_tabs_is_written_once(session, fake):
 
 
 def test_d11_tricky_names_and_long_values_round_trip_unchanged(session, fake):
-    tags = {**street("Rue \"A\" & l'École 🚶", "A-straat <b>"), "note": "x" * 255}
+    tags = {**street('Rue "A" & l\'École 🚶', "A-straat <b>"), "note": "x" * 255}
     fake.add_way(101, line_at(CENTER), tags)
     s = session(queue=[intent_for(fake, 101)])
     prepare(s.page)
@@ -504,7 +573,9 @@ def test_d11_tricky_names_and_long_values_round_trip_unchanged(session, fake):
 
 def test_d12_a_reversed_loop_is_detected_on_its_full_node_list(session, fake):
     x, y = CENTER
-    fake.add_way(101, [(x, y), (x + 0.0005, y), (x + 0.0005, y + 0.0004), (x, y + 0.0004)], street("Clos A", "A-gaarde"))
+    fake.add_way(
+        101, [(x, y), (x + 0.0005, y), (x + 0.0005, y + 0.0004), (x, y + 0.0004)], street("Clos A", "A-gaarde")
+    )
     loop = fake.ways[101]["nodes"]
     fake.ways[101]["nodes"] = loop + [loop[0]]
     s = session(queue=[intent_for(fake, 101, {"sidewalk:left": "no", "sidewalk:right": "yes"})])
@@ -632,7 +703,12 @@ def test_l2_download_limit_empties_the_candidate_layer(session, fake):
     move_map(s.page, 17.6, CENTER[1], CENTER[0] + 0.05)
     wait_for_calls(s.page, fake, "map", before)
     wait(s.page, "() => document.getElementById('edit-status').textContent.includes('trop de données téléchargées')")
-    assert s.page.evaluate("async () => { const { store } = await import('/map/store.js'); return store.map.querySourceFeatures('edit-candidates').length; }") == 0
+    assert (
+        s.page.evaluate(
+            "async () => { const { store } = await import('/map/store.js'); return store.map.querySourceFeatures('edit-candidates').length; }"
+        )
+        == 0
+    )
     calls = fake.count("map")
     assert int(s.page.evaluate("localStorage.getItem('bpn.apiPause.dev')")) > 0
     move_map(s.page, 17.6, CENTER[1], CENTER[0] + 0.10)
@@ -654,13 +730,21 @@ def test_l3_a_too_large_area_is_never_requested(session, fake):
     s = session()
     wait_candidates(s.page, 1)
     s.page.set_viewport_size({"width": 10000, "height": 8000})
-    wait(s.page, "async () => { const { store } = await import('/map/store.js'); return store.map.getCanvas().clientWidth === 10000; }")
+    wait(
+        s.page,
+        "async () => { const { store } = await import('/map/store.js'); return store.map.getCanvas().clientWidth === 10000; }",
+    )
     move_map(s.page, 17, CENTER[1] + 0.0001, CENTER[0])
     wait(s.page, "() => document.getElementById('edit-status').textContent.includes('trop grande ou trop dense')")
     time.sleep(0.6)
     assert requested_areas(fake)
     assert max(requested_areas(fake)) <= 0.001
-    assert s.page.evaluate("async () => { const { store } = await import('/map/store.js'); return store.map.querySourceFeatures('edit-candidates').length; }") == 0
+    assert (
+        s.page.evaluate(
+            "async () => { const { store } = await import('/map/store.js'); return store.map.querySourceFeatures('edit-candidates').length; }"
+        )
+        == 0
+    )
 
 
 @pytest.mark.parametrize("count,changesets", [(50, 1), (51, 2)])
@@ -668,7 +752,11 @@ def test_l4_fifty_ways_fit_in_one_changeset_fifty_one_need_two(session, fake, co
     queue = []
     for i in range(count):
         wid = 1000 + i
-        fake.add_way(wid, line_at(CENTER, dx=(i % 10) * 0.0004, dy=(i // 10) * 0.0004, length=0.0003), street(f"Rue {i}", f"{i}straat"))
+        fake.add_way(
+            wid,
+            line_at(CENTER, dx=(i % 10) * 0.0004, dy=(i // 10) * 0.0004, length=0.0003),
+            street(f"Rue {i}", f"{i}straat"),
+        )
         queue.append(intent_for(fake, wid))
     s = session(queue=queue)
     prepare(s.page)
@@ -732,7 +820,9 @@ def test_s5_a_token_from_another_environment_is_purged_on_load(session, fake):
 
 def dev_client_id():
     source = (Path(__file__).resolve().parent.parent / "edit" / "env.js").read_text(encoding="utf-8")
-    return re.search(r'dev: Object\.freeze\(\{[^}]*?clientId: "([^"]+)"', source, re.S).group(1)
+    found = re.search(r'dev: Object\.freeze\(\{[^}]*?clientId: "([^"]+)"', source, re.S)
+    assert found
+    return found.group(1)
 
 
 def test_logging_out_revokes_the_token_on_the_oauth_server(session, fake):
@@ -838,23 +928,44 @@ def test_each_changeset_carries_its_own_comment_and_reviewer_tags(session, fake)
 
 
 def selected_way(page):
-    return page.evaluate("() => { const m = document.getElementById('edit-detail').textContent.match(/w(\\d+)/); return m ? Number(m[1]) : null; }")
+    return page.evaluate(
+        "() => { const m = document.getElementById('edit-detail').textContent.match(/w(\\d+)/); return m ? Number(m[1]) : null; }"
+    )
 
 
 def wait_selected(page, way_id):
-    wait(page, f"() => document.getElementById('edit-detail').textContent.includes('w{way_id}') && !!document.querySelector('[data-edit-action=choose]')")
+    wait(
+        page,
+        f"() => document.getElementById('edit-detail').textContent.includes('w{way_id}') && !!document.querySelector('[data-edit-action=choose]')",
+    )
 
 
 PROD_API = "https://api.openstreetmap.org/"
 
 
 def tile_roads(page, roads):
-    features = [{"type": "Feature", "geometry": {"type": "LineString", "coordinates": road[1]},
-                 "properties": {"osm_id": road[0], "sw": road[2], "highway": road[3], "name": "", "length_m": 60,
-                                "short": bool(road[4]) if len(road) > 4 else False}}
-                for road in roads]
-    wait(page, "async () => { const { store } = await import('/map/store.js'); return !!(store.map && store.map.getLayer('sidewalk-roads')); }")
-    map_eval(page, f"""
+    features = [
+        {
+            "type": "Feature",
+            "geometry": {"type": "LineString", "coordinates": road[1]},
+            "properties": {
+                "osm_id": road[0],
+                "sw": road[2],
+                "highway": road[3],
+                "name": "",
+                "length_m": 60,
+                "short": bool(road[4]) if len(road) > 4 else False,
+            },
+        }
+        for road in roads
+    ]
+    wait(
+        page,
+        "async () => { const { store } = await import('/map/store.js'); return !!(store.map && store.map.getLayer('sidewalk-roads')); }",
+    )
+    map_eval(
+        page,
+        f"""
       const def = m.getStyle().layers.find(l => l.id === 'sidewalk-roads');
       const order = m.getStyle().layers.map(l => l.id);
       const before = order[order.indexOf('sidewalk-roads') + 1];
@@ -864,7 +975,8 @@ def tile_roads(page, roads):
       const {{ ['source-layer']: _, ...rest }} = def;
       m.addLayer({{ ...rest, source: 'tiles-test', layout: {{ ...(rest.layout || {{}}), visibility: 'visible' }} }}, before);
       return true;
-    """)
+    """,
+    )
 
 
 def beta_with_tiles(session, fake, roads, state=None, index=None):
@@ -872,14 +984,20 @@ def beta_with_tiles(session, fake, roads, state=None, index=None):
     if state is not None:
         s.page.route("**/state.txt", lambda r: r.fulfill(body=state, content_type="text/plain"))
     if index is not None:
-        s.page.route("**/edit_candidates.json", lambda r: r.fulfill(body=json.dumps({"ways": index}), content_type="application/json"))
+        s.page.route(
+            "**/edit_candidates.json",
+            lambda r: r.fulfill(body=json.dumps({"ways": index}), content_type="application/json"),
+        )
     show_tiles(s.page, roads)
     return s
 
 
 def show_tiles(page, roads):
     enter_edit(page)
-    wait(page, "async () => { const { store } = await import('/map/store.js'); return BPNMap.currentBasemap() === 'urbis-ortho' && store.map.isStyleLoaded() && !!store.map.getLayer('sidewalk-roads'); }")
+    wait(
+        page,
+        "async () => { const { store } = await import('/map/store.js'); return BPNMap.currentBasemap() === 'urbis-ortho' && store.map.isStyleLoaded() && !!store.map.getLayer('sidewalk-roads'); }",
+    )
     tile_roads(page, roads)
     center = map_eval(page, "const c = m.getCenter(); return [c.lng, c.lat, m.getZoom()];")
     move_map(page, center[2], center[1], center[0] + 0.00001)
@@ -907,9 +1025,15 @@ def test_a_neighbourhood_is_tagged_from_the_keyboard_alone(session, fake):
     s.page.keyboard.press("y")
     assert queue_ids(s.page) == [101]
     s.page.keyboard.press("n")
-    wait(s.page, "() => document.getElementById('edit-nav').textContent.includes('Tous les candidats de la vue ont été parcourus')")
+    wait(
+        s.page,
+        "() => document.getElementById('edit-nav').textContent.includes('Tous les candidats de la vue ont été parcourus')",
+    )
     stored = json.loads(s.page.evaluate("localStorage.getItem('bpn.queue.dev')"))
-    assert [(i["wayId"], i["set"]) for i in stored] == [(101, {"sidewalk:both": "separate"}), (103, {"sidewalk:left": "yes", "sidewalk:right": "no"})]
+    assert [(i["wayId"], i["set"]) for i in stored] == [
+        (101, {"sidewalk:both": "separate"}),
+        (103, {"sidewalk:left": "yes", "sidewalk:right": "no"}),
+    ]
     s.page.keyboard.press("Escape")
     wait(s.page, "() => !document.querySelector('[data-edit-action=choose]')")
     assert "1 rue passée" in s.page.inner_text("#edit-nav")
@@ -962,7 +1086,12 @@ def test_the_panel_opens_on_the_left_and_can_be_moved_right_or_to_the_bottom(ses
     fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
     s = session()
     wait_candidates(s.page, 1)
-    box = lambda: s.page.evaluate("(() => { const r = document.getElementById('edit-dock').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })()")
+
+    def box():
+        return s.page.evaluate(
+            "(() => { const r = document.getElementById('edit-dock').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })()"
+        )
+
     assert s.page.get_attribute("#edit-dock", "data-position") == "left"
     assert s.page.get_attribute('#edit-dock-position [data-dock="left"]', "aria-pressed") == "true"
     assert box()[2] < 400
@@ -976,8 +1105,8 @@ def test_the_panel_opens_on_the_left_and_can_be_moved_right_or_to_the_bottom(ses
     assert s.page.get_attribute("#edit-dock", "data-position") == "right"
     assert s.page.get_attribute('#edit-dock-position [data-dock="right"]', "aria-pressed") == "true"
     s.page.click('#edit-dock-position [data-dock="bottom"]')
-    left, top, right, bottom = box()
-    assert top > 300 and 200 < left and right < 934
+    left, top, right, _bottom = box()
+    assert top > 300 and left > 200 and right < 934
     basemap = s.page.evaluate("document.getElementById('basemap-control').getBoundingClientRect().right")
     assert left > basemap
     s.page.focus('#edit-dock-position [data-dock="left"]')
@@ -1002,7 +1131,7 @@ def test_a_way_hidden_under_the_panel_is_brought_into_view(session, fake, positi
       const r = document.getElementById('edit-dock').getBoundingClientRect();
       return {{ x: p.x, y: p.y, dock: [r.left, r.top, r.right, r.bottom] }};
     }}""")
-    left, top, right, bottom = info["dock"]
+    left, top, right, _bottom = info["dock"]
     if position == "right":
         assert info["x"] < left - 12
     elif position == "left":
@@ -1027,11 +1156,16 @@ def locked(page):
 
 
 def map_eval(page, body):
-    return page.evaluate(f"async () => {{ const {{ store }} = await import('/map/store.js'); const m = store.map; {body} }}")
+    return page.evaluate(
+        f"async () => {{ const {{ store }} = await import('/map/store.js'); const m = store.map; {body} }}"
+    )
 
 
 def move_map(page, zoom, lat, lon):
-    center = map_eval(page, f"m.jumpTo({{ center: [{lon}, {lat}], zoom: {zoom} }}); const c = m.getCenter(); return [c.lng, c.lat, m.getZoom()];")
+    center = map_eval(
+        page,
+        f"m.jumpTo({{ center: [{lon}, {lat}], zoom: {zoom} }}); const c = m.getCenter(); return [c.lng, c.lat, m.getZoom()];",
+    )
     assert abs(center[0] - lon) < 1e-6 and abs(center[1] - lat) < 1e-6 and abs(center[2] - zoom) < 1e-6, center
 
 
@@ -1055,7 +1189,9 @@ def wait_settled(page, fake, endpoint="map", quiet=0.6, timeout=10):
 
 
 def whole_way_inside(page, coords):
-    return map_eval(page, f"""
+    return map_eval(
+        page,
+        f"""
       const dock = document.getElementById('edit-dock');
       const r = dock.getBoundingClientRect();
       const c = m.getCanvas();
@@ -1064,7 +1200,8 @@ def whole_way_inside(page, coords):
       const left = open && pos === 'left' ? r.right : 0;
       const right = open && pos === 'right' ? r.left : c.clientWidth;
       const bottom = open && pos === 'bottom' ? r.top : c.clientHeight;
-      return {json.dumps(coords)}.every(p => {{ const q = m.project(p); return q.x >= left && q.y >= 0 && q.x <= right && q.y <= bottom; }});""")
+      return {json.dumps(coords)}.every(p => {{ const q = m.project(p); return q.x >= left && q.y >= 0 && q.x <= right && q.y <= bottom; }});""",
+    )
 
 
 def test_a_long_street_seen_whole_once_can_then_be_edited_zoomed_in(session, fake):
@@ -1183,7 +1320,10 @@ def test_a_queued_street_reopens_from_the_queue_with_its_choice(session, fake):
     wait(s.page, "() => !document.querySelector('[data-edit-action=choose]')")
     s.page.click('[data-edit-action="open-queued"][data-way-id="101"]')
     wait_selected(s.page, 101)
-    wait(s.page, "() => document.querySelector('[data-side=both][data-value=separate]').getAttribute('aria-pressed') === 'true'")
+    wait(
+        s.page,
+        "() => document.querySelector('[data-side=both][data-value=separate]').getAttribute('aria-pressed') === 'true'",
+    )
     s.page.click('[data-side="both"][data-value="no"]')
     wait(s.page, "() => document.getElementById('edit-queue').textContent.includes('sidewalk:both=no')")
     stored = json.loads(s.page.evaluate("localStorage.getItem('bpn.queue.dev')"))
@@ -1239,7 +1379,9 @@ def test_a_slow_answer_for_an_earlier_click_never_replaces_the_latest_street(ses
 
 
 def selection_queued(page):
-    return map_eval(page, "const f = m.querySourceFeatures('edit-selection')[0]; return f ? f.properties.queued : null;")
+    return map_eval(
+        page, "const f = m.querySourceFeatures('edit-selection')[0]; return f ? f.properties.queued : null;"
+    )
 
 
 def test_the_selected_street_is_yellow_then_green_once_queued(session, fake):
@@ -1248,15 +1390,26 @@ def test_the_selected_street_is_yellow_then_green_once_queued(session, fake):
     s = session()
     wait_candidates(s.page, 2)
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
-    wait(s.page, "async () => { const { store } = await import('/map/store.js'); return store.map.querySourceFeatures('edit-selection').length > 0; }")
+    wait(
+        s.page,
+        "async () => { const { store } = await import('/map/store.js'); return store.map.querySourceFeatures('edit-selection').length > 0; }",
+    )
     assert selection_queued(s.page) is False
-    assert map_eval(s.page, "return m.getPaintProperty('edit-candidates-selected', 'line-color')") == ["case", ["boolean", ["get", "queued"], False], "#16a34a", "#f5c518"]
+    assert map_eval(s.page, "return m.getPaintProperty('edit-candidates-selected', 'line-color')") == [
+        "case",
+        ["boolean", ["get", "queued"], False],
+        "#16a34a",
+        "#f5c518",
+    ]
     s.page.click('[data-edit-action="mode"][data-mode="sides"]')
     s.page.click('[data-side="left"][data-value="yes"]')
     s.page.click('[data-side="right"][data-value="no"]')
     wait_selected(s.page, 102)
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
-    wait(s.page, "async () => { const { store } = await import('/map/store.js'); const f = store.map.querySourceFeatures('edit-selection')[0]; return !!f && f.properties.queued === true; }")
+    wait(
+        s.page,
+        "async () => { const { store } = await import('/map/store.js'); const f = store.map.querySourceFeatures('edit-selection')[0]; return !!f && f.properties.queued === true; }",
+    )
 
 
 def test_a_street_that_would_open_a_fourth_zone_is_locked_before_any_edit(session, fake):
@@ -1304,7 +1457,10 @@ def test_an_over_long_source_is_refused_in_the_form_before_anything_is_sent(sess
     prepare(s.page)
     s.page.check('input[name="cs-source"][value="survey"]')
     s.page.fill('input[name="cs-source-other"]', "é" * 250)
-    wait(s.page, "() => document.querySelector('[data-field-error=source]').textContent.includes('Sources trop longues : 257 caractères')")
+    wait(
+        s.page,
+        "() => document.querySelector('[data-field-error=source]').textContent.includes('Sources trop longues : 257 caractères')",
+    )
     assert s.page.is_disabled('[data-edit-action="send"]')
     s.page.fill('input[name="cs-source-other"]', "é" * 240)
     wait(s.page, "() => document.querySelector('[data-field-error=source]').textContent === ''")
@@ -1312,7 +1468,10 @@ def test_an_over_long_source_is_refused_in_the_form_before_anything_is_sent(sess
     assert s.page.get_attribute('input[name="cs-hashtags"]', "maxlength") == "255"
     s.page.check('input[name="cs-hashtags-on"]')
     s.page.fill('input[name="cs-hashtags"]', " ".join(f"x{i}" for i in range(70)))
-    wait(s.page, "() => document.querySelector('[data-field-error=hashtags]').textContent.includes('Hashtags trop longs')")
+    wait(
+        s.page,
+        "() => document.querySelector('[data-field-error=hashtags]').textContent.includes('Hashtags trop longs')",
+    )
     assert s.page.is_disabled('[data-edit-action="send"]')
     s.page.evaluate("document.querySelector('[data-edit-action=send]').disabled = false")
     s.page.click('[data-edit-action="send"]')
@@ -1326,7 +1485,10 @@ def test_a_second_conflict_is_named_from_versions_whatever_the_api_says(session,
     s = session(queue=[intent_for(fake, 101)])
     prepare(s.page)
     fake.conflict_text = "Un texte que personne ne sait analyser"
-    bump = lambda f: f.edit_way(101, tags={**f.ways[101]["tags"], "maxspeed": str(f.ways[101]["version"])})
+
+    def bump(f):
+        return f.edit_way(101, tags={**f.ways[101]["tags"], "maxspeed": str(f.ways[101]["version"])})
+
     fake.inject("upload", hook=bump, times=2)
     send(s.page)
     text = queue_text(s.page)
@@ -1349,7 +1511,10 @@ def test_after_a_long_street_the_next_one_brings_the_map_back_close(session, fak
     s = session()
     wait_candidates(s.page, 2)
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
-    wait(s.page, "() => !!document.querySelector('[data-edit-action=choose]') && !document.querySelector('[data-edit-action=choose][disabled]')")
+    wait(
+        s.page,
+        "() => !!document.querySelector('[data-edit-action=choose]') && !document.querySelector('[data-edit-action=choose][disabled]')",
+    )
     assert map_zoom(s.page) < 17
     s.page.keyboard.press("s")
     wait_selected(s.page, 102)
@@ -1369,7 +1534,10 @@ def test_a_short_street_selected_from_far_out_is_framed_close(session, fake):
     s = session(zoom=15.5)
     wait_candidates(s.page, 1)
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101, expect_form=False)
-    wait(s.page, "() => !document.querySelector('[data-edit-action=choose][disabled]') && !!document.querySelector('[data-edit-action=choose]')")
+    wait(
+        s.page,
+        "() => !document.querySelector('[data-edit-action=choose][disabled]') && !!document.querySelector('[data-edit-action=choose]')",
+    )
     assert 17 <= map_zoom(s.page) <= 19.0001
     assert whole_way_inside(s.page, line)
     map_eval(s.page, "m.jumpTo({ zoom: 18.5 }); return true;")
@@ -1409,7 +1577,10 @@ def test_streets_beyond_the_first_view_are_chained_from_the_keyboard(session, fa
     wait_selected(s.page, 101)
     for count in range(1, 6):
         if count > 1:
-            wait(s.page, "() => !!document.querySelector('[data-edit-action=choose]') && !document.querySelector('[data-edit-action=choose][disabled]') && !document.getElementById('edit-nav').textContent.includes('Recherche')")
+            wait(
+                s.page,
+                "() => !!document.querySelector('[data-edit-action=choose]') && !document.querySelector('[data-edit-action=choose][disabled]') && !document.getElementById('edit-nav').textContent.includes('Recherche')",
+            )
             time.sleep(0.4)
         s.page.keyboard.press("n")
         wait(s.page, f"() => JSON.parse(localStorage.getItem('bpn.queue.dev') || '[]').length === {count}")
@@ -1562,7 +1733,6 @@ def test_edit_here_in_the_popup_opens_the_editor_on_that_way(session, fake):
     assert edit_ui(s.page)["active"] is True
 
 
-
 def side_layers(page):
     return page.evaluate("""async () => {
       const { store } = await import('/map/store.js');
@@ -1582,7 +1752,10 @@ def test_the_selection_and_its_sides_survive_a_basemap_change(session, fake):
     wait(s.page, "() => localStorage.getItem('bpn-basemap') === 'urbis-ortho'")
     time.sleep(0.6)
     s.page.click('[data-edit-action="mode"][data-mode="sides"]')
-    wait(s.page, "async () => { const { store } = await import('/map/store.js'); return !!store.map.getLayer('edit-candidates-left') && store.map.queryRenderedFeatures({ layers: ['edit-candidates-left'] }).length > 0; }")
+    wait(
+        s.page,
+        "async () => { const { store } = await import('/map/store.js'); return !!store.map.getLayer('edit-candidates-left') && store.map.queryRenderedFeatures({ layers: ['edit-candidates-left'] }).length > 0; }",
+    )
     assert side_layers(s.page) == [["visible", True], ["visible", True], ["visible", True]]
 
 
@@ -1658,13 +1831,16 @@ def test_the_meter_records_server_refusals(session, fake):
 
 
 def click_edit_here(page, tile_id, coords):
-    page.evaluate("""async ([id, coords]) => {
+    page.evaluate(
+        """async ([id, coords]) => {
       const { store } = await import('/map/store.js');
       store.lastClicked = { id, geometry: { type: 'LineString', coordinates: coords } };
       const html = BPNMap.clickPopups.find(c => c.ids.includes('sidewalk-roads'))
         .format({ osm_id: id, sw: 'unknown', highway: 'residential', name: 'x', length_m: 60 });
       new maplibregl.Popup().setLngLat(store.map.getCenter()).setHTML(html).addTo(store.map);
-    }""", [tile_id, coords])
+    }""",
+        [tile_id, coords],
+    )
     page.click(f'[data-bpn-edit-way="{tile_id}"]')
 
 
@@ -1685,23 +1861,31 @@ def test_edit_here_on_dev_says_so_when_nothing_matches(session, fake):
     wait(s.page, "async () => (await import('/map/store.js')).store.mapReady")
     far = [[x, y + 0.0002] for x, y in line_at(CENTER, dy=-0.0004)]
     click_edit_here(s.page, 987654321, far)
-    wait(s.page, "() => document.getElementById('edit-status').textContent.includes('Aucune rue sans tag sidewalk ne correspond')")
+    wait(
+        s.page,
+        "() => document.getElementById('edit-status').textContent.includes('Aucune rue sans tag sidewalk ne correspond')",
+    )
     assert selected_way(s.page) is None
 
 
 def test_the_left_side_line_is_drawn_left_of_the_way_direction(session, fake):
-    fake.add_way(101, [(CENTER[0] - 0.0005, CENTER[1]), (CENTER[0] + 0.0005, CENTER[1])], street("Rue Est", "Ooststraat"))
+    fake.add_way(
+        101, [(CENTER[0] - 0.0005, CENTER[1]), (CENTER[0] + 0.0005, CENTER[1])], street("Rue Est", "Ooststraat")
+    )
     s = session()
     wait_candidates(s.page, 1)
     click_way(s.page, CENTER[0], CENTER[1], 101)
     s.page.click('[data-edit-action="mode"][data-mode="sides"]')
     time.sleep(0.5)
-    found = map_eval(s.page, f"""
+    found = map_eval(
+        s.page,
+        f"""
       const p = m.project([{CENTER[0]}, {CENTER[1]}]);
       const at = (dy, id) => m.queryRenderedFeatures([[p.x - 2, p.y + dy - 2], [p.x + 2, p.y + dy + 2]], {{ layers: [id] }}).length > 0;
       const off = 9 + (16 - 9) * (m.getZoom() - 16) / 3;
       return {{ leftNorth: at(-off, 'edit-candidates-left'), leftSouth: at(off, 'edit-candidates-left'),
-                rightSouth: at(off, 'edit-candidates-right'), rightNorth: at(-off, 'edit-candidates-right') }};""")
+                rightSouth: at(off, 'edit-candidates-right'), rightNorth: at(-off, 'edit-candidates-right') }};""",
+    )
     assert found == {"leftNorth": True, "leftSouth": False, "rightSouth": True, "rightNorth": False}
 
 
@@ -1742,7 +1926,10 @@ def test_the_beta_page_runs_in_prod_without_a_client_and_never_touches_the_dev_s
 
 def wait_candidate_ids(page, expected):
     wanted = json.dumps(sorted(expected), separators=(",", ":"))
-    wait(page, f"async () => {{ const {{ store }} = await import('/map/store.js'); const ids = [...new Set(store.map.querySourceFeatures('edit-candidates').map(f => f.properties.osm_id))].sort((a, b) => a - b); return JSON.stringify(ids) === {json.dumps(wanted)}; }}")
+    wait(
+        page,
+        f"async () => {{ const {{ store }} = await import('/map/store.js'); const ids = [...new Set(store.map.querySourceFeatures('edit-candidates').map(f => f.properties.osm_id))].sort((a, b) => a - b); return JSON.stringify(ids) === {json.dumps(wanted)}; }}",
+    )
 
 
 def three_tile_roads(extra=()):
@@ -1781,13 +1968,18 @@ def test_a_street_already_fixed_since_the_tiles_leaves_them_until_newer_tiles(se
     wait_candidates(s.page, 4)
     click_way(s.page, CENTER[0], CENTER[1] + 0.0002 + 0.00001, 106, expect_form=False)
     wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('rien à faire')")
-    wait(s.page, "async () => { const { store } = await import('/map/store.js'); return !store.map.querySourceFeatures('edit-candidates').some(f => f.properties.osm_id === 106); }")
+    wait(
+        s.page,
+        "async () => { const { store } = await import('/map/store.js'); return !store.map.querySourceFeatures('edit-candidates').some(f => f.properties.osm_id === 106); }",
+    )
     assert json.loads(s.page.evaluate("localStorage.getItem('bpn.handled.prod')")).keys() == {"106"}
     s.page.reload()
     show_tiles(s.page, roads)
     wait_candidates(s.page, 3)
     s.page.unroute("**/state.txt")
-    s.page.route("**/state.txt", lambda r: r.fulfill(body='{"timestamp":"2099-01-01T00:00:00Z"}\n', content_type="text/plain"))
+    s.page.route(
+        "**/state.txt", lambda r: r.fulfill(body='{"timestamp":"2099-01-01T00:00:00Z"}\n', content_type="text/plain")
+    )
     s.page.reload()
     show_tiles(s.page, roads)
     wait_candidates(s.page, 4)
@@ -1812,9 +2004,14 @@ def test_next_jumps_to_the_nearest_indexed_street_once_the_view_is_done(session,
     wait_selected(s.page, 101)
     s.page.keyboard.press("ArrowRight")
     wait_selected(s.page, 107)
-    wait(s.page, f"async () => {{ const {{ store }} = await import('/map/store.js'); return Math.abs(store.map.getCenter().lng - {far[0]}) < 0.005; }}")
+    wait(
+        s.page,
+        f"async () => {{ const {{ store }} = await import('/map/store.js'); return Math.abs(store.map.getCenter().lng - {far[0]}) < 0.005; }}",
+    )
     assert fake.count("map") == 0
-    assert ("way_full", 109) not in [(name, int(url.split("/way/")[1].split("/")[0])) for name, url in fake.calls if "/way/" in url]
+    assert ("way_full", 109) not in [
+        (name, int(url.split("/way/")[1].split("/")[0])) for name, url in fake.calls if "/way/" in url
+    ]
 
 
 def test_next_says_so_when_the_index_has_nothing_left(session, fake):
@@ -1824,7 +2021,10 @@ def test_next_says_so_when_the_index_has_nothing_left(session, fake):
     s.page.keyboard.press("ArrowRight")
     wait_selected(s.page, 101)
     s.page.keyboard.press("ArrowRight")
-    wait(s.page, "() => document.getElementById('edit-nav').textContent.includes('Tous les candidats de la vue ont été parcourus')")
+    wait(
+        s.page,
+        "() => document.getElementById('edit-nav').textContent.includes('Tous les candidats de la vue ont été parcourus')",
+    )
     assert fake.count("map") == 0
 
 
@@ -1832,7 +2032,9 @@ def test_skipping_the_last_street_of_the_view_jumps_to_the_nearest_indexed_stree
     fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
     far = (CENTER[0] + 0.02, CENTER[1])
     fake.add_way(107, line_at(far), street("Rue Loin", "Verstraat"))
-    s = beta_with_tiles(session, fake, [(101, line_at(CENTER), "unknown", "residential")], index=[[101, *CENTER], [107, *far]])
+    s = beta_with_tiles(
+        session, fake, [(101, line_at(CENTER), "unknown", "residential")], index=[[101, *CENTER], [107, *far]]
+    )
     wait_candidates(s.page, 1)
     s.page.keyboard.press("ArrowRight")
     wait_selected(s.page, 101)
@@ -1849,7 +2051,10 @@ def test_skipping_the_last_street_with_nothing_left_clears_the_selection_and_say
     s.page.keyboard.press("ArrowRight")
     wait_selected(s.page, 101)
     s.page.click('[data-edit-action="skip"]')
-    wait(s.page, "() => document.getElementById('edit-nav').textContent.includes('Tous les candidats de la vue ont été parcourus')")
+    wait(
+        s.page,
+        "() => document.getElementById('edit-nav').textContent.includes('Tous les candidats de la vue ont été parcourus')",
+    )
     assert selected_way(s.page) is None
     assert fake.count("map") == 0
 
@@ -1890,7 +2095,11 @@ def test_short_streets_are_candidates_but_stay_off_the_public_layer(session, fak
     s = beta_with_tiles(session, fake, roads)
     wait_candidates(s.page, 4)
     wait_candidate_ids(s.page, [101, 102, 103, 110])
-    drawn = set(map_eval(s.page, "return m.queryRenderedFeatures({ layers: ['sidewalk-roads'] }).map(f => f.properties.osm_id);"))
+    drawn = set(
+        map_eval(
+            s.page, "return m.queryRenderedFeatures({ layers: ['sidewalk-roads'] }).map(f => f.properties.osm_id);"
+        )
+    )
     assert 101 in drawn and 110 not in drawn
 
 
@@ -1991,7 +2200,10 @@ def test_edit_here_on_dev_refuses_to_guess_between_two_halves_of_a_split_way(ses
     s = session(editing=False)
     wait(s.page, "async () => (await import('/map/store.js')).store.mapReady")
     click_edit_here(s.page, 1052304744, [list(c) for c in line_at(CENTER, length=0.002)])
-    wait(s.page, "() => document.getElementById('edit-status').textContent.includes('correspond à 2 ways sur le serveur dev')")
+    wait(
+        s.page,
+        "() => document.getElementById('edit-status').textContent.includes('correspond à 2 ways sur le serveur dev')",
+    )
     assert selected_way(s.page) is None
 
 
@@ -2011,11 +2223,16 @@ def osm_xml(ways, negative=False):
 
 
 def upload_osm(page, text, name="map.osm"):
-    page.set_input_files("#edit-data-file", files=[{"name": name, "mimeType": "application/xml", "buffer": text.encode()}])
+    page.set_input_files(
+        "#edit-data-file", files=[{"name": name, "mimeType": "application/xml", "buffer": text.encode()}]
+    )
 
 
 def sidewalk_source(page):
-    return map_eval(page, "const l = m.getStyle().layers.find(l => l.id === 'sidewalk-roads'); return [l.source, l['source-layer'] || null];")
+    return map_eval(
+        page,
+        "const l = m.getStyle().layers.find(l => l.id === 'sidewalk-roads'); return [l.source, l['source-layer'] || null];",
+    )
 
 
 def dev_features(page):
@@ -2026,11 +2243,16 @@ def test_a_dev_export_replaces_the_sidewalk_layer_and_edit_here_uses_its_ids(ses
     three_streets(fake)
     s = session()
     assert sidewalk_source(s.page) == ["pedestrian", "sidewalk_roads"]
-    upload_osm(s.page, osm_xml([
-        (101, line_at(CENTER), street("Rue Test", "Teststraat")),
-        (102, line_at(CENTER, dy=-0.0004), {**street("Rue B", "Bstraat"), "sidewalk:both": "separate"}),
-        (103, line_at(CENTER, dy=-0.0004, dx=0.002), {"highway": "service"}),
-    ]))
+    upload_osm(
+        s.page,
+        osm_xml(
+            [
+                (101, line_at(CENTER), street("Rue Test", "Teststraat")),
+                (102, line_at(CENTER, dy=-0.0004), {**street("Rue B", "Bstraat"), "sidewalk:both": "separate"}),
+                (103, line_at(CENTER, dy=-0.0004, dx=0.002), {"highway": "service"}),
+            ]
+        ),
+    )
     wait(s.page, "() => document.getElementById('edit-data').textContent.includes('2 rues chargées depuis map.osm')")
     assert sidewalk_source(s.page) == ["dev-sidewalk", None]
     assert s.page.evaluate("BPNEdit.devData().count") == 2
@@ -2050,7 +2272,10 @@ def test_the_dev_export_survives_a_reload_and_a_basemap_change_until_reset(sessi
     wait(s.page, "() => !!(window.BPNEdit && BPNEdit.devData())")
     s.page.reload()
     wait(s.page, "() => !!(window.BPNEdit && BPNEdit.devData())")
-    wait(s.page, "async () => { const { store } = await import('/map/store.js'); return store.mapReady && store.map.getStyle().layers.find(l => l.id === 'sidewalk-roads').source === 'dev-sidewalk'; }")
+    wait(
+        s.page,
+        "async () => { const { store } = await import('/map/store.js'); return store.mapReady && store.map.getStyle().layers.find(l => l.id === 'sidewalk-roads').source === 'dev-sidewalk'; }",
+    )
     s.page.click("#basemap-toggle")
     s.page.click('.basemap-option[data-id="urbis-ortho"]')
     wait(s.page, "() => localStorage.getItem('bpn-basemap') === 'urbis-ortho'")
@@ -2078,7 +2303,15 @@ def test_the_load_button_opens_the_file_picker_and_a_cancelled_pick_changes_noth
     time.sleep(0.3)
     assert s.page.inner_text("#edit-data") == before
     assert s.page.evaluate("BPNEdit.devData()") is None
-    chooser.value.set_files(files=[{"name": "map.osm", "mimeType": "application/xml", "buffer": osm_xml([(101, line_at(CENTER), street("Rue Test", "Teststraat"))]).encode()}])
+    chooser.value.set_files(
+        files=[
+            {
+                "name": "map.osm",
+                "mimeType": "application/xml",
+                "buffer": osm_xml([(101, line_at(CENTER), street("Rue Test", "Teststraat"))]).encode(),
+            }
+        ]
+    )
     wait(s.page, "() => document.getElementById('edit-data').textContent.includes('1 rue chargée depuis map.osm')")
 
 
@@ -2099,10 +2332,16 @@ def test_a_second_export_replaces_the_first_one(session, fake):
     s = session()
     upload_osm(s.page, osm_xml([(101, line_at(CENTER), street("Rue Test", "Teststraat"))]), name="first.osm")
     wait(s.page, "() => document.getElementById('edit-data').textContent.includes('1 rue chargée depuis first.osm')")
-    upload_osm(s.page, osm_xml([
-        (201, line_at(CENTER, dy=-0.0004), street("Rue B", "Bstraat")),
-        (202, line_at(CENTER, dy=-0.0009), {**street("Rue C", "Cstraat"), "sidewalk:both": "no"}),
-    ]), name="second.osm")
+    upload_osm(
+        s.page,
+        osm_xml(
+            [
+                (201, line_at(CENTER, dy=-0.0004), street("Rue B", "Bstraat")),
+                (202, line_at(CENTER, dy=-0.0009), {**street("Rue C", "Cstraat"), "sidewalk:both": "no"}),
+            ]
+        ),
+        name="second.osm",
+    )
     wait(s.page, "() => document.getElementById('edit-data').textContent.includes('2 rues chargées depuis second.osm')")
     assert sidewalk_source(s.page) == ["dev-sidewalk", None]
     assert {p["osm_id"]: p["sw"] for p in dev_features(s.page)} == {201: "unknown", 202: "documented"}
@@ -2119,7 +2358,10 @@ def test_a_file_over_fifty_megabytes_is_refused_without_being_read(session, fake
       Object.defineProperty(input, 'files', { value: { 0: file, length: 1 }, configurable: true });
       input.dispatchEvent(new Event('change'));
     }""")
-    wait(s.page, "() => document.getElementById('edit-data').textContent.includes('Fichier trop gros : 51 Mo, 50 au plus')")
+    wait(
+        s.page,
+        "() => document.getElementById('edit-data').textContent.includes('Fichier trop gros : 51 Mo, 50 au plus')",
+    )
     assert s.page.evaluate("window.__readHuge === undefined")
     assert s.page.evaluate("BPNEdit.devData()") is None
     assert sidewalk_source(s.page) == ["pedestrian", "sidewalk_roads"]
@@ -2178,7 +2420,10 @@ def test_with_editing_disabled_no_api_call_leaves_the_page_even_with_a_token(ses
 
 
 def layer_visibility(page, ids):
-    return map_eval(page, f"return Object.fromEntries({json.dumps(ids)}.map(id => [id, m.getLayoutProperty(id, 'visibility') || 'visible']));")
+    return map_eval(
+        page,
+        f"return Object.fromEntries({json.dumps(ids)}.map(id => [id, m.getLayoutProperty(id, 'visibility') || 'visible']));",
+    )
 
 
 def legend_shown(page):
@@ -2186,32 +2431,57 @@ def legend_shown(page):
       .filter(el => !el.hidden).map(el => [el.querySelector('.legend-label').textContent, el.getAttribute('aria-disabled') === 'true'])""")
 
 
-WATCHED = ["flow-ped", "flow-road", "sidewalk-gaps", "missing-crossings", "sidewalk-roads",
-           "highway-pedestrian", "highway-footway", "highway-path", "highway-cycleway", "highway-steps"]
+WATCHED = [
+    "flow-ped",
+    "flow-road",
+    "sidewalk-gaps",
+    "missing-crossings",
+    "sidewalk-roads",
+    "highway-pedestrian",
+    "highway-footway",
+    "highway-path",
+    "highway-cycleway",
+    "highway-steps",
+]
 
 
 def test_edit_mode_shows_only_the_orthophoto_and_the_editing_layers_then_restores_the_view(session, fake):
     three_streets(fake)
     s = session(editing=False)
     wait(s.page, "async () => (await import('/map/store.js')).store.mapReady")
-    map_eval(s.page, "m.setLayoutProperty('flow-ped', 'visibility', 'visible'); m.setLayoutProperty('highway-cycleway', 'visibility', 'visible'); return true;")
+    map_eval(
+        s.page,
+        "m.setLayoutProperty('flow-ped', 'visibility', 'visible'); m.setLayoutProperty('highway-cycleway', 'visibility', 'visible'); return true;",
+    )
     before = layer_visibility(s.page, WATCHED)
     assert s.page.evaluate("BPNMap.currentBasemap()") == "liberty"
     enter_edit(s.page)
     wait(s.page, "() => BPNMap.currentBasemap() === 'urbis-ortho'")
-    assert s.page.evaluate("[...document.querySelectorAll('#basemap-menu .basemap-option')].map(b => b.dataset.id)") == ["urbis-ortho"]
+    assert s.page.evaluate(
+        "[...document.querySelectorAll('#basemap-menu .basemap-option')].map(b => b.dataset.id)"
+    ) == ["urbis-ortho"]
     seen = layer_visibility(s.page, WATCHED)
-    assert {k for k, v in seen.items() if v == "visible"} <= {"sidewalk-roads", "highway-pedestrian", "highway-footway", "highway-path"}
+    assert {k for k, v in seen.items() if v == "visible"} <= {
+        "sidewalk-roads",
+        "highway-pedestrian",
+        "highway-footway",
+        "highway-path",
+    }
     assert all(seen[k] == "visible" for k in ["highway-pedestrian", "highway-footway", "highway-path"])
     assert seen["flow-ped"] == "none" and seen["highway-cycleway"] == "none"
     shown = legend_shown(s.page)
     assert shown == [["Tags sidewalk", False], ["Zone piétonne", True], ["Trottoir / allée", True], ["Sentier", True]]
-    s.page.evaluate("[...document.querySelectorAll('#legend-content .legend-item')].find(el => el.textContent.includes('Sentier')).click()")
+    s.page.evaluate(
+        "[...document.querySelectorAll('#legend-content .legend-item')].find(el => el.textContent.includes('Sentier')).click()"
+    )
     assert layer_visibility(s.page, ["highway-path"]) == {"highway-path": "visible"}
     s.page.click("#edit-exit")
     wait(s.page, "() => BPNMap.currentBasemap() === 'liberty'")
     assert layer_visibility(s.page, WATCHED) == before
-    assert len(s.page.evaluate("[...document.querySelectorAll('#basemap-menu .basemap-option')].map(b => b.dataset.id)")) > 1
+    assert (
+        len(s.page.evaluate("[...document.querySelectorAll('#basemap-menu .basemap-option')].map(b => b.dataset.id)"))
+        > 1
+    )
     assert len(legend_shown(s.page)) > 10
 
 
@@ -2227,7 +2497,10 @@ def test_a_street_cannot_be_judged_on_a_drawn_basemap(session, fake):
     time.sleep(0.3)
     assert queue_ids(s.page) == []
     s.page.click('[data-edit-action="basemap"]')
-    wait(s.page, "() => BPNMap.currentBasemap() === 'urbis-ortho' && !document.querySelector('[data-edit-action=choose][disabled]')")
+    wait(
+        s.page,
+        "() => BPNMap.currentBasemap() === 'urbis-ortho' && !document.querySelector('[data-edit-action=choose][disabled]')",
+    )
     s.page.keyboard.press("s")
     wait(s.page, "() => (localStorage.getItem('bpn.queue.dev') || '').includes('101')")
 
@@ -2237,12 +2510,18 @@ def test_the_choice_opens_only_after_looking_at_the_street_a_few_seconds(session
     s = session(settings={"minLookMs": "1500", "lookMsPerMeter": "1000", "lookMode": '"block"'})
     wait_candidates(s.page, 1)
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101, expect_form=False)
-    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('Prenez le temps de regarder la rue')")
+    wait(
+        s.page,
+        "() => document.getElementById('edit-detail').textContent.includes('Prenez le temps de regarder la rue')",
+    )
     assert locked(s.page)
     s.page.keyboard.press("s")
     time.sleep(0.2)
     assert queue_ids(s.page) == []
-    wait(s.page, "() => !!document.querySelector('[data-edit-action=choose]') && !document.querySelector('[data-edit-action=choose][disabled]')")
+    wait(
+        s.page,
+        "() => !!document.querySelector('[data-edit-action=choose]') && !document.querySelector('[data-edit-action=choose][disabled]')",
+    )
     assert queue_ids(s.page) == []
     s.page.keyboard.press("s")
     wait(s.page, "() => (localStorage.getItem('bpn.queue.dev') || '').includes('101')")
@@ -2250,7 +2529,10 @@ def test_the_choice_opens_only_after_looking_at_the_street_a_few_seconds(session
 
 def queue_current(page):
     before = len(queue_ids(page))
-    wait(page, "() => !!document.querySelector('[data-edit-action=choose]') && !document.querySelector('[data-edit-action=choose][disabled]')")
+    wait(
+        page,
+        "() => !!document.querySelector('[data-edit-action=choose]') && !document.querySelector('[data-edit-action=choose][disabled]')",
+    )
     page.keyboard.press("s")
     wait(page, f"() => JSON.parse(localStorage.getItem('bpn.queue.dev') || '[]').length === {before + 1}")
 
@@ -2258,7 +2540,9 @@ def queue_current(page):
 def test_editing_too_fast_warns_then_pauses_when_it_happens_again(session, fake):
     for i in range(8):
         fake.add_way(101 + i, line_at(CENTER, dy=0.0004 - 0.00012 * i), street(f"Rue {i}", f"Straat {i}"))
-    s = session(settings={"paceMaxMeters": "120", "paceBlockMeters": "180", "paceWindowMs": "2500", "paceCooldownMs": "3000"})
+    s = session(
+        settings={"paceMaxMeters": "120", "paceBlockMeters": "180", "paceWindowMs": "2500", "paceCooldownMs": "3000"}
+    )
     wait_candidates(s.page, 8)
     s.page.keyboard.press("ArrowRight")
     for _ in range(2):
@@ -2266,7 +2550,10 @@ def test_editing_too_fast_warns_then_pauses_when_it_happens_again(session, fake)
     wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('Vous éditez trop vite')")
     assert not locked(s.page)
     time.sleep(2.8)
-    wait(s.page, "() => !!document.querySelector('[data-edit-action=choose]') && !document.getElementById('edit-detail').textContent.includes('Vous éditez trop vite')")
+    wait(
+        s.page,
+        "() => !!document.querySelector('[data-edit-action=choose]') && !document.getElementById('edit-detail').textContent.includes('Vous éditez trop vite')",
+    )
     for _ in range(3):
         queue_current(s.page)
     wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('Vous éditez encore trop vite')")
@@ -2301,10 +2588,14 @@ def test_in_warn_mode_the_look_hint_waits_for_several_hasty_choices(session, fak
         assert "Prenez le temps" not in s.page.inner_text("#edit-detail")
         assert not locked(s.page)
         queue_current(s.page)
-    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('Prenez le temps de regarder la rue')")
+    wait(
+        s.page,
+        "() => document.getElementById('edit-detail').textContent.includes('Prenez le temps de regarder la rue')",
+    )
     assert not locked(s.page)
     assert json.loads(s.page.evaluate("localStorage.getItem('bpn.look.dev')")) == [True, True]
     queue_current(s.page)
+
 
 def test_a_short_segment_only_asks_for_a_short_look(session, fake):
     short = [(CENTER[0], CENTER[1]), (CENTER[0] + 0.0003, CENTER[1])]
@@ -2314,7 +2605,10 @@ def test_a_short_segment_only_asks_for_a_short_look(session, fake):
     click_way(s.page, CENTER[0] + 0.00015, CENTER[1], 101, expect_form=False)
     wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('encore 1 seconde')")
     start = time.time()
-    wait(s.page, "() => !!document.querySelector('[data-edit-action=choose]') && !document.querySelector('[data-edit-action=choose][disabled]')")
+    wait(
+        s.page,
+        "() => !!document.querySelector('[data-edit-action=choose]') && !document.querySelector('[data-edit-action=choose][disabled]')",
+    )
     assert time.time() - start < 1.5
 
 
@@ -2330,10 +2624,13 @@ def test_api_calls_carry_the_site_origin_as_referer_and_nothing_more(session, fa
 
 
 def boxes(page, ids):
-    return page.evaluate("""ids => Object.fromEntries(ids.map(id => {
+    return page.evaluate(
+        """ids => Object.fromEntries(ids.map(id => {
       const r = document.getElementById(id).getBoundingClientRect();
       return [id, { left: r.left, top: r.top, right: r.right, bottom: r.bottom, shown: r.width > 0 && r.height > 0 }];
-    }))""", ids)
+    }))""",
+        ids,
+    )
 
 
 def overlap(a, b):
@@ -2352,7 +2649,7 @@ def test_on_mobile_the_layers_stay_reachable_folded_in_edit_mode(session, fake, 
     assert all(box["shown"] for box in b.values())
     names = list(b)
     for i, first in enumerate(names):
-        for second in names[i + 1:]:
+        for second in names[i + 1 :]:
             assert not overlap(b[first], b[second]), (first, second, b)
     assert not s.page.is_visible("#zoom-badge")
     s.page.click("#legend-toggle")
@@ -2397,7 +2694,9 @@ def test_the_full_oauth_login_uses_pkce_and_the_new_token(session, fake):
     assert grant["code_challenge_method"] == "S256"
     assert grant["redirect_uri"].endswith("/test-api/land.html")
     assert len(grant["state"]) >= 16
-    assert [e["checks"] for e in fake.exchanges] == [dict.fromkeys(["known_code", "grant_type", "client_id", "redirect_uri", "pkce"], True)]
+    assert [e["checks"] for e in fake.exchanges] == [
+        dict.fromkeys(["known_code", "grant_type", "client_id", "redirect_uri", "pkce"], True)
+    ]
     assert fake.authorization_headers[-1] == "Bearer fresh-token"
 
 

@@ -46,9 +46,13 @@ class Scene:
         )
         mask = np.array(self.main, dtype=bool) if use_mask else None
         return snap_to_graph(
-            points, node_list, nodes_gdf,
-            self.edge_tuples, self.edge_geoms,
-            vertex_mask=mask, max_snap_m=max_snap_m,
+            points,
+            node_list,
+            nodes_gdf,
+            self.edge_tuples,
+            self.edge_geoms,
+            vertex_mask=mask,
+            max_snap_m=max_snap_m,
             edge_snappable=[is_ground_level(lv) for lv in self.edge_levels] if use_levels else None,
         )
 
@@ -222,18 +226,20 @@ def test_edge_with_one_end_off_main_network_is_not_a_target():
     assert snapped == [b]
 
 
-
-@pytest.mark.parametrize("level, ground", [
-    ("", True),
-    ("0", True),
-    ("-1", False),
-    ("-2", False),
-    ("1", False),
-    ("?", False),
-    ("0;-1", False),
-    ("-1;0", False),
-    ("0;1", False),
-])
+@pytest.mark.parametrize(
+    "level, ground",
+    [
+        ("", True),
+        ("0", True),
+        ("-1", False),
+        ("-2", False),
+        ("1", False),
+        ("?", False),
+        ("0;-1", False),
+        ("-1;0", False),
+        ("0;1", False),
+    ],
+)
 def test_is_ground_level(level, ground):
     assert is_ground_level(level) is ground
 
@@ -329,7 +335,5 @@ def test_property_snapped_vertices_touch_a_ground_edge():
     points = [tuple(p) for p in rng.uniform(0.0, 200.0, size=(80, 2))]
     snapped, _ = s.snap(points, use_levels=True)
 
-    ground_nodes = {
-        n for (u, v), lv in zip(s.edge_tuples, s.edge_levels) if is_ground_level(lv) for n in (u, v)
-    }
+    ground_nodes = {n for (u, v), lv in zip(s.edge_tuples, s.edge_levels) if is_ground_level(lv) for n in (u, v)}
     assert all(v in ground_nodes for v in snapped)

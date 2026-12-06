@@ -22,11 +22,16 @@ OFFLINE_STYLE = {
 }
 ROUTE = {
     "type": "FeatureCollection",
-    "features": [{
-        "type": "Feature",
-        "properties": {"color": "#0057b8"},
-        "geometry": {"type": "LineString", "coordinates": [[4.3480, 50.8490], [4.3517, 50.8503], [4.3555, 50.8515]]},
-    }],
+    "features": [
+        {
+            "type": "Feature",
+            "properties": {"color": "#0057b8"},
+            "geometry": {
+                "type": "LineString",
+                "coordinates": [[4.3480, 50.8490], [4.3517, 50.8503], [4.3555, 50.8515]],
+            },
+        }
+    ],
 }
 GRAPH = {
     "hw": ["footway"],
@@ -62,9 +67,24 @@ def open_page(browser, site, path):
     track(page.context, page, site)
     problems = []
     page.on("pageerror", lambda e: problems.append(f"pageerror: {e}"))
-    page.on("console", lambda m: problems.append(f"console: {m.text}") if m.type == "error" and "Content Security Policy" in m.text else None)
-    page.on("requestfailed", lambda r: problems.append(f"failed: {r.url}") if urlparse(r.url).hostname == "127.0.0.1" else None)
-    page.on("response", lambda r: problems.append(f"{r.status}: {r.url}") if urlparse(r.url).hostname == "127.0.0.1" and r.status >= 400 else None)
+    page.on(
+        "console",
+        lambda m: (
+            problems.append(f"console: {m.text}") if m.type == "error" and "Content Security Policy" in m.text else None
+        ),
+    )
+    page.on(
+        "requestfailed",
+        lambda r: problems.append(f"failed: {r.url}") if urlparse(r.url).hostname == "127.0.0.1" else None,
+    )
+    page.on(
+        "response",
+        lambda r: (
+            problems.append(f"{r.status}: {r.url}")
+            if urlparse(r.url).hostname == "127.0.0.1" and r.status >= 400
+            else None
+        ),
+    )
 
     def offline(route):
         if route.request.url.split("?")[0] == LIBERTY_STYLE_URL:
@@ -82,11 +102,15 @@ def test_the_public_map_runs_on_the_pinned_maplibre_and_draws_through_its_worker
     page, problems = open_page(browser, site, "index.html")
     page.wait_for_function("async () => (await import('./map/store.js')).store.mapReady === true", timeout=30000)
     assert page.evaluate("maplibregl.getVersion()") == pinned("maplibre-gl")
-    page.wait_for_function("""async () => {
+    page.wait_for_function(
+        """async () => {
       const m = (await import('./map/store.js')).store.map;
       return !!m.getSource('nav-route') && !!m.getSource('pedestrian') && m.getCanvas().width > 0;
-    }""", timeout=15000)
-    drawn = page.evaluate("""async (route) => {
+    }""",
+        timeout=15000,
+    )
+    drawn = page.evaluate(
+        """async (route) => {
       const m = (await import('./map/store.js')).store.map;
       const idle = new Promise((resolve) => m.once('idle', resolve));
       m.jumpTo({ center: [4.3517, 50.8503], zoom: 15 });
@@ -96,7 +120,9 @@ def test_the_public_map_runs_on_the_pinned_maplibre_and_draws_through_its_worker
         source: m.querySourceFeatures('nav-route').length,
         rendered: m.queryRenderedFeatures({ layers: ['nav-route-line'] }).length,
       };
-    }""", ROUTE)
+    }""",
+        ROUTE,
+    )
     assert drawn["source"] > 0
     assert drawn["rendered"] > 0
     assert page.evaluate("window.__mapErrors") == []

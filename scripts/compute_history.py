@@ -21,22 +21,43 @@ from sidewalk_tags import (
     stats_category,
 )
 
-_TRACKED_HIGHWAY_TYPES = frozenset({
-    "footway", "pedestrian", "path", "living_street", "steps",
-    "elevator", "cycleway",
-    "residential", "service", "unclassified",
-    "tertiary", "tertiary_link",
-    "secondary", "secondary_link",
-    "primary", "primary_link",
-    "track",
-}) | PED_HIGHWAY_TYPES
+_TRACKED_HIGHWAY_TYPES = (
+    frozenset(
+        {
+            "footway",
+            "pedestrian",
+            "path",
+            "living_street",
+            "steps",
+            "elevator",
+            "cycleway",
+            "residential",
+            "service",
+            "unclassified",
+            "tertiary",
+            "tertiary_link",
+            "secondary",
+            "secondary_link",
+            "primary",
+            "primary_link",
+            "track",
+        }
+    )
+    | PED_HIGHWAY_TYPES
+)
 
-_ROAD_TYPES_SIDEWALK_EXPECTED = frozenset({
-    "residential", "unclassified",
-    "tertiary", "tertiary_link",
-    "secondary", "secondary_link",
-    "primary", "primary_link",
-})
+_ROAD_TYPES_SIDEWALK_EXPECTED = frozenset(
+    {
+        "residential",
+        "unclassified",
+        "tertiary",
+        "tertiary_link",
+        "secondary",
+        "secondary_link",
+        "primary",
+        "primary_link",
+    }
+)
 
 
 class _BrusselsStatsHandler:
@@ -46,38 +67,36 @@ class _BrusselsStatsHandler:
         self.km_by_highway: dict[str, float] = defaultdict(float)
         self.ways_by_highway: dict[str, int] = defaultdict(int)
 
-        self.n_crossing_nodes        = 0
-        self.n_crossing_continuous   = 0
+        self.n_crossing_nodes = 0
+        self.n_crossing_continuous = 0
         self.n_crossing_with_tactile = 0
-        self.crossing_tags           = CrossingTagCounter()
-        self.n_elevator_nodes        = 0
+        self.crossing_tags = CrossingTagCounter()
+        self.n_elevator_nodes = 0
 
-        self.n_footway_ways        = 0
-        self.n_footway_sidewalk    = 0
-        self.n_footway_crossing    = 0
-        self.n_footway_link        = 0
+        self.n_footway_ways = 0
+        self.n_footway_sidewalk = 0
+        self.n_footway_crossing = 0
+        self.n_footway_link = 0
         self.n_footway_traffic_island = 0
-        self.n_footway_other        = 0
-        self.n_footway_no_subtag    = 0
-        self.n_footway_with_surface    = 0
+        self.n_footway_other = 0
+        self.n_footway_no_subtag = 0
+        self.n_footway_with_surface = 0
         self.n_footway_with_smoothness = 0
 
-        self.n_road_ways                  = 0
-        self.n_road_sidewalk_any_tag      = 0
-        self.n_road_sidewalk_separate     = 0
-        self.n_road_sidewalk_yes_or_both  = 0
-        self.n_road_sidewalk_no_explicit  = 0
-        self.n_road_sidewalk_partial      = 0
+        self.n_road_ways = 0
+        self.n_road_sidewalk_any_tag = 0
+        self.n_road_sidewalk_separate = 0
+        self.n_road_sidewalk_yes_or_both = 0
+        self.n_road_sidewalk_no_explicit = 0
+        self.n_road_sidewalk_partial = 0
 
-        self.road_sidewalk_by_type: dict[str, dict[str, int]] = defaultdict(
-            lambda: defaultdict(int)
-        )
+        self.road_sidewalk_by_type: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
 
     def process_feature(self, feature: dict) -> None:
         geom = feature.get("geometry")
         if not geom:
             return
-        
+
         props = feature.get("properties", {})
         gtype = geom.get("type")
 
@@ -131,7 +150,7 @@ class _BrusselsStatsHandler:
 
         if hw in _ROAD_TYPES_SIDEWALK_EXPECTED:
             self.n_road_ways += 1
-            sw   = str(tags.get("sidewalk", "")).lower()
+            sw = str(tags.get("sidewalk", "")).lower()
             sw_b = str(tags.get("sidewalk:both", "")).lower()
             sw_l = str(tags.get("sidewalk:left", "")).lower()
             sw_r = str(tags.get("sidewalk:right", "")).lower()
@@ -174,63 +193,59 @@ class _BrusselsStatsHandler:
 
 def _build_record(date_iso: str, h: _BrusselsStatsHandler) -> dict:
     km_by_hw = {k: round(v, 1) for k, v in h.km_by_highway.items()}
-    ped_km  = sum(v for k, v in km_by_hw.items() if k in PED_HIGHWAY_TYPES)
+    ped_km = sum(v for k, v in km_by_hw.items() if k in PED_HIGHWAY_TYPES)
     road_km = sum(v for k, v in km_by_hw.items() if k in _ROAD_TYPES_SIDEWALK_EXPECTED)
-    cyc_km  = km_by_hw.get("cycleway", 0.0)
+    cyc_km = km_by_hw.get("cycleway", 0.0)
 
     def _safe_div(num: float, den: float) -> float:
         return round(num / den * 100, 2) if den > 0 else 0.0
 
-    sw_doc = (
-        h.n_road_sidewalk_separate
-        + h.n_road_sidewalk_yes_or_both
-        + h.n_road_sidewalk_no_explicit
-    )
+    sw_doc = h.n_road_sidewalk_separate + h.n_road_sidewalk_yes_or_both + h.n_road_sidewalk_no_explicit
 
     return {
         "date": date_iso,
-        "km_by_highway":    km_by_hw,
-        "ways_by_highway":  dict(h.ways_by_highway),
-        "ped_km":           round(ped_km, 1),
-        "road_km":          round(road_km, 1),
-        "cycleway_km":      round(cyc_km, 1),
-        "crossing_nodes":         h.n_crossing_nodes,
-        "crossing_continuous":    h.n_crossing_continuous,
-        "crossing_with_tactile":  h.n_crossing_with_tactile,
+        "km_by_highway": km_by_hw,
+        "ways_by_highway": dict(h.ways_by_highway),
+        "ped_km": round(ped_km, 1),
+        "road_km": round(road_km, 1),
+        "cycleway_km": round(cyc_km, 1),
+        "crossing_nodes": h.n_crossing_nodes,
+        "crossing_continuous": h.n_crossing_continuous,
+        "crossing_with_tactile": h.n_crossing_with_tactile,
         **history_fields(h.crossing_tags),
-        "elevator_nodes":         h.n_elevator_nodes,
-        "footway_ways":          h.n_footway_ways,
-        "footway_sidewalk":      h.n_footway_sidewalk,
-        "footway_crossing":      h.n_footway_crossing,
-        "footway_link":          h.n_footway_link,
+        "elevator_nodes": h.n_elevator_nodes,
+        "footway_ways": h.n_footway_ways,
+        "footway_sidewalk": h.n_footway_sidewalk,
+        "footway_crossing": h.n_footway_crossing,
+        "footway_link": h.n_footway_link,
         "footway_traffic_island": h.n_footway_traffic_island,
-        "footway_other":          h.n_footway_other,
-        "footway_no_subtag":      h.n_footway_no_subtag,
-        "footway_with_surface":     h.n_footway_with_surface,
-        "footway_with_smoothness":  h.n_footway_with_smoothness,
-        "road_ways":                   h.n_road_ways,
-        "road_sidewalk_any_tag":       h.n_road_sidewalk_any_tag,
-        "road_sidewalk_separate":      h.n_road_sidewalk_separate,
-        "road_sidewalk_yes_or_both":   h.n_road_sidewalk_yes_or_both,
-        "road_sidewalk_no_explicit":   h.n_road_sidewalk_no_explicit,
-        "road_sidewalk_partial":       h.n_road_sidewalk_partial,
+        "footway_other": h.n_footway_other,
+        "footway_no_subtag": h.n_footway_no_subtag,
+        "footway_with_surface": h.n_footway_with_surface,
+        "footway_with_smoothness": h.n_footway_with_smoothness,
+        "road_ways": h.n_road_ways,
+        "road_sidewalk_any_tag": h.n_road_sidewalk_any_tag,
+        "road_sidewalk_separate": h.n_road_sidewalk_separate,
+        "road_sidewalk_yes_or_both": h.n_road_sidewalk_yes_or_both,
+        "road_sidewalk_no_explicit": h.n_road_sidewalk_no_explicit,
+        "road_sidewalk_partial": h.n_road_sidewalk_partial,
         "road_sidewalk_by_type": {
             hw: {
-                "total":       b.get("total", 0),
-                "any_tag":     b.get("any_tag", 0),
-                "separate":    b.get("separate", 0),
+                "total": b.get("total", 0),
+                "any_tag": b.get("any_tag", 0),
+                "separate": b.get("separate", 0),
                 "yes_or_both": b.get("yes_or_both", 0),
-                "partial":     b.get("partial", 0),
+                "partial": b.get("partial", 0),
                 "no_explicit": b.get("no_explicit", 0),
             }
             for hw, b in h.road_sidewalk_by_type.items()
         },
-        "crossing_tagged_pct":      _safe_div(h.n_footway_crossing, h.n_crossing_nodes),
-        "sidewalk_documented_pct":  _safe_div(sw_doc, h.n_road_ways),
-        "sidewalk_separate_pct":    _safe_div(h.n_road_sidewalk_separate, h.n_road_ways),
-        "footway_surface_pct":      _safe_div(h.n_footway_with_surface, h.n_footway_ways),
-        "footway_smoothness_pct":   _safe_div(h.n_footway_with_smoothness, h.n_footway_ways),
-        "tactile_paving_pct":       _safe_div(h.n_crossing_with_tactile, h.n_crossing_nodes),
+        "crossing_tagged_pct": _safe_div(h.n_footway_crossing, h.n_crossing_nodes),
+        "sidewalk_documented_pct": _safe_div(sw_doc, h.n_road_ways),
+        "sidewalk_separate_pct": _safe_div(h.n_road_sidewalk_separate, h.n_road_ways),
+        "footway_surface_pct": _safe_div(h.n_footway_with_surface, h.n_footway_ways),
+        "footway_smoothness_pct": _safe_div(h.n_footway_with_smoothness, h.n_footway_ways),
+        "tactile_paving_pct": _safe_div(h.n_crossing_with_tactile, h.n_crossing_nodes),
     }
 
 
@@ -244,16 +259,12 @@ def main() -> int:
 
     handler = _BrusselsStatsHandler()
 
-    cmd = [
-        "osmium", "export", pbf_path,
-        "--output-format=geojsonseq",
-        "--geometry-types=point,linestring"
-    ]
-    
+    cmd = ["osmium", "export", pbf_path, "--output-format=geojsonseq", "--geometry-types=point,linestring"]
+
     with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, bufsize=1) as proc:
         if proc.stdout:
             for line in proc.stdout:
-                line = line.lstrip('\x1e').strip()
+                line = line.lstrip("\x1e").strip()
                 if not line:
                     continue
                 try:
@@ -261,7 +272,7 @@ def main() -> int:
                     handler.process_feature(feature)
                 except json.JSONDecodeError:
                     continue
-        
+
         exit_code = proc.wait()
         if exit_code != 0:
             print(f"osmium export failed with exit code {exit_code}", file=sys.stderr)

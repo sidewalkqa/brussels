@@ -14,7 +14,9 @@ from export import (
     undirected_edge_groups,
 )
 from front_contract import assert_layer_contract
-from geo_fixtures import TO_WGS as _TO_WGS, X0 as _X0, Y0 as _Y0
+from geo_fixtures import TO_WGS as _TO_WGS
+from geo_fixtures import X0 as _X0
+from geo_fixtures import Y0 as _Y0
 
 
 def _seg(x1, y1, x2, y2):
@@ -70,7 +72,8 @@ def _scenario():
 
 
 def _features(name):
-    data = json.loads(open(name).read())
+    with open(name) as f:
+        data = json.load(f)
     return [f for f in data["features"] if f.get("geometry")]
 
 
@@ -172,28 +175,31 @@ def test_all_zero_flows(workdir):
     assert _features("flow_edges.geojson") == []
 
 
-@pytest.mark.parametrize("highway, cycleway_nf, foot, expected", [
-    ("cycleway", False, "", "cycleway_foot_yes"),
-    ("cycleway", True, "", "cycleway_no_foot"),
-    ("cycleway", True, "no", "cycleway_no_foot"),
-    ("cycleway", True, "yes", "cycleway_foot_yes"),
-    ("cycleway", True, "designated", "cycleway_foot_yes"),
-    ("cycleway", True, "permissive", "cycleway_foot_yes"),
-    ("footway", False, "", "pedestrian"),
-    ("pedestrian", False, "", "pedestrian"),
-    ("path", False, "", "pedestrian"),
-    ("steps", False, "", "pedestrian"),
-    ("living_street", False, "", "pedestrian"),
-    ("elevator", False, "", "pedestrian"),
-    ("track", False, "", "pedestrian"),
-    ("bridleway", False, "yes", "pedestrian"),
-    ("platform", False, "", "pedestrian"),
-    ("corridor", False, "", "pedestrian"),
-    ("corridor", False, "permissive", "pedestrian"),
-    ("residential", False, "", "road"),
-    ("service", False, "", "road"),
-    ("primary", False, "yes", "road"),
-])
+@pytest.mark.parametrize(
+    "highway, cycleway_nf, foot, expected",
+    [
+        ("cycleway", False, "", "cycleway_foot_yes"),
+        ("cycleway", True, "", "cycleway_no_foot"),
+        ("cycleway", True, "no", "cycleway_no_foot"),
+        ("cycleway", True, "yes", "cycleway_foot_yes"),
+        ("cycleway", True, "designated", "cycleway_foot_yes"),
+        ("cycleway", True, "permissive", "cycleway_foot_yes"),
+        ("footway", False, "", "pedestrian"),
+        ("pedestrian", False, "", "pedestrian"),
+        ("path", False, "", "pedestrian"),
+        ("steps", False, "", "pedestrian"),
+        ("living_street", False, "", "pedestrian"),
+        ("elevator", False, "", "pedestrian"),
+        ("track", False, "", "pedestrian"),
+        ("bridleway", False, "yes", "pedestrian"),
+        ("platform", False, "", "pedestrian"),
+        ("corridor", False, "", "pedestrian"),
+        ("corridor", False, "permissive", "pedestrian"),
+        ("residential", False, "", "road"),
+        ("service", False, "", "road"),
+        ("primary", False, "yes", "road"),
+    ],
+)
 def test_infra_type(highway, cycleway_nf, foot, expected):
     assert _infra_type(highway, cycleway_nf, foot) == expected
 
@@ -242,15 +248,21 @@ def test_network_stats_count_each_physical_segment_once():
         .way(2, 3, _seg(1500, 0, 1750, 0), "cycleway", cycleway_nf=True)
     )
     stats = compute_network_stats(
-        net.groups(), net.edge_highways, net.edge_lengths,
-        net.edge_cycleway_nf, net.edge_foot_tags,
+        net.groups(),
+        net.edge_highways,
+        net.edge_lengths,
+        net.edge_cycleway_nf,
+        net.edge_foot_tags,
     )
 
     assert stats["total_km"] == 1.75
     assert stats["km_by_highway"] == {"footway": 1.0, "primary": 0.5, "cycleway": 0.25}
     assert stats["edges_by_highway"] == {"footway": 1, "primary": 1, "cycleway": 1}
     assert stats["km_by_category"] == {
-        "pedestrian": 1.0, "road": 0.5, "cycleway_no_foot": 0.25, "cycleway_foot_yes": 0.0,
+        "pedestrian": 1.0,
+        "road": 0.5,
+        "cycleway_no_foot": 0.25,
+        "cycleway_foot_yes": 0.0,
     }
 
 
@@ -267,7 +279,7 @@ def _routing_graph(tmp_path, monkeypatch):
         index=node_list,
         crs="EPSG:31370",
     )
-    edges = [
+    edges: list[tuple[tuple[int, int], LineString | None, float, float, str | float, bool, str]] = [
         ((0, 1), _seg(0, 0, 100, 0), 100.0, 100.0, "footway", False, ""),
         ((1, 2), _seg(100, 0, 100, 100), 800.0, 100.0, "primary", False, ""),
         ((2, 3), _seg(100, 100, 0, 100), 180.04, 100.02, "cycleway", True, ""),
@@ -276,10 +288,15 @@ def _routing_graph(tmp_path, monkeypatch):
         ((4, 1), _seg(200, 0, 100, 0), 170.0, 100.0, "cycleway", True, "designated"),
     ]
     export_routing_graph(
-        node_list, nodes_gdf,
-        [e[0] for e in edges], [e[2] for e in edges], [e[3] for e in edges],
-        [e[4] for e in edges], [e[1] for e in edges],
-        [e[5] for e in edges], [e[6] for e in edges],
+        node_list,
+        nodes_gdf,
+        [e[0] for e in edges],
+        [e[2] for e in edges],
+        [e[3] for e in edges],
+        [e[4] for e in edges],
+        [e[1] for e in edges],
+        [e[5] for e in edges],
+        [e[6] for e in edges],
     )
     return json.loads((tmp_path / "graph.json").read_text()), coords
 
@@ -292,7 +309,12 @@ def test_routing_graph_structure(tmp_path, monkeypatch):
     assert [e[:2] for e in data["e"]] == [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [4, 1]]
     assert data["hw"] == sorted(data["hw"])
     assert [data["hw"][e[4]] for e in data["e"]] == [
-        "footway", "primary", "cycleway", "cycleway", "unclassified", "cycleway",
+        "footway",
+        "primary",
+        "cycleway",
+        "cycleway",
+        "unclassified",
+        "cycleway",
     ]
 
 
@@ -372,16 +394,24 @@ def test_forced_segments_are_always_displayed(workdir, monkeypatch, top_pct, min
 def test_routing_graph_platform_and_corridor_are_pedestrian(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     nodes_gdf = gpd.GeoDataFrame(
-        {"x": [_X0, _X0 + 50, _X0 + 100], "y": [_Y0, _Y0, _Y0],
-         "geometry": [Point(_X0, _Y0), Point(_X0 + 50, _Y0), Point(_X0 + 100, _Y0)]},
-        index=[1, 2, 3], crs="EPSG:31370",
+        {
+            "x": [_X0, _X0 + 50, _X0 + 100],
+            "y": [_Y0, _Y0, _Y0],
+            "geometry": [Point(_X0, _Y0), Point(_X0 + 50, _Y0), Point(_X0 + 100, _Y0)],
+        },
+        index=[1, 2, 3],
+        crs="EPSG:31370",
     )
     export_routing_graph(
-        [1, 2, 3], nodes_gdf,
-        [(0, 1), (1, 2)], [80.0, 50.0], [50.0, 50.0],
+        [1, 2, 3],
+        nodes_gdf,
+        [(0, 1), (1, 2)],
+        [80.0, 50.0],
+        [50.0, 50.0],
         ["platform", "corridor"],
         [_seg(0, 0, 50, 0), _seg(50, 0, 100, 0)],
-        [False, False], ["", "permissive"],
+        [False, False],
+        ["", "permissive"],
     )
     data = json.loads((tmp_path / "graph.json").read_text())
     assert [e[5] for e in data["e"]] == [0, 0]
@@ -391,13 +421,20 @@ def _ground_graph(tmp_path, monkeypatch, levels):
     monkeypatch.chdir(tmp_path)
     nodes_gdf = gpd.GeoDataFrame(
         {"x": [_X0, _X0 + 50], "y": [_Y0, _Y0], "geometry": [Point(_X0, _Y0), Point(_X0 + 50, _Y0)]},
-        index=[1, 2], crs="EPSG:31370",
+        index=[1, 2],
+        crs="EPSG:31370",
     )
     n = 6
     export_routing_graph(
-        [1, 2], nodes_gdf,
-        [(0, 1)] * n, [50.0] * n, [50.0] * n, ["footway"] * n,
-        [_seg(0, 0, 50, 0)] * n, [False] * n, [""] * n,
+        [1, 2],
+        nodes_gdf,
+        [(0, 1)] * n,
+        [50.0] * n,
+        [50.0] * n,
+        ["footway"] * n,
+        [_seg(0, 0, 50, 0)] * n,
+        [False] * n,
+        [""] * n,
         **({} if levels is None else {"edge_levels": levels}),
     )
     return json.loads((tmp_path / "graph.json").read_text())

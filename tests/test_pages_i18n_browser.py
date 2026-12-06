@@ -20,27 +20,53 @@ STATS = {
         "km_by_highway": {"footway": 1500.5, "residential": 900.2, "cycleway": 70.4},
     },
     "missing_crossings": {
-        "crossing_nodes_found": 9000, "missing_crossing_way": 300, "missing_crossing_tag": 200,
-        "wrong_crossing_tag": 50, "crossing_continuous": 120, "on_excluded_way": 80,
+        "crossing_nodes_found": 9000,
+        "missing_crossing_way": 300,
+        "missing_crossing_tag": 200,
+        "wrong_crossing_tag": 50,
+        "crossing_continuous": 120,
+        "on_excluded_way": 80,
     },
     "crossing_tags": {
         "nodes": 9000,
-        "crossing": {"uncontrolled": 6000, "traffic_signals": 1200, "unmarked": 1400, "marked": 50, "other": 10, "absent": 340},
+        "crossing": {
+            "uncontrolled": 6000,
+            "traffic_signals": 1200,
+            "unmarked": 1400,
+            "marked": 50,
+            "other": 10,
+            "absent": 340,
+        },
         "markings": {"zebra": 7200, "no": 800, "yes": 20, "other": 5, "absent": 975},
         "signals": {"yes": 1150, "no": 6300, "other": 0, "absent": 1550},
-        "status": {"complete": 7400, "legacy": 1300, "partial": 50, "missing": 250}, "complete_pct": 82.22,
-        "with_crossing": 8660, "with_crossing_pct": 96.22,
-        "with_markings": 8025, "with_markings_pct": 89.17,
-        "with_signals": 7450, "with_signals_pct": 82.78,
+        "status": {"complete": 7400, "legacy": 1300, "partial": 50, "missing": 250},
+        "complete_pct": 82.22,
+        "with_crossing": 8660,
+        "with_crossing_pct": 96.22,
+        "with_markings": 8025,
+        "with_markings_pct": 89.17,
+        "with_signals": 7450,
+        "with_signals_pct": 82.78,
     },
     "od_sampling": {"od_points": 5000},
     "routing": {"avg_distance_m": 1234.5, "routed_trips": 25000, "routing_time_s": 42.3},
     "sidewalk_gaps": {
-        "roads_analysed": 8000, "skipped_no_sidewalk": 1, "both_sides": 5000, "one_side_gap": 2000,
-        "neither_side": 1000, "both_length_km": 800.5, "gap_length_km": 300.2, "neither_length_km": 100.1,
+        "roads_analysed": 8000,
+        "skipped_no_sidewalk": 1,
+        "both_sides": 5000,
+        "one_side_gap": 2000,
+        "neither_side": 1000,
+        "both_length_km": 800.5,
+        "gap_length_km": 300.2,
+        "neither_length_km": 100.1,
         "footway_filter": {
-            "kept": 10000, "kept_sidewalk": 6000, "kept_link": 1000, "kept_crossing": 2000,
-            "kept_traffic_island": 300, "kept_pedestrian": 500, "kept_cycleway_foot": 200,
+            "kept": 10000,
+            "kept_sidewalk": 6000,
+            "kept_link": 1000,
+            "kept_crossing": 2000,
+            "kept_traffic_island": 300,
+            "kept_pedestrian": 500,
+            "kept_cycleway_foot": 200,
         },
     },
     "sidewalk_roads": {
@@ -59,17 +85,41 @@ def _entry(date, kind, step):
         for hw in ("residential", "tertiary", "secondary", "primary")
     }
     return {
-        "date": date, "type": kind,
-        "ped_km": 2000.5 + step, "road_km": 1800.2, "cycleway_km": 70.4 + step,
-        "km_by_highway": {"footway": 1500.5 + step, "pedestrian": 80.1, "steps": 12.3, "cycleway": 70.4,
-                          "residential": 900.2, "tertiary": 300.1, "secondary": 200.4, "primary": 150.2},
-        "footway_ways": 20000 + step, "footway_sidewalk": 9000 + step, "footway_crossing": 6000,
-        "footway_link": 1500, "footway_traffic_island": 300, "footway_other": 100, "footway_no_subtag": 3100,
-        "crossing_nodes": 9000 + step, "crossing_continuous": 120, "crossing_tagged_pct": 70.5 + step / 10,
-        "sidewalk_documented_pct": 60.2 + step / 10, "sidewalk_separate_pct": 30.1, "tactile_paving_pct": 40.3,
-        "footway_surface_pct": 55.5, "footway_smoothness_pct": 20.2,
-        "road_ways": 15000, "road_sidewalk_separate": 4000, "road_sidewalk_yes_or_both": 3000,
-        "road_sidewalk_partial": 1500, "road_sidewalk_no_explicit": 500,
+        "date": date,
+        "type": kind,
+        "ped_km": 2000.5 + step,
+        "road_km": 1800.2,
+        "cycleway_km": 70.4 + step,
+        "km_by_highway": {
+            "footway": 1500.5 + step,
+            "pedestrian": 80.1,
+            "steps": 12.3,
+            "cycleway": 70.4,
+            "residential": 900.2,
+            "tertiary": 300.1,
+            "secondary": 200.4,
+            "primary": 150.2,
+        },
+        "footway_ways": 20000 + step,
+        "footway_sidewalk": 9000 + step,
+        "footway_crossing": 6000,
+        "footway_link": 1500,
+        "footway_traffic_island": 300,
+        "footway_other": 100,
+        "footway_no_subtag": 3100,
+        "crossing_nodes": 9000 + step,
+        "crossing_continuous": 120,
+        "crossing_tagged_pct": 70.5 + step / 10,
+        "sidewalk_documented_pct": 60.2 + step / 10,
+        "sidewalk_separate_pct": 30.1,
+        "tactile_paving_pct": 40.3,
+        "footway_surface_pct": 55.5,
+        "footway_smoothness_pct": 20.2,
+        "road_ways": 15000,
+        "road_sidewalk_separate": 4000,
+        "road_sidewalk_yes_or_both": 3000,
+        "road_sidewalk_partial": 1500,
+        "road_sidewalk_no_explicit": 500,
         "road_sidewalk_by_type": by_type,
         **_crossing_tags(step),
     }
@@ -79,11 +129,19 @@ def _crossing_tags(step):
     if step < 5:
         return {}
     return {
-        "crossing_values": {"uncontrolled": 6000 + step, "traffic_signals": 1200, "unmarked": 1400,
-                            "marked": 50, "other": 10, "absent": 340 - step},
+        "crossing_values": {
+            "uncontrolled": 6000 + step,
+            "traffic_signals": 1200,
+            "unmarked": 1400,
+            "marked": 50,
+            "other": 10,
+            "absent": 340 - step,
+        },
         "crossing_status": {"complete": 7400 + step, "legacy": 1300 - step, "partial": 50, "missing": 250},
         "crossing_complete_pct": 82.2 + step / 100,
-        "crossing_value_pct": 96.2 + step / 100, "crossing_markings_pct": 89.1, "crossing_signals_pct": 82.7,
+        "crossing_value_pct": 96.2 + step / 100,
+        "crossing_markings_pct": 89.1,
+        "crossing_signals_pct": 82.7,
     }
 
 
@@ -147,7 +205,8 @@ def test_page_renders_fully_translated(server, browser, lang, page):
     assert charts
     for shown in [text, *_chart_texts(charts)]:
         assert "{{" not in shown
-        assert not RAW_KEY.search(shown), RAW_KEY.search(shown).group(0)
+        leaked = RAW_KEY.search(shown)
+        assert leaked is None, leaked and leaked.group(0)
         for bad in _BAD_TEXT:
             assert bad not in shown
     if lang == "fr":

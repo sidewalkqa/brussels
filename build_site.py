@@ -4,8 +4,9 @@ import os
 import re
 import shutil
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup, escape
@@ -17,15 +18,30 @@ LANGUAGES_FILE = I18N_DIR / "languages.json"
 SITE_URL = "https://sidewalkqa.github.io/brussels/"
 PAGES = ("index.html", "stats.html", "evolution.html", "about.html")
 STATIC = (
-    "robots.txt", "favicon.svg", "app.css", "style.json",
-    "i18n.js", "lang.js", "html.js", "nav.js", "filters.js", "popups.js", "stats.js", "evolution.js",
+    "robots.txt",
+    "favicon.svg",
+    "app.css",
+    "style.json",
+    "i18n.js",
+    "lang.js",
+    "html.js",
+    "nav.js",
+    "filters.js",
+    "popups.js",
+    "stats.js",
+    "evolution.js",
 )
 STATIC_DIRS = ("map", "edit")
 PACKAGE_JSON = ROOT / "package.json"
 NODE_MODULES = ROOT / "node_modules"
 VENDOR_DIR = "vendor"
 VENDOR = {
-    "maplibre-gl": {"module": "dist/maplibre-gl.mjs", "worker": "dist/maplibre-gl-worker.mjs", "css": "dist/maplibre-gl.css", "license": "LICENSE.txt"},
+    "maplibre-gl": {
+        "module": "dist/maplibre-gl.mjs",
+        "worker": "dist/maplibre-gl-worker.mjs",
+        "css": "dist/maplibre-gl.css",
+        "license": "LICENSE.txt",
+    },
     "pmtiles": {"js": "dist/pmtiles.js"},
     "chart.js": {"js": "dist/chart.umd.js", "license": "LICENSE.md"},
     "osm-api": {"js": "dist/index.min.js", "license": "LICENSE"},
@@ -57,8 +73,18 @@ CSP = {
 }
 CSP_ADDITIONS = {
     "index.html": {
-        "img-src": ["https://pasloin.github.io", "https://geoservices-vector.irisnet.be", "https://geoservices-grid.irisnet.be", "blob:"],
-        "connect-src": ["https://pasloin.github.io", "https://protomaps.github.io", "https://geoservices-vector.irisnet.be", "https://geoservices-grid.irisnet.be"],
+        "img-src": [
+            "https://pasloin.github.io",
+            "https://geoservices-vector.irisnet.be",
+            "https://geoservices-grid.irisnet.be",
+            "blob:",
+        ],
+        "connect-src": [
+            "https://pasloin.github.io",
+            "https://protomaps.github.io",
+            "https://geoservices-vector.irisnet.be",
+            "https://geoservices-grid.irisnet.be",
+        ],
     },
 }
 DEV_API = "https://master.apis.dev.openstreetmap.org"
@@ -69,7 +95,17 @@ DEVTEST_LANG = "fr"
 PROD_PAGE = "index.html"
 PROD_LAND = "land.html"
 PROD_CSP = "index.html+edit"
-EDIT_ENVS = {
+
+
+class EditEnv(TypedDict):
+    page: str
+    stem: NotRequired[str]
+    land: str
+    hosts: tuple[str, ...]
+    csp: str
+
+
+EDIT_ENVS: dict[str, EditEnv] = {
     "dev": {"page": DEVTEST_PAGE, "stem": "devtest", "land": DEVTEST_LAND, "hosts": (DEV_API,), "csp": DEVTEST_PAGE},
     "prod": {"page": PROD_PAGE, "land": PROD_LAND, "hosts": PROD_HOSTS, "csp": PROD_CSP},
 }
@@ -80,9 +116,7 @@ EDIT_ALLOWED_UIDS_VARS = {name: f"BPN_EDIT_ALLOWED_UIDS_{name.upper()}" for name
 SWITCH_ON = {"on", "true", "1", "yes"}
 SWITCH_OFF = {"", "off", "false", "0", "no"}
 UID_TOKEN = re.compile(r"[1-9]\d{0,11}")
-LAND_PAGES = {
-    spec["land"]: {"lang": DEVTEST_LANG, "edit_env": name} for name, spec in EDIT_ENVS.items()
-}
+LAND_PAGES = {spec["land"]: {"lang": DEVTEST_LANG, "edit_env": name} for name, spec in EDIT_ENVS.items()}
 for _env in EDIT_ENVS.values():
     CSP_ADDITIONS[_env["csp"]] = {
         name: [*sources, *(_env["hosts"] if name == "connect-src" else [])]
@@ -199,7 +233,7 @@ def page_dictionary(config, lang, directory=I18N_DIR):
 def pseudo_text(text):
     parts, position = [], 0
     for match in PLACEHOLDER.finditer(text):
-        parts += [text[position:match.start()].translate(PSEUDO_LETTERS), match.group(0)]
+        parts += [text[position : match.start()].translate(PSEUDO_LETTERS), match.group(0)]
         position = match.end()
     parts.append(text[position:].translate(PSEUDO_LETTERS))
     return PSEUDO_OPEN + "".join(parts) + PSEUDO_CLOSE
@@ -227,7 +261,7 @@ def translator(dictionary):
             name = match.group(1)
             if name not in variables:
                 raise KeyError(f"{key}: missing variable {name!r}")
-            parts += [escape(text[position:match.start()]), escape(variables[name])]
+            parts += [escape(text[position : match.start()]), escape(variables[name])]
             position = match.end()
         parts.append(escape(text[position:]))
         return Markup("".join(parts))
@@ -270,14 +304,20 @@ def alternates(config, lang, page, dictionaries):
     for other in published_languages(config):
         conf = config["languages"][other]
         t = translator(dictionaries[other])
-        result.append({
-            "lang": other,
-            "name": conf["name"],
-            "og": conf["og"],
-            "href": page_root(here) + conf["path"] + ("" if page == "index.html" else page),
-            "url": page_url(conf, page),
-            "banner": {"text": str(t("lang.banner.text")), "switch": str(t("lang.banner.switch")), "dismiss": str(t("lang.banner.dismiss"))},
-        })
+        result.append(
+            {
+                "lang": other,
+                "name": conf["name"],
+                "og": conf["og"],
+                "href": page_root(here) + conf["path"] + ("" if page == "index.html" else page),
+                "url": page_url(conf, page),
+                "banner": {
+                    "text": str(t("lang.banner.text")),
+                    "switch": str(t("lang.banner.switch")),
+                    "dismiss": str(t("lang.banner.dismiss")),
+                },
+            }
+        )
     return result
 
 
@@ -304,7 +344,11 @@ def vendor_folder(name, version):
 def vendor_paths(versions=None):
     versions = versions or vendor_versions()
     paths = {
-        name: {kind: f"{vendor_folder(name, versions[name])}/{Path(source).name}" for kind, source in files.items() if kind != "license"}
+        name: {
+            kind: f"{vendor_folder(name, versions[name])}/{Path(source).name}"
+            for kind, source in files.items()
+            if kind != "license"
+        }
         for name, files in VENDOR.items()
     }
     for name, shim in VENDOR_GLOBALS.items():
@@ -325,10 +369,12 @@ def copy_vendor(out, versions=None, modules=NODE_MODULES):
             raise ValueError(f"{name} is not installed: run npm ci before building the site")
         installed = json.loads(manifest.read_text(encoding="utf-8"))
         if installed.get("version") != versions[name]:
-            raise ValueError(f"{name} {installed.get('version')} is installed but package.json pins {versions[name]}: run npm ci")
+            raise ValueError(
+                f"{name} {installed.get('version')} is installed but package.json pins {versions[name]}: run npm ci"
+            )
         target = Path(out) / vendor_folder(name, versions[name])
         target.mkdir(parents=True, exist_ok=True)
-        for kind, source in files.items():
+        for source in files.values():
             shutil.copy2(package / source, target / Path(source).name)
         if name in VENDOR_GLOBALS:
             shim = VENDOR_GLOBALS[name]
@@ -383,7 +429,10 @@ def edit_prod_enabled(environ=None):
 
 
 def edit_access_summary(access):
-    parts = [f"{name} on, {len(spec['uids'])} uid(s)" if spec["restricted"] else f"{name} off" for name, spec in access.items()]
+    parts = [
+        f"{name} on, {len(spec['uids'])} uid(s)" if spec["restricted"] else f"{name} off"
+        for name, spec in access.items()
+    ]
     return "edit allowlist: " + "; ".join(parts)
 
 
@@ -422,11 +471,13 @@ def render_page(lang, page, config=None, env=None, dictionary=None, dictionaries
         x_default=page_url(config["languages"][root_language(config)], page),
         t=translator(dictionary),
         dictionary_json=dictionary_json(dictionary),
-        languages_json=embedded_json({
-            "current": lang,
-            "isRoot": is_root,
-            "languages": [{key: alt[key] for key in ("lang", "name", "href", "banner")} for alt in links],
-        }),
+        languages_json=embedded_json(
+            {
+                "current": lang,
+                "isRoot": is_root,
+                "languages": [{key: alt[key] for key in ("lang", "name", "href", "banner")} for alt in links],
+            }
+        ),
         home="./",
         edit_env="prod" if editing else None,
         edit_access=prod_access if editing else None,
@@ -445,7 +496,12 @@ def devtest_path(lang):
 
 def edit_pages(config, edit_env="dev"):
     return {
-        edit_path(lang, edit_env): {"template": "index.html", "lang": lang, "edit_env": edit_env, "csp": EDIT_ENVS[edit_env]["csp"]}
+        edit_path(lang, edit_env): {
+            "template": "index.html",
+            "lang": lang,
+            "edit_env": edit_env,
+            "csp": EDIT_ENVS[edit_env]["csp"],
+        }
         for lang in published_languages(config)
     }
 
@@ -463,14 +519,20 @@ def edit_alternates(config, pages, dictionaries):
     for path, spec in pages.items():
         conf = config["languages"][spec["lang"]]
         t = translator(dictionaries[spec["lang"]])
-        result.append({
-            "lang": spec["lang"],
-            "name": conf["name"],
-            "og": conf["og"],
-            "href": "./" + path.rsplit("/", 1)[-1],
-            "url": SITE_URL + path,
-            "banner": {"text": str(t("lang.banner.text")), "switch": str(t("lang.banner.switch")), "dismiss": str(t("lang.banner.dismiss"))},
-        })
+        result.append(
+            {
+                "lang": spec["lang"],
+                "name": conf["name"],
+                "og": conf["og"],
+                "href": "./" + path.rsplit("/", 1)[-1],
+                "url": SITE_URL + path,
+                "banner": {
+                    "text": str(t("lang.banner.text")),
+                    "switch": str(t("lang.banner.switch")),
+                    "dismiss": str(t("lang.banner.dismiss")),
+                },
+            }
+        )
     return result
 
 
@@ -498,11 +560,13 @@ def render_edit_page(path, spec, config=None, env=None, dictionary=None, diction
         x_default=SITE_URL + edit_path(root_language(config), spec["edit_env"]),
         t=translator(dictionary),
         dictionary_json=dictionary_json(dictionary),
-        languages_json=embedded_json({
-            "current": lang,
-            "isRoot": False,
-            "languages": [{key: alt[key] for key in ("lang", "name", "href", "banner")} for alt in links],
-        }),
+        languages_json=embedded_json(
+            {
+                "current": lang,
+                "isRoot": False,
+                "languages": [{key: alt[key] for key in ("lang", "name", "href", "banner")} for alt in links],
+            }
+        ),
         home=root + conf["path"],
         edit_env=spec["edit_env"],
         edit_access=access[spec["edit_env"]],
@@ -570,7 +634,9 @@ def sitemap_xml(config, lastmod):
             for other in langs:
                 url = escape(page_url(config["languages"][other], page))
                 lines.append(f'    <xhtml:link rel="alternate" hreflang="{other}" href="{url}"/>')
-            lines.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{escape(page_url(root, page))}"/>')
+            lines.append(
+                f'    <xhtml:link rel="alternate" hreflang="x-default" href="{escape(page_url(root, page))}"/>'
+            )
             lines.append("  </url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
@@ -598,18 +664,24 @@ def build(out, langs=None, lastmod=None, pseudo=False, access=None, edit_prod=No
         target = out / config["languages"][lang]["path"]
         target.mkdir(parents=True, exist_ok=True)
         for page in PAGES:
-            (target / page).write_text(render_page(lang, page, config, env, dictionary, dictionaries, prod_access), encoding="utf-8")
+            (target / page).write_text(
+                render_page(lang, page, config, env, dictionary, dictionaries, prod_access), encoding="utf-8"
+            )
     if pseudo:
         pseudo_config = with_pseudo_language(config)
         dictionary = pseudo_dictionary(page_dictionary(config, config["reference"]))
         target = out / PSEUDO_CONF["path"]
         target.mkdir(parents=True, exist_ok=True)
         for page in PAGES:
-            (target / page).write_text(render_page(PSEUDO_LANG, page, pseudo_config, env, dictionary, dictionaries), encoding="utf-8")
+            (target / page).write_text(
+                render_page(PSEUDO_LANG, page, pseudo_config, env, dictionary, dictionaries), encoding="utf-8"
+            )
         built.append(PSEUDO_LANG)
     for path, spec in all_edit_pages(config).items():
         (out / path).parent.mkdir(parents=True, exist_ok=True)
-        (out / path).write_text(render_edit_page(path, spec, config, env, dictionaries=dictionaries, access=access), encoding="utf-8")
+        (out / path).write_text(
+            render_edit_page(path, spec, config, env, dictionaries=dictionaries, access=access), encoding="utf-8"
+        )
     for path, spec in land_pages(edit_prod).items():
         (out / path).parent.mkdir(parents=True, exist_ok=True)
         (out / path).write_text(render_land_page(path, spec, config, env), encoding="utf-8")
@@ -619,16 +691,22 @@ def build(out, langs=None, lastmod=None, pseudo=False, access=None, edit_prod=No
         shutil.copytree(ROOT / name, out / name, ignore=shutil.ignore_patterns(*STATIC_DIR_IGNORE))
     copy_vendor(out)
     (out / NOT_FOUND).write_text(render_not_found(config, env, dictionaries), encoding="utf-8")
-    write_sitemap(out, config, lastmod or datetime.now(timezone.utc).date().isoformat())
+    write_sitemap(out, config, lastmod or datetime.now(UTC).date().isoformat())
     return built
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Render the static site into an output folder.")
     parser.add_argument("--out", default="_site", help="output folder, wiped before the build")
-    parser.add_argument("--lang", action="append", help="language to build, repeatable; default: every published language")
+    parser.add_argument(
+        "--lang", action="append", help="language to build, repeatable; default: every published language"
+    )
     parser.add_argument("--lastmod", help="sitemap lastmod date (YYYY-MM-DD); default: today in UTC")
-    parser.add_argument("--pseudo", action="store_true", help=f"also render the {PSEUDO_LANG} pseudo-locale in {PSEUDO_CONF['path']}, never published")
+    parser.add_argument(
+        "--pseudo",
+        action="store_true",
+        help=f"also render the {PSEUDO_LANG} pseudo-locale in {PSEUDO_CONF['path']}, never published",
+    )
     args = parser.parse_args(argv)
     try:
         access = edit_access()
@@ -641,7 +719,10 @@ def main(argv=None):
     print(f"[INFO] {edit_access_summary(access)}")
     for name, spec in access.items():
         if spec["restricted"] and not spec["uids"]:
-            print(f"[WARN] {EDIT_ALLOWED_UIDS_VARS[name]} is empty: nobody may send from the {name} editor", file=sys.stderr)
+            print(
+                f"[WARN] {EDIT_ALLOWED_UIDS_VARS[name]} is empty: nobody may send from the {name} editor",
+                file=sys.stderr,
+            )
     print(f"[OK] site rendered in {args.out}: {', '.join(built)}")
     return 0
 

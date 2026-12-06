@@ -73,9 +73,12 @@ def _load_platforms(path: str) -> list:
             continue
         if geom.is_empty:
             continue
-        geoms.append(shapely.transform(
-            geom, lambda xy: np.column_stack(transformer.transform(xy[:, 0], xy[:, 1])),
-        ))
+        geoms.append(
+            shapely.transform(
+                geom,
+                lambda xy: np.column_stack(transformer.transform(xy[:, 0], xy[:, 1])),
+            )
+        )
     return geoms
 
 
@@ -124,7 +127,8 @@ def _contains(interval: tuple[float, float], value: float) -> bool:
 
 
 def _missing_level(
-    end_neighbours: list[str], other_neighbours: list[str],
+    end_neighbours: list[str],
+    other_neighbours: list[str],
     steps_level: tuple[float, float],
 ) -> float | None:
     lo, hi = steps_level
@@ -187,16 +191,14 @@ def find_level_discontinuities(
         u, v = edge_tuples[eid]
         if u == v:
             continue
-        neighbours = {
-            vertex: [g for g in incident[vertex] if g != gi]
-            for vertex in (u, v)
-        }
+        neighbours = {vertex: [g for g in incident[vertex] if g != gi] for vertex in (u, v)}
         for vertex in (u, v):
             if vertex in skip_vertices:
                 continue
             for other in neighbours[vertex]:
                 other_level = _comparable_level(
-                    edge_levels[edge_groups[other][0]], untagged_as_ground,
+                    edge_levels[edge_groups[other][0]],
+                    untagged_as_ground,
                 )
                 if other_level is None or levels_overlap(steps_level, other_level):
                     continue
@@ -294,9 +296,13 @@ def detect_graph_islands(
         if boundary is not None and not shapely.covers(boundary, geom):
             n_outside_boundary += 1
             continue
-        if platform_tree is not None and len(platform_tree.query(
-            geom, predicate="dwithin", distance=ISLAND_PLATFORM_TOLERANCE_M,
-        )):
+        if platform_tree is not None and len(
+            platform_tree.query(
+                geom,
+                predicate="dwithin",
+                distance=ISLAND_PLATFORM_TOLERANCE_M,
+            )
+        ):
             n_platform_linked += 1
             platform_linked_length_m += island_length[comp]
             continue
@@ -315,17 +321,19 @@ def detect_graph_islands(
             unjoined_length_m += length_m
 
         ways = island_ways[comp]
-        rows.append({
-            "geometry": geom,
-            "island_id": island_id,
-            "type": "unjoined" if is_unjoined else "isolated",
-            "gap_m": gap_m,
-            "length_m": round(length_m, 1),
-            "n_segments": len(island_lines[comp]),
-            "n_ways": len(ways),
-            "highways": ", ".join(sorted(island_highways[comp])),
-            "way_ids": ",".join(str(w) for w in ways[:_MAX_WAY_IDS]),
-        })
+        rows.append(
+            {
+                "geometry": geom,
+                "island_id": island_id,
+                "type": "unjoined" if is_unjoined else "isolated",
+                "gap_m": gap_m,
+                "length_m": round(length_m, 1),
+                "n_segments": len(island_lines[comp]),
+                "n_ways": len(ways),
+                "highways": ", ".join(sorted(island_highways[comp])),
+                "way_ids": ",".join(str(w) for w in ways[:_MAX_WAY_IDS]),
+            }
+        )
 
     n_islands = len(rows)
 
@@ -333,7 +341,11 @@ def detect_graph_islands(
     level_length_m = 0.0
     if edge_levels:
         for vertex, groups, missing in find_level_discontinuities(
-            edge_groups, edge_tuples, edge_highways, edge_levels, elevator_vertices,
+            edge_groups,
+            edge_tuples,
+            edge_highways,
+            edge_levels,
+            elevator_vertices,
         ):
             lines, ways, highways, values = [], [], set(), []
             length_m = 0.0
@@ -361,42 +373,48 @@ def detect_graph_islands(
                     node_id = int(node_list[vertex])
                 except (TypeError, ValueError):
                     node_id = 0
-            rows.append({
-                "geometry": MultiLineString(lines),
-                "island_id": island_id,
-                "type": "level",
-                "gap_m": -1.0,
-                "length_m": round(length_m, 1),
-                "n_segments": len(lines),
-                "n_ways": len(ways),
-                "highways": ", ".join(sorted(highways)),
-                "way_ids": ",".join(str(w) for w in ways[:_MAX_WAY_IDS]),
-                "level_values": LEVEL_VALUES_SEPARATOR.join(values[:1] if missing is not None else values),
-                "level_missing": _fmt_level(missing) if missing is not None else "",
-                "node_id": node_id,
-            })
+            rows.append(
+                {
+                    "geometry": MultiLineString(lines),
+                    "island_id": island_id,
+                    "type": "level",
+                    "gap_m": -1.0,
+                    "length_m": round(length_m, 1),
+                    "n_segments": len(lines),
+                    "n_ways": len(ways),
+                    "highways": ", ".join(sorted(highways)),
+                    "way_ids": ",".join(str(w) for w in ways[:_MAX_WAY_IDS]),
+                    "level_values": LEVEL_VALUES_SEPARATOR.join(values[:1] if missing is not None else values),
+                    "level_missing": _fmt_level(missing) if missing is not None else "",
+                    "node_id": node_id,
+                }
+            )
 
     _write_output(rows, output_path)
 
     n_connected_vertices = n_vertices - n_isolated_vertices
-    main_share_pct = (
-        round(n_main_vertices / n_connected_vertices * 100, 2)
-        if n_connected_vertices else 0
+    main_share_pct = round(n_main_vertices / n_connected_vertices * 100, 2) if n_connected_vertices else 0
+    print(
+        f"  Vertices: {n_vertices} | main network: {n_main_vertices} "
+        f"({main_share_pct:.1f} % of vertices with edges) | "
+        f"isolated vertices (no edge): {n_isolated_vertices}"
     )
-    print(f"  Vertices: {n_vertices} | main network: {n_main_vertices} "
-          f"({main_share_pct:.1f} % of vertices with edges) | "
-          f"isolated vertices (no edge): {n_isolated_vertices}")
-    print(f"  Linked to a public_transport=platform (not flagged): "
-          f"{n_platform_linked} ({platform_linked_length_m / 1000:.1f} km), "
-          f"platforms loaded: {len(platform_geoms)}")
-    print(f"  Islands not entirely inside the analysis boundary (not flagged): "
-          f"{n_outside_boundary}")
-    print(f"  Islands: {n_islands} ({total_length_m / 1000:.1f} km) | "
-          f"unjoined (gap ≤ {ISLAND_UNJOINED_GAP_M} m): {n_unjoined} | "
-          f"isolated: {n_islands - n_unjoined}")
-    print(f"  Level discontinuities (steps level=* incompatible with a connected way, "
-          f"untagged as ground: {LEVEL_UNTAGGED_AS_GROUND}): "
-          f"{n_level} | elevator nodes skipped: {len(elevator_vertices)}")
+    print(
+        f"  Linked to a public_transport=platform (not flagged): "
+        f"{n_platform_linked} ({platform_linked_length_m / 1000:.1f} km), "
+        f"platforms loaded: {len(platform_geoms)}"
+    )
+    print(f"  Islands not entirely inside the analysis boundary (not flagged): {n_outside_boundary}")
+    print(
+        f"  Islands: {n_islands} ({total_length_m / 1000:.1f} km) | "
+        f"unjoined (gap ≤ {ISLAND_UNJOINED_GAP_M} m): {n_unjoined} | "
+        f"isolated: {n_islands - n_unjoined}"
+    )
+    print(
+        f"  Level discontinuities (steps level=* incompatible with a connected way, "
+        f"untagged as ground: {LEVEL_UNTAGGED_AS_GROUND}): "
+        f"{n_level} | elevator nodes skipped: {len(elevator_vertices)}"
+    )
 
     stats = {
         "main_component_vertices": n_main_vertices,

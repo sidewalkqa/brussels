@@ -20,12 +20,14 @@ def step(label: str):
     finally:
         _depth[0] -= 1
         elapsed = time.time() - t0
-        _results.append({
-            "label": label,
-            "depth": depth,
-            "start": t0,
-            "elapsed": elapsed,
-        })
+        _results.append(
+            {
+                "label": label,
+                "depth": depth,
+                "start": t0,
+                "elapsed": elapsed,
+            }
+        )
         tail = "✓" if depth == 0 else "·"
         print(f"{indent}{tail} {label}: {elapsed:.2f}s")
 
@@ -33,12 +35,14 @@ def step(label: str):
 def record(label: str, elapsed: float, depth: int | None = None) -> None:
     if depth is None:
         depth = _depth[0]
-    _results.append({
-        "label": label,
-        "depth": depth,
-        "start": time.time() - elapsed,
-        "elapsed": elapsed,
-    })
+    _results.append(
+        {
+            "label": label,
+            "depth": depth,
+            "start": time.time() - elapsed,
+            "elapsed": elapsed,
+        }
+    )
     indent = "  " * depth
     print(f"{indent}· {label} (cumulative): {elapsed:.2f}s")
 

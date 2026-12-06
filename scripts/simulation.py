@@ -20,8 +20,9 @@ class SimulationResult(NamedTuple):
 
 
 def drop_unsnapped(
-    snapped: list[int], *columns: list,
-) -> tuple[list[int], ...]:
+    snapped: list[int],
+    *columns: list,
+) -> tuple[list, ...]:
     keep = [i for i, s in enumerate(snapped) if s >= 0]
     return tuple([col[i] for i in keep] for col in (snapped, *columns))
 
@@ -37,15 +38,21 @@ def simulate_flows(
 ) -> SimulationResult:
     with step("snap_to_graph"):
         snapped, snap_stats = snap_to_graph(
-            od_points, gb.node_list, gb.nodes_gdf,
-            gb.edges.tuples, gb.edges.geoms,
+            od_points,
+            gb.node_list,
+            gb.nodes_gdf,
+            gb.edges.tuples,
+            gb.edges.geoms,
             vertex_mask=main_mask,
             max_snap_m=max_snap_m,
             edge_snappable=[is_ground_level(lv) for lv in gb.edges.levels],
         )
 
     snapped, od_points, od_streets, od_sides = drop_unsnapped(
-        snapped, od_points, od_streets, od_sides,
+        snapped,
+        od_points,
+        od_streets,
+        od_sides,
     )
 
     od_sampling_stats = {
@@ -65,8 +72,10 @@ def simulate_flows(
         flow_stats = export_flow_layers(
             routing.flow_arr,
             edge_groups,
-            gb.edges.highways, gb.edges.geoms,
-            gb.edges.lengths, gb.edges.cycleway_nf,
+            gb.edges.highways,
+            gb.edges.geoms,
+            gb.edges.lengths,
+            gb.edges.cycleway_nf,
             gb.edges.foot_tags,
         )
 

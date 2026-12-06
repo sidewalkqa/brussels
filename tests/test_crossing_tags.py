@@ -9,30 +9,36 @@ from crossing_tags import ABSENT, OTHER, CrossingTagCounter, bucket, history_fie
 from geo_fixtures import X0, Y0, lambert_line, lambert_point, write_features
 
 
-@pytest.mark.parametrize(("value", "expected"), [
-    ("uncontrolled", "uncontrolled"),
-    (" Traffic_Signals ", "traffic_signals"),
-    ("zebra", OTHER),
-    ("", ABSENT),
-    (None, ABSENT),
-    (float("nan"), ABSENT),
-])
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("uncontrolled", "uncontrolled"),
+        (" Traffic_Signals ", "traffic_signals"),
+        ("zebra", OTHER),
+        ("", ABSENT),
+        (None, ABSENT),
+        (float("nan"), ABSENT),
+    ],
+)
 def test_bucket(value, expected):
     assert bucket(value, ("uncontrolled", "traffic_signals")) == expected
 
 
-@pytest.mark.parametrize(("tags", "expected"), [
-    ({"crossing:markings": "zebra", "crossing:signals": "no"}, "complete"),
-    ({"crossing": "uncontrolled", "crossing:markings": "zebra", "crossing:signals": "no"}, "complete"),
-    ({"crossing": "no"}, "complete"),
-    ({"crossing": "informal", "crossing:markings": "no"}, "complete"),
-    ({"crossing": "unmarked"}, "legacy"),
-    ({"crossing": "traffic_signals", "crossing:markings": "zebra"}, "legacy"),
-    ({"crossing:markings": "zebra"}, "partial"),
-    ({"crossing:signals": "yes"}, "partial"),
-    ({}, "missing"),
-    ({"crossing": "", "crossing:markings": None, "crossing:signals": float("nan")}, "missing"),
-])
+@pytest.mark.parametrize(
+    ("tags", "expected"),
+    [
+        ({"crossing:markings": "zebra", "crossing:signals": "no"}, "complete"),
+        ({"crossing": "uncontrolled", "crossing:markings": "zebra", "crossing:signals": "no"}, "complete"),
+        ({"crossing": "no"}, "complete"),
+        ({"crossing": "informal", "crossing:markings": "no"}, "complete"),
+        ({"crossing": "unmarked"}, "legacy"),
+        ({"crossing": "traffic_signals", "crossing:markings": "zebra"}, "legacy"),
+        ({"crossing:markings": "zebra"}, "partial"),
+        ({"crossing:signals": "yes"}, "partial"),
+        ({}, "missing"),
+        ({"crossing": "", "crossing:markings": None, "crossing:signals": float("nan")}, "missing"),
+    ],
+)
 def test_status(tags, expected):
     assert status(tags) == expected
 
@@ -78,15 +84,34 @@ def test_history_fields_are_flat_and_prefixed():
 
 
 def _write_highways(tmp_path):
-    return write_features(tmp_path / "highways.geojson", [
-        lambert_point(0, 0, {"highway": "crossing", "crossing": "uncontrolled",
-                             "crossing:markings": "zebra", "crossing:signals": "no"}),
-        lambert_point(10, 0, {"highway": "crossing", "crossing": "traffic_signals",
-                              "crossing:markings": "zebra", "crossing:signals": "yes"}),
-        lambert_point(500, 0, {"highway": "crossing", "crossing": "unmarked"}),
-        lambert_point(20, 0, {"highway": "traffic_signals", "crossing": "uncontrolled"}),
-        lambert_line([(0, 0), (0, 20)], {"highway": "footway", "footway": "crossing", "crossing": "marked"}),
-    ])
+    return write_features(
+        tmp_path / "highways.geojson",
+        [
+            lambert_point(
+                0,
+                0,
+                {
+                    "highway": "crossing",
+                    "crossing": "uncontrolled",
+                    "crossing:markings": "zebra",
+                    "crossing:signals": "no",
+                },
+            ),
+            lambert_point(
+                10,
+                0,
+                {
+                    "highway": "crossing",
+                    "crossing": "traffic_signals",
+                    "crossing:markings": "zebra",
+                    "crossing:signals": "yes",
+                },
+            ),
+            lambert_point(500, 0, {"highway": "crossing", "crossing": "unmarked"}),
+            lambert_point(20, 0, {"highway": "traffic_signals", "crossing": "uncontrolled"}),
+            lambert_line([(0, 0), (0, 20)], {"highway": "footway", "footway": "crossing", "crossing": "marked"}),
+        ],
+    )
 
 
 def test_daily_stats_without_boundary(tmp_path):

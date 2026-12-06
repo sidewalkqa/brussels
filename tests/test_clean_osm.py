@@ -40,9 +40,7 @@ def cleaned_root(tmp_path):
 
 def test_way_is_split_at_blocked_gate(cleaned_root):
     ways = cleaned_root.findall("way")
-    segments = sorted(
-        [nd.get("ref") for nd in way.findall("nd")] for way in ways
-    )
+    segments = sorted([nd.get("ref") for nd in way.findall("nd")] for way in ways)
     assert segments == [["1", "2"], ["4", "5"]]
     for seg in segments:
         assert "3" not in seg
@@ -92,21 +90,21 @@ def _clean(tmp_path, ways_xml):
     src.write_text(osm)
     clean_osm(str(src), str(dst))
     root = ET.parse(dst).getroot()
-    return {
-        way.get("id"): [(t.get("k"), t.get("v")) for t in way.findall("tag")]
-        for way in root.findall("way")
-    }
+    return {way.get("id"): [(t.get("k"), t.get("v")) for t in way.findall("tag")] for way in root.findall("way")}
 
 
 def _highways(tags):
     return [v for k, v in tags if k == "highway"]
 
 
-@pytest.mark.parametrize("tags", [
-    [("railway", "platform")],
-    [("public_transport", "platform")],
-    [("railway", "platform"), ("public_transport", "platform"), ("area", "yes")],
-])
+@pytest.mark.parametrize(
+    "tags",
+    [
+        [("railway", "platform")],
+        [("public_transport", "platform")],
+        [("railway", "platform"), ("public_transport", "platform"), ("area", "yes")],
+    ],
+)
 def test_platform_without_highway_gets_highway_platform(tmp_path, tags):
     tag_xml = "".join(f'<tag k="{k}" v="{v}"/>' for k, v in tags)
     ways = _clean(tmp_path, f'<way id="10"><nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="1"/>{tag_xml}</way>')
@@ -117,19 +115,25 @@ def test_platform_without_highway_gets_highway_platform(tmp_path, tags):
 
 @pytest.mark.parametrize("highway", ["platform", "footway", "pedestrian"])
 def test_platform_with_existing_highway_is_left_alone(tmp_path, highway):
-    ways = _clean(tmp_path, (
-        f'<way id="10"><nd ref="1"/><nd ref="2"/>'
-        f'<tag k="highway" v="{highway}"/><tag k="railway" v="platform"/></way>'
-    ))
+    ways = _clean(
+        tmp_path,
+        (
+            f'<way id="10"><nd ref="1"/><nd ref="2"/>'
+            f'<tag k="highway" v="{highway}"/><tag k="railway" v="platform"/></way>'
+        ),
+    )
     assert _highways(ways["10"]) == [highway]
 
 
-@pytest.mark.parametrize("tags", [
-    [("railway", "rail")],
-    [("public_transport", "stop_position")],
-    [("railway", "platform_edge")],
-    [("building", "train_station")],
-])
+@pytest.mark.parametrize(
+    "tags",
+    [
+        [("railway", "rail")],
+        [("public_transport", "stop_position")],
+        [("railway", "platform_edge")],
+        [("building", "train_station")],
+    ],
+)
 def test_other_ways_are_not_turned_into_platforms(tmp_path, tags):
     tag_xml = "".join(f'<tag k="{k}" v="{v}"/>' for k, v in tags)
     ways = _clean(tmp_path, f'<way id="10"><nd ref="1"/><nd ref="2"/>{tag_xml}</way>')
@@ -200,8 +204,8 @@ def square_paths(tmp_path):
 
 def test_pedestrian_area_is_removed(square_paths):
     root = ET.parse(square_paths).getroot()
-    assert sorted(w.get("id") for w in root.findall("way")) == ["21", "22"]
-    assert sorted(n.get("id") for n in root.findall("node")) == ["1", "3", "5", "6"]
+    assert sorted(w.attrib["id"] for w in root.findall("way")) == ["21", "22"]
+    assert sorted(n.attrib["id"] for n in root.findall("node")) == ["1", "3", "5", "6"]
 
 
 def test_pedestrian_area_breaks_connectivity(square_paths):

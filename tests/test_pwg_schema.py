@@ -13,8 +13,10 @@ from pwg_schema_fetch import (
     PwgStructureError,
     _expand_key,
     dump_yaml,
-    main as fetch_main,
     parse_schema_html,
+)
+from pwg_schema_fetch import (
+    main as fetch_main,
 )
 
 FIXTURE = Path(__file__).parent / "fixtures" / "pwg_schema.html"
@@ -36,15 +38,24 @@ def _criterion(schema, crit_id):
 
 def test_only_guideline_sections_are_features(schema):
     assert list(schema["features"]) == [
-        "sidewalks", "crossings", "curbs", "islands", "access_aisles", "roadways",
+        "sidewalks",
+        "crossings",
+        "curbs",
+        "islands",
+        "access_aisles",
+        "roadways",
     ]
 
 
 def test_criteria_count(schema):
     counts = {slug: len(f["criteria"]) for slug, f in schema["features"].items()}
     assert counts == {
-        "sidewalks": 7, "crossings": 15, "curbs": 4,
-        "islands": 7, "access_aisles": 8, "roadways": 2,
+        "sidewalks": 7,
+        "crossings": 15,
+        "curbs": 4,
+        "islands": 7,
+        "access_aisles": 8,
+        "roadways": 2,
     }
 
 
@@ -244,12 +255,7 @@ def test_override_tier_values_and_disable(schema):
 
 
 def test_yaml_booleans_are_coerced_to_osm_values(schema):
-    overrides = yaml.safe_load(
-        "criteria:\n"
-        "  sidewalks.lit:\n"
-        "    values: [yes, no, limited]\n"
-        "    reason: test\n"
-    )
+    overrides = yaml.safe_load("criteria:\n  sidewalks.lit:\n    values: [yes, no, limited]\n    reason: test\n")
     crit = _by_id(merge_criteria(schema, overrides))["sidewalks.lit"]
     assert crit.values == ("yes", "no", "limited")
 
@@ -264,15 +270,17 @@ def test_disable_whole_feature(schema):
 
 def test_add_local_criterion(schema):
     overrides = {
-        "add": [{
-            "id": "local.crossings.continuous",
-            "feature": "crossings",
-            "keys": ["crossing:continuous"],
-            "elements": ["way"],
-            "tier": "silver",
-            "values": [True, False],
-            "reason": "traversées continues fréquentes à Bruxelles",
-        }],
+        "add": [
+            {
+                "id": "local.crossings.continuous",
+                "feature": "crossings",
+                "keys": ["crossing:continuous"],
+                "elements": ["way"],
+                "tier": "silver",
+                "values": [True, False],
+                "reason": "traversées continues fréquentes à Bruxelles",
+            }
+        ],
     }
     crit = _by_id(merge_criteria(schema, overrides))["local.crossings.continuous"]
     assert crit.origin == "local"
@@ -280,17 +288,23 @@ def test_add_local_criterion(schema):
     assert crit.levels["silver"]["values"] == ["yes", "no"]
 
 
-@pytest.mark.parametrize("overrides, message", [
-    ({"criteria": {"sidewalks.nope": {"tier": "gold", "reason": "x"}}}, "n'existe pas"),
-    ({"criteria": {"sidewalks.lit": {"tier": "gold"}}}, "reason"),
-    ({"criteria": {"sidewalks.lit": {"tier": "platinum", "reason": "x"}}}, "invalide"),
-    ({"criteria": {"sidewalks.lit": {"tierr": "gold", "reason": "x"}}}, "inconnu"),
-    ({"criteria": {"sidewalks.lit": {"enabled": "no", "reason": "x"}}}, "booléen"),
-    ({"features": {"ramps": {"enabled": False, "reason": "x"}}}, "inconnue"),
-    ({"add": [{"id": "sidewalks.lit", "feature": "f", "keys": ["k"], "tier": "gold", "reason": "x"}]}, "existe déjà"),
-    ({"add": [{"id": "local.x", "feature": "f", "tier": "gold", "reason": "x"}]}, "manquant"),
-    ({"unexpected": {}}, "inconnu"),
-])
+@pytest.mark.parametrize(
+    "overrides, message",
+    [
+        ({"criteria": {"sidewalks.nope": {"tier": "gold", "reason": "x"}}}, "n'existe pas"),
+        ({"criteria": {"sidewalks.lit": {"tier": "gold"}}}, "reason"),
+        ({"criteria": {"sidewalks.lit": {"tier": "platinum", "reason": "x"}}}, "invalide"),
+        ({"criteria": {"sidewalks.lit": {"tierr": "gold", "reason": "x"}}}, "inconnu"),
+        ({"criteria": {"sidewalks.lit": {"enabled": "no", "reason": "x"}}}, "booléen"),
+        ({"features": {"ramps": {"enabled": False, "reason": "x"}}}, "inconnue"),
+        (
+            {"add": [{"id": "sidewalks.lit", "feature": "f", "keys": ["k"], "tier": "gold", "reason": "x"}]},
+            "existe déjà",
+        ),
+        ({"add": [{"id": "local.x", "feature": "f", "tier": "gold", "reason": "x"}]}, "manquant"),
+        ({"unexpected": {}}, "inconnu"),
+    ],
+)
 def test_invalid_overrides(schema, overrides, message):
     with pytest.raises(PwgConfigError, match=message):
         merge_criteria(schema, overrides)

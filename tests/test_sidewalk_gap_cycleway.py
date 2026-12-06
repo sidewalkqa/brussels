@@ -5,7 +5,9 @@ import pytest
 from shapely.geometry import LineString
 
 from front_contract import assert_layer_contract
-from geo_fixtures import TO_WGS as _TO_WGS84, X0 as _X0, Y0 as _Y0
+from geo_fixtures import TO_WGS as _TO_WGS84
+from geo_fixtures import X0 as _X0
+from geo_fixtures import Y0 as _Y0
 from sidewalk_gap import _foot_cycleway_mask, _load_foot_cycleways, detect_sidewalk_gaps
 
 
@@ -33,17 +35,20 @@ def _hline(dy, length=100.0):
     return [(_X0, _Y0 + dy), (_X0 + length, _Y0 + dy)]
 
 
-@pytest.mark.parametrize("highway, foot, kept", [
-    ("cycleway", "yes", True),
-    ("cycleway", "designated", True),
-    ("cycleway", "permissive", True),
-    ("cycleway", "YES", True),
-    ("cycleway", "no", False),
-    ("cycleway", "", False),
-    ("cycleway", None, False),
-    ("footway", "yes", False),
-    ("path", "designated", False),
-])
+@pytest.mark.parametrize(
+    "highway, foot, kept",
+    [
+        ("cycleway", "yes", True),
+        ("cycleway", "designated", True),
+        ("cycleway", "permissive", True),
+        ("cycleway", "YES", True),
+        ("cycleway", "no", False),
+        ("cycleway", "", False),
+        ("cycleway", None, False),
+        ("footway", "yes", False),
+        ("path", "designated", False),
+    ],
+)
 def test_foot_cycleway_mask(highway, foot, kept):
     gdf = gpd.GeoDataFrame(
         [{"highway": highway, "foot": foot, "geometry": LineString(_hline(0))}],
@@ -71,11 +76,14 @@ def test_load_foot_cycleways_none():
 
 
 def test_load_foot_cycleways_filters(tmp_path):
-    path = _write_geojson(tmp_path / "cw.geojson", [
-        (_hline(7), {"highway": "cycleway", "foot": "yes"}),
-        (_hline(-7), {"highway": "cycleway", "foot": "no"}),
-        (_hline(14), {"highway": "cycleway"}),
-    ])
+    path = _write_geojson(
+        tmp_path / "cw.geojson",
+        [
+            (_hline(7), {"highway": "cycleway", "foot": "yes"}),
+            (_hline(-7), {"highway": "cycleway", "foot": "no"}),
+            (_hline(14), {"highway": "cycleway"}),
+        ],
+    )
     geoms, stats = _load_foot_cycleways(path)
     assert len(geoms) == 1
     assert stats == {"raw": 3, "kept": 1}
@@ -84,21 +92,30 @@ def test_load_foot_cycleways_filters(tmp_path):
 @pytest.fixture
 def street(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    roads = _write_geojson(tmp_path / "roads.geojson", [
-        (_hline(0), {"highway": "residential", "name": "Rue Test"}),
-    ])
-    footways = _write_geojson(tmp_path / "footways.geojson", [
-        (_hline(7), {"highway": "footway", "footway": "sidewalk"}),
-    ])
+    roads = _write_geojson(
+        tmp_path / "roads.geojson",
+        [
+            (_hline(0), {"highway": "residential", "name": "Rue Test"}),
+        ],
+    )
+    footways = _write_geojson(
+        tmp_path / "footways.geojson",
+        [
+            (_hline(7), {"highway": "footway", "footway": "sidewalk"}),
+        ],
+    )
     return tmp_path, roads, footways
 
 
-@pytest.mark.parametrize("foot, expected_gap", [
-    ("yes", 0),
-    ("designated", 0),
-    ("no", 1),
-    (None, 1),
-])
+@pytest.mark.parametrize(
+    "foot, expected_gap",
+    [
+        ("yes", 0),
+        ("designated", 0),
+        ("no", 1),
+        (None, 1),
+    ],
+)
 def test_cycleway_on_other_side(street, foot, expected_gap):
     tmp_path, roads, footways = street
     props = {"highway": "cycleway"}
@@ -122,13 +139,19 @@ def test_without_cycleway_file_keeps_previous_behaviour(street):
 
 def test_foot_cycleway_both_sides_counts_as_covered(street):
     tmp_path, roads, _ = street
-    footways = _write_geojson(tmp_path / "empty_fw.geojson", [
-        (_hline(30), {"highway": "footway", "footway": "sidewalk"}),
-    ])
-    cycleways = _write_geojson(tmp_path / "cycleways.geojson", [
-        (_hline(7), {"highway": "cycleway", "foot": "yes"}),
-        (_hline(-7), {"highway": "cycleway", "foot": "designated"}),
-    ])
+    footways = _write_geojson(
+        tmp_path / "empty_fw.geojson",
+        [
+            (_hline(30), {"highway": "footway", "footway": "sidewalk"}),
+        ],
+    )
+    cycleways = _write_geojson(
+        tmp_path / "cycleways.geojson",
+        [
+            (_hline(7), {"highway": "cycleway", "foot": "yes"}),
+            (_hline(-7), {"highway": "cycleway", "foot": "designated"}),
+        ],
+    )
     stats = detect_sidewalk_gaps(roads, footways, cycleways)
     assert stats["both_sides"] == 1
     assert stats["one_side_gap"] == 0
@@ -136,9 +159,12 @@ def test_foot_cycleway_both_sides_counts_as_covered(street):
 
 def test_gap_layer_empty_when_cycleway_fills_side(street):
     tmp_path, roads, footways = street
-    cycleways = _write_geojson(tmp_path / "cycleways.geojson", [
-        (_hline(-7), {"highway": "cycleway", "foot": "yes"}),
-    ])
+    cycleways = _write_geojson(
+        tmp_path / "cycleways.geojson",
+        [
+            (_hline(-7), {"highway": "cycleway", "foot": "yes"}),
+        ],
+    )
     detect_sidewalk_gaps(roads, footways, cycleways)
     gaps = gpd.read_file(tmp_path / "sidewalk_gaps.geojson")
     assert gaps.geometry.dropna().empty
@@ -146,18 +172,25 @@ def test_gap_layer_empty_when_cycleway_fills_side(street):
 
 def test_sidewalk_tags_drive_skip_and_separate_candidates(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    roads = _write_geojson(tmp_path / "roads.geojson", [
-        (_hline(0), {"highway": "residential", "name": "Sans tag"}),
-        (_hline(100), {"highway": "residential", "sidewalk": "no"}),
-        (_hline(200), {"highway": "residential", "sidewalk": "left"}),
-        (_hline(300), {"highway": "residential", "sidewalk": "none"}),
-        (_hline(400), {"highway": "residential", "sidewalk:both": "separate"}),
-        (_hline(500), {"highway": "residential", "sidewalk": "both", "sidewalk:right": "no"}),
-    ])
-    footways = _write_geojson(tmp_path / "footways.geojson", [
-        (_hline(dy), {"highway": "footway", "footway": "sidewalk"})
-        for base in (0, 400) for dy in (base - 7, base + 7)
-    ])
+    roads = _write_geojson(
+        tmp_path / "roads.geojson",
+        [
+            (_hline(0), {"highway": "residential", "name": "Sans tag"}),
+            (_hline(100), {"highway": "residential", "sidewalk": "no"}),
+            (_hline(200), {"highway": "residential", "sidewalk": "left"}),
+            (_hline(300), {"highway": "residential", "sidewalk": "none"}),
+            (_hline(400), {"highway": "residential", "sidewalk:both": "separate"}),
+            (_hline(500), {"highway": "residential", "sidewalk": "both", "sidewalk:right": "no"}),
+        ],
+    )
+    footways = _write_geojson(
+        tmp_path / "footways.geojson",
+        [
+            (_hline(dy), {"highway": "footway", "footway": "sidewalk"})
+            for base in (0, 400)
+            for dy in (base - 7, base + 7)
+        ],
+    )
 
     stats = detect_sidewalk_gaps(roads, footways)
 
@@ -176,13 +209,19 @@ def test_sidewalk_tags_drive_skip_and_separate_candidates(tmp_path, monkeypatch)
 
 def test_gap_layer_matches_front_contract(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    roads = _write_geojson(tmp_path / "roads.geojson", [
-        (_hline(0), {"highway": "residential", "name": "Rue Sans Trottoir"}),
-        (_hline(100), {"highway": "residential", "name": "Rue Un Côté"}),
-    ])
-    footways = _write_geojson(tmp_path / "footways.geojson", [
-        (_hline(107), {"highway": "footway", "footway": "sidewalk"}),
-    ])
+    roads = _write_geojson(
+        tmp_path / "roads.geojson",
+        [
+            (_hline(0), {"highway": "residential", "name": "Rue Sans Trottoir"}),
+            (_hline(100), {"highway": "residential", "name": "Rue Un Côté"}),
+        ],
+    )
+    footways = _write_geojson(
+        tmp_path / "footways.geojson",
+        [
+            (_hline(107), {"highway": "footway", "footway": "sidewalk"}),
+        ],
+    )
     detect_sidewalk_gaps(roads, footways)
     features = assert_layer_contract(tmp_path / "sidewalk_gaps.geojson", "sidewalk_gaps")
     assert [f["properties"]["name"] for f in features] == ["rue un côté"]

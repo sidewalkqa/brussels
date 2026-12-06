@@ -1,7 +1,7 @@
 import json
 import re
-from pathlib import Path
 from html import unescape as html_unescape
+from pathlib import Path
 
 import pytest
 from markupsafe import Markup
@@ -40,25 +40,67 @@ def test_languages_config_is_valid():
     assert build_site.published_languages(config) == ["en", "fr"]
 
 
-@pytest.mark.parametrize("config, message", [
-    ({"reference": "en", "timeZone": "Europe/Brussels", "languages": {
-        "fr": {"path": "", "locale": "fr-BE", "og": "fr_BE", "name": "Français", "published": True}}},
-     "reference language"),
-    ({"reference": "fr", "timeZone": "Europe/Brussels", "languages": {
-        "fr": {"path": "", "locale": "fr-BE", "og": "fr_BE", "name": "Français", "published": True},
-        "en": {"path": "", "locale": "en-GB", "og": "en_GB", "name": "English", "published": True}}},
-     "same path"),
-    ({"reference": "fr", "timeZone": "Europe/Brussels", "languages": {
-        "fr": {"path": "fr/", "locale": "fr-BE", "og": "fr_BE", "name": "Français", "published": True}}},
-     "root"),
-    ({"reference": "fr", "timeZone": "Europe/Brussels", "languages": {
-        "fr": {"path": "", "locale": "fr-BE", "og": "fr_BE", "name": "Français", "published": True},
-        "nl": {"path": "nederlands/", "locale": "nl-BE", "og": "nl_BE", "name": "Nederlands", "published": False}}},
-     "invalid path"),
-    ({"reference": "fr", "timeZone": "Europe/Brussels", "languages": {
-        "fr": {"path": "", "locale": "fr-BE", "name": "Français", "published": True}}},
-     "missing og"),
-])
+@pytest.mark.parametrize(
+    "config, message",
+    [
+        (
+            {
+                "reference": "en",
+                "timeZone": "Europe/Brussels",
+                "languages": {
+                    "fr": {"path": "", "locale": "fr-BE", "og": "fr_BE", "name": "Français", "published": True}
+                },
+            },
+            "reference language",
+        ),
+        (
+            {
+                "reference": "fr",
+                "timeZone": "Europe/Brussels",
+                "languages": {
+                    "fr": {"path": "", "locale": "fr-BE", "og": "fr_BE", "name": "Français", "published": True},
+                    "en": {"path": "", "locale": "en-GB", "og": "en_GB", "name": "English", "published": True},
+                },
+            },
+            "same path",
+        ),
+        (
+            {
+                "reference": "fr",
+                "timeZone": "Europe/Brussels",
+                "languages": {
+                    "fr": {"path": "fr/", "locale": "fr-BE", "og": "fr_BE", "name": "Français", "published": True}
+                },
+            },
+            "root",
+        ),
+        (
+            {
+                "reference": "fr",
+                "timeZone": "Europe/Brussels",
+                "languages": {
+                    "fr": {"path": "", "locale": "fr-BE", "og": "fr_BE", "name": "Français", "published": True},
+                    "nl": {
+                        "path": "nederlands/",
+                        "locale": "nl-BE",
+                        "og": "nl_BE",
+                        "name": "Nederlands",
+                        "published": False,
+                    },
+                },
+            },
+            "invalid path",
+        ),
+        (
+            {
+                "reference": "fr",
+                "timeZone": "Europe/Brussels",
+                "languages": {"fr": {"path": "", "locale": "fr-BE", "name": "Français", "published": True}},
+            },
+            "missing og",
+        ),
+    ],
+)
 def test_invalid_languages_config_is_rejected(config, message):
     with pytest.raises(ValueError, match=message):
         build_site.validate_languages(config)
@@ -92,7 +134,9 @@ def test_page_language_and_url(site, page):
 def test_share_preview_repeats_title_and_description(site, page):
     html = (site / page).read_text(encoding="utf-8")
     assert _attr(html, r"<title>(.*?)</title>") == _attr(html, r'<meta property="og:title" content="([^"]*)"')
-    assert _attr(html, r'<meta name="description" content="([^"]*)"') == _attr(html, r'<meta property="og:description" content="([^"]*)"')
+    assert _attr(html, r'<meta name="description" content="([^"]*)"') == _attr(
+        html, r'<meta property="og:description" content="([^"]*)"'
+    )
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -131,7 +175,11 @@ def _write(directory, lang, tree):
 
 
 def test_dictionaries_are_flattened_into_dotted_keys(tmp_path):
-    _write(tmp_path, "en", {"map": {"legend": {"title": "Legend"}, "trips_one": "{{count}} trip", "trips_other": "{{count}} trips"}})
+    _write(
+        tmp_path,
+        "en",
+        {"map": {"legend": {"title": "Legend"}, "trips_one": "{{count}} trip", "trips_other": "{{count}} trips"}},
+    )
     assert build_site.load_dictionary("en", tmp_path) == {
         "map.legend.title": "Legend",
         "map.trips_one": "{{count}} trip",
@@ -139,13 +187,16 @@ def test_dictionaries_are_flattened_into_dotted_keys(tmp_path):
     }
 
 
-@pytest.mark.parametrize("tree, message", [
-    ({"map": {"legend.title": "x"}}, "invalid key"),
-    ({"map_one": {"title": "x"}}, "invalid group key"),
-    ({"map": {"trips_some": "x"}}, "invalid key"),
-    ({"map": {"count": 3}}, "must be a string"),
-    (["map"], "must be an object"),
-])
+@pytest.mark.parametrize(
+    "tree, message",
+    [
+        ({"map": {"legend.title": "x"}}, "invalid key"),
+        ({"map_one": {"title": "x"}}, "invalid group key"),
+        ({"map": {"trips_some": "x"}}, "invalid key"),
+        ({"map": {"count": 3}}, "must be a string"),
+        (["map"], "must be an object"),
+    ],
+)
 def test_malformed_dictionaries_are_rejected(tmp_path, tree, message):
     _write(tmp_path, "en", tree)
     with pytest.raises(ValueError, match=message):
@@ -153,7 +204,7 @@ def test_malformed_dictionaries_are_rejected(tmp_path, tree, message):
 
 
 def test_missing_dictionary_is_reported(tmp_path):
-    with pytest.raises(ValueError, match="missing dictionary nl.json"):
+    with pytest.raises(ValueError, match=r"missing dictionary nl\.json"):
         build_site.load_dictionary("nl", tmp_path)
 
 
@@ -162,7 +213,10 @@ def test_missing_keys_fall_back_to_the_reference_by_plural_family(tmp_path):
     _write(tmp_path, "pl", {"b": "Bé", "trips_few": "kilka", "trips_other": "wiele"})
     config = {"reference": "en", "languages": {}}
     assert build_site.page_dictionary(config, "pl", tmp_path) == {
-        "a": "A", "b": "Bé", "trips_few": "kilka", "trips_other": "wiele",
+        "a": "A",
+        "b": "Bé",
+        "trips_few": "kilka",
+        "trips_other": "wiele",
     }
     assert build_site.page_dictionary(config, "en", tmp_path)["trips_one"] == "1 trip"
 
@@ -178,7 +232,7 @@ def test_template_translator_fills_variables_and_fails_loudly():
     assert t("route.walk", minutes=12) == "12 min walk"
     with pytest.raises(KeyError, match="minutes"):
         t("route.walk")
-    with pytest.raises(KeyError, match="route.unknown"):
+    with pytest.raises(KeyError, match=r"route\.unknown"):
         t("route.unknown")
 
 
@@ -272,8 +326,13 @@ def test_template_translator_escapes_text_and_keeps_markup_variables():
 
 def test_page_without_its_own_fragment_falls_back_to_the_reference():
     config = build_site.load_languages()
-    config = {**config, "languages": {**config["languages"], "xx": {
-        "path": "xx/", "locale": "en-GB", "og": "en_GB", "name": "Test", "published": False}}}
+    config = {
+        **config,
+        "languages": {
+            **config["languages"],
+            "xx": {"path": "xx/", "locale": "en-GB", "og": "en_GB", "name": "Test", "published": False},
+        },
+    }
     reference = build_site.page_dictionary(config, config["reference"])
     html = build_site.render_page("xx", "about.html", config, dictionary=reference)
     assert '<html lang="xx"' in html
@@ -343,13 +402,14 @@ def test_map_policy_only_adds_sources_to_the_shared_policy():
     page = _directives(build_site.content_security_policy("index.html"))
     assert page.keys() == shared.keys()
     for name, sources in shared.items():
-        assert page[name][:len(sources)] == sources
+        assert page[name][: len(sources)] == sources
     assert "https://protomaps.github.io" in page["connect-src"]
 
 
 def test_policy_additions_are_not_duplicated():
     policy = build_site.content_security_policy(
-        "x", base={"img-src": ["'self'"]}, additions={"x": {"img-src": ["'self'", "data:"], "media-src": ["blob:"]}})
+        "x", base={"img-src": ["'self'"]}, additions={"x": {"img-src": ["'self'", "data:"], "media-src": ["blob:"]}}
+    )
     assert policy == "img-src 'self' data:; media-src blob:;"
 
 
@@ -392,7 +452,7 @@ THIRD_PARTY_HOSTS = ("unpkg.com", "cdn.jsdelivr.net", "cdnjs.cloudflare.com", "e
 
 
 def _built_pages(site):
-    return [p for p in site.rglob("*.html")]
+    return list(site.rglob("*.html"))
 
 
 def test_no_page_loads_code_or_styles_from_another_site(site):
@@ -446,7 +506,11 @@ def test_pages_reference_the_served_library_files(site):
 
 def test_a_library_that_is_not_pinned_exactly_stops_the_build(tmp_path):
     package = tmp_path / "package.json"
-    package.write_text(json.dumps({"devDependencies": {"maplibre-gl": "^4.7.1", "pmtiles": "3.2.1", "chart.js": "4.4.1", "osm-api": "4.0.1"}}))
+    package.write_text(
+        json.dumps(
+            {"devDependencies": {"maplibre-gl": "^4.7.1", "pmtiles": "3.2.1", "chart.js": "4.4.1", "osm-api": "4.0.1"}}
+        )
+    )
     with pytest.raises(ValueError, match="maplibre-gl must be pinned"):
         build_site.vendor_versions(package)
 
@@ -456,11 +520,13 @@ def test_an_installed_version_that_differs_from_the_pin_stops_the_build(tmp_path
     for name, files in build_site.VENDOR.items():
         package = modules / name
         package.mkdir(parents=True)
-        (package / "package.json").write_text(json.dumps({"version": "0.0.1" if name == "pmtiles" else build_site.vendor_versions()[name]}))
+        (package / "package.json").write_text(
+            json.dumps({"version": "0.0.1" if name == "pmtiles" else build_site.vendor_versions()[name]})
+        )
         for source in files.values():
             (package / source).parent.mkdir(parents=True, exist_ok=True)
             (package / source).write_text("x")
-    with pytest.raises(ValueError, match="pmtiles 0.0.1 is installed but package.json pins"):
+    with pytest.raises(ValueError, match=r"pmtiles 0\.0\.1 is installed but package\.json pins"):
         build_site.copy_vendor(tmp_path / "out", modules=modules)
     with pytest.raises(ValueError, match="is not installed: run npm ci"):
         build_site.copy_vendor(tmp_path / "out2", modules=tmp_path / "empty")
@@ -479,6 +545,8 @@ def test_maplibre_is_exposed_to_the_page_scripts_by_a_module_loaded_first(site):
 
 def test_maplibre_may_start_its_worker_from_the_site(site):
     html = (site / "index.html").read_text(encoding="utf-8")
-    csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', html).group(1)
+    found = re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', html)
+    assert found
+    csp = found.group(1)
     worker = next(d for d in csp.split(";") if d.strip().startswith("worker-src")).split()[1:]
     assert worker == ["'self'", "blob:"]

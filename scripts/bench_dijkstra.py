@@ -7,16 +7,19 @@ import random
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+from build_graph import build_graph
 from clean_osm import clean_osm
 from config import BENCH_N_SOURCES, BENCH_N_TARGETS
-from build_graph import build_graph
 
 THREAD_COUNTS = [1, 2, 4, 8]
 
 
 def _shortest_paths_batch(graph, source: int, targets: list[int]):
     return graph.get_shortest_paths(
-        source, to=targets, weights="weight", output="epath",
+        source,
+        to=targets,
+        weights="weight",
+        output="epath",
     )
 
 
@@ -33,10 +36,7 @@ def _run_parallel(graph, work_items, n_threads: int):
     paths_by_src: dict[int, tuple] = {}
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=n_threads) as ex:
-        future_to_src = {
-            ex.submit(_shortest_paths_batch, graph, src, targets): src
-            for src, targets in work_items
-        }
+        future_to_src = {ex.submit(_shortest_paths_batch, graph, src, targets): src for src, targets in work_items}
         for future, src in future_to_src.items():
             paths = future.result()
             paths_by_src[src] = tuple(tuple(p) for p in paths)
@@ -64,8 +64,7 @@ def main() -> None:
         work_items.append((src, targets))
 
     n_queries = BENCH_N_SOURCES * BENCH_N_TARGETS
-    print(f"\nWorkload: {BENCH_N_SOURCES} sources × {BENCH_N_TARGETS} targets "
-          f"= {n_queries} pair queries")
+    print(f"\nWorkload: {BENCH_N_SOURCES} sources × {BENCH_N_TARGETS} targets = {n_queries} pair queries")
 
     _shortest_paths_batch(g, work_items[0][0], work_items[0][1])
 
@@ -81,16 +80,14 @@ def main() -> None:
         print(f"\nRunning with {label}...")
         par_paths, par_time = _run_parallel(g, work_items, n)
         speedup = seq_time / par_time if par_time > 0 else 0.0
-        correct = (par_paths == seq_paths)
+        correct = par_paths == seq_paths
         results.append((label, par_time, speedup, correct))
-        print(f"  {label}: {par_time:.2f}s | "
-              f"speedup {speedup:.2f}× | correct: {correct}")
+        print(f"  {label}: {par_time:.2f}s | speedup {speedup:.2f}× | correct: {correct}")
 
     print()
     print("=" * 70)
     print("  DIJKSTRA PARALLELISATION BENCHMARK")
-    print(f"  {BENCH_N_SOURCES} sources × {BENCH_N_TARGETS} targets "
-          f"({n_queries} queries)")
+    print(f"  {BENCH_N_SOURCES} sources × {BENCH_N_TARGETS} targets ({n_queries} queries)")
     print(f"  Graph: {n_vertices} vertices, {g.ecount()} edges")
     print(f"  Runner: {os.cpu_count()} logical CPUs")
     print("=" * 70)
@@ -114,7 +111,7 @@ def main() -> None:
         print(f"VERDICT: Solid parallel speedup, best {best_speedup:.2f}×.")
         print("  igraph releases the GIL during Dijkstra.")
         print("  Refactoring route_pairs with a ThreadPoolExecutor would")
-        print(f"  cut routing wallclock by roughly {(1 - 1/best_speedup) * 100:.0f}%.")
+        print(f"  cut routing wallclock by roughly {(1 - 1 / best_speedup) * 100:.0f}%.")
     elif best_speedup >= 1.5:
         print(f"VERDICT: Modest speedup, best {best_speedup:.2f}×.")
         print("  Some GIL release, but contention or other bottlenecks limit gains.")

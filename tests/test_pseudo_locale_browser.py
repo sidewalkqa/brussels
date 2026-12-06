@@ -83,37 +83,136 @@ samples => samples.flatMap(([kind, id, props]) => {
 POPUP_SAMPLES = [
     ["hover", "sidewalk-gaps", {"name": "Ωstreet"}],
     ["hover", "footway-crossing-candidates", {"name": "Ωstreet", "length_m": 12.34}],
-    *[["hover", "sidewalk-roads", {"sw": sw, "name": "Ωstreet"}] for sw in ("separate", "yes", "documented", "partial", "unknown")],
-    *[["hover", "flow-road", {"infra_type": infra, "highway": "footway", "flow_pct": 42.5}]
-      for infra in ("pedestrian", "road", "cycleway_foot_yes", "cycleway_no_foot")],
+    *[
+        ["hover", "sidewalk-roads", {"sw": sw, "name": "Ωstreet"}]
+        for sw in ("separate", "yes", "documented", "partial", "unknown")
+    ],
+    *[
+        ["hover", "flow-road", {"infra_type": infra, "highway": "footway", "flow_pct": 42.5}]
+        for infra in ("pedestrian", "road", "cycleway_foot_yes", "cycleway_no_foot")
+    ],
     ["hover", "highway-footway", {"highway": "footway", "surface": "asphalt"}],
     ["hover", "highway-elevator", {}],
-    *[["click", "missing-crossings", {"type": t, "osm_id": 1, "way_osm_id": 2, "nearest_tag_m": 2.4, "detect_radius": 3, "name": "Ωstreet"}]
-      for t in ("missing_way", "missing_tag", "wrong_tag")],
+    *[
+        [
+            "click",
+            "missing-crossings",
+            {"type": t, "osm_id": 1, "way_osm_id": 2, "nearest_tag_m": 2.4, "detect_radius": 3, "name": "Ωstreet"},
+        ]
+        for t in ("missing_way", "missing_tag", "wrong_tag")
+    ],
     ["click", "footway-crossing-candidates", {"osm_id": 3, "length_m": 8, "name": "Ωstreet"}],
-    *[["click", "tactile-paving-issues", {"osm_id": 3, "way_osm_id": 4, "partner_way_osm_id": 5, "sides_checked": s,
-                                          "crossing_tp": "yes", "reason": r}]
-      for s, r in ((1, "value_mismatch"), (2, "incorrect_not_mixed"))],
-    *[["click", "graph-islands", {"type": t, "way_ids": "1,2", "gap_m": 1.5, "length_m": 30,
-                                  "bbox_w": 4.35, "bbox_s": 50.85, "bbox_e": 4.36, "bbox_n": 50.86}]
-      for t in ("unjoined", "isolated")],
-    ["click", "graph-islands", {"type": "level", "level_values": "|1", "level_missing": "", "node_id": 9, "way_ids": "4"}],
-    ["click", "graph-islands", {"type": "level", "level_values": "1;2", "level_missing": "1", "node_id": 9, "way_ids": "4"}],
-    *[["click", "kerb-issues", {"type": t, "crossing_osm_id": 1, "kerb_osm_id": 2, "way_osm_id": 3, "partner_way_osm_id": 4}]
-      for t in ("kerb_missing", "kerb_untagged")],
+    *[
+        [
+            "click",
+            "tactile-paving-issues",
+            {
+                "osm_id": 3,
+                "way_osm_id": 4,
+                "partner_way_osm_id": 5,
+                "sides_checked": s,
+                "crossing_tp": "yes",
+                "reason": r,
+            },
+        ]
+        for s, r in ((1, "value_mismatch"), (2, "incorrect_not_mixed"))
+    ],
+    *[
+        [
+            "click",
+            "graph-islands",
+            {
+                "type": t,
+                "way_ids": "1,2",
+                "gap_m": 1.5,
+                "length_m": 30,
+                "bbox_w": 4.35,
+                "bbox_s": 50.85,
+                "bbox_e": 4.36,
+                "bbox_n": 50.86,
+            },
+        ]
+        for t in ("unjoined", "isolated")
+    ],
+    [
+        "click",
+        "graph-islands",
+        {"type": "level", "level_values": "|1", "level_missing": "", "node_id": 9, "way_ids": "4"},
+    ],
+    [
+        "click",
+        "graph-islands",
+        {"type": "level", "level_values": "1;2", "level_missing": "1", "node_id": 9, "way_ids": "4"},
+    ],
+    *[
+        [
+            "click",
+            "kerb-issues",
+            {"type": t, "crossing_osm_id": 1, "kerb_osm_id": 2, "way_osm_id": 3, "partner_way_osm_id": 4},
+        ]
+        for t in ("kerb_missing", "kerb_untagged")
+    ],
 ]
 
-PSEUDO = re.compile(re.escape(build_site.PSEUDO_OPEN) + r"[^" + build_site.PSEUDO_OPEN + build_site.PSEUDO_CLOSE + r"]*" + re.escape(build_site.PSEUDO_CLOSE))
-BRANDS = (
-    "Brussels Pedestrian Network", "Brussels Pedestrian", "Simulated Flows", "OpenStreetMap",
-    "OpenFreeMap Liberty", "ZinnekeTiles", "PasLoin", "Liberty", "Zinneke", "JOSM", "iD", "OSM",
+PSEUDO = re.compile(
+    re.escape(build_site.PSEUDO_OPEN)
+    + r"[^"
+    + build_site.PSEUDO_OPEN
+    + build_site.PSEUDO_CLOSE
+    + r"]*"
+    + re.escape(build_site.PSEUDO_CLOSE)
 )
-TAG_WORDS = frozenset({
-    "footway", "pedestrian", "path", "living_street", "steps", "elevator", "track", "bridleway", "platform",
-    "corridor", "cycleway", "residential", "tertiary", "secondary", "primary", "unclassified", "service",
-    "sidewalk", "crossing", "link", "traffic_island", "separate", "yes", "both", "no", "highway", "surface",
-    "asphalt", "foot", "uncontrolled", "unmarked", "marked", "zebra",
-})
+BRANDS = (
+    "Brussels Pedestrian Network",
+    "Brussels Pedestrian",
+    "Simulated Flows",
+    "OpenStreetMap",
+    "OpenFreeMap Liberty",
+    "ZinnekeTiles",
+    "PasLoin",
+    "Liberty",
+    "Zinneke",
+    "JOSM",
+    "iD",
+    "OSM",
+)
+TAG_WORDS = frozenset(
+    {
+        "footway",
+        "pedestrian",
+        "path",
+        "living_street",
+        "steps",
+        "elevator",
+        "track",
+        "bridleway",
+        "platform",
+        "corridor",
+        "cycleway",
+        "residential",
+        "tertiary",
+        "secondary",
+        "primary",
+        "unclassified",
+        "service",
+        "sidewalk",
+        "crossing",
+        "link",
+        "traffic_island",
+        "separate",
+        "yes",
+        "both",
+        "no",
+        "highway",
+        "surface",
+        "asphalt",
+        "foot",
+        "uncontrolled",
+        "unmarked",
+        "marked",
+        "zebra",
+    }
+)
 UNITS = frozenset({"km", "m", "s", "ms", "pts", "ways", "zoom"})
 MONTHS = frozenset({"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Sept", "Oct", "Nov", "Dec"})
 
@@ -143,7 +242,9 @@ def server(tmp_path_factory):
     (site / "stats.json").write_text(json.dumps(STATS), encoding="utf-8")
     (site / "history.json").write_text(json.dumps(HISTORY), encoding="utf-8")
     (site / "graph.json").write_text(json.dumps({"n": [], "e": []}), encoding="utf-8")
-    (site / "state.txt").write_text('{"timestamp":"2026-11-07T22:30:00Z"}\nbuild_timestamp=2026-11-08T01:15:00Z\n', encoding="utf-8")
+    (site / "state.txt").write_text(
+        '{"timestamp":"2026-11-07T22:30:00Z"}\nbuild_timestamp=2026-11-08T01:15:00Z\n', encoding="utf-8"
+    )
     with serve(site) as url:
         yield url + build_site.PSEUDO_CONF["path"]
 
@@ -157,7 +258,9 @@ def _open(browser, url, ready):
     page.route("**/maplibre-gl.css", lambda r: r.fulfill(body="", content_type="text/css"))
     page.route("**/pmtiles.js", lambda r: r.fulfill(body=PMTILES_STUB, content_type="text/javascript"))
     page.route("**/chart.umd.js", lambda r: r.fulfill(body=_CHART_STUB, content_type="text/javascript"))
-    page.route("https://tiles.openfreemap.org/**", lambda r: r.fulfill(body=EMPTY_STYLE, content_type="application/json"))
+    page.route(
+        "https://tiles.openfreemap.org/**", lambda r: r.fulfill(body=EMPTY_STYLE, content_type="application/json")
+    )
     page.route("https://pasloin.github.io/**", lambda r: r.fulfill(body="", content_type="image/png"))
     page.goto(url)
     page.wait_for_function(ready, timeout=10000)
@@ -190,7 +293,9 @@ def test_untranslated_words_are_detected():
 
 
 def test_map_page_has_no_hardcoded_text(server, browser):
-    page, errors, warnings = _open(browser, server + "index.html", "() => document.querySelectorAll('.legend-item').length > 5")
+    page, errors, warnings = _open(
+        browser, server + "index.html", "() => document.querySelectorAll('.legend-item').length > 5"
+    )
     texts = page.evaluate(COLLECT_TEXT)
     page.dispatch_event("#nav-btn", "click")
     texts += page.evaluate(COLLECT_TEXT)

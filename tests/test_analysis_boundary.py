@@ -15,8 +15,12 @@ from analysis_boundary import (
 from detect_graph_islands import detect_graph_islands
 from detect_missing_crossings import detect_missing_crossings
 from detect_tactile_paving_issues import detect_tactile_paving_issues
-from geo_fixtures import TO_WGS as _TO_WGS, X0 as _X0, Y0 as _Y0
-from geo_fixtures import lambert_line as _line, lambert_point as _point, write_features as _write
+from geo_fixtures import TO_WGS as _TO_WGS
+from geo_fixtures import X0 as _X0
+from geo_fixtures import Y0 as _Y0
+from geo_fixtures import lambert_line as _line
+from geo_fixtures import lambert_point as _point
+from geo_fixtures import write_features as _write
 from sidewalk_gap import detect_sidewalk_gaps
 
 AREA = box(_X0 - 50, _Y0 - 50, _X0 + 100, _Y0 + 50)
@@ -118,20 +122,21 @@ def _crossing(x, tp, fid):
 
 
 def _crossing_way(x, fid):
-    return _line([(x, -6), (x, 0), (x, 6)],
-                 {"highway": "footway", "footway": "crossing", "@id": fid})
+    return _line([(x, -6), (x, 0), (x, 6)], {"highway": "footway", "footway": "crossing", "@id": fid})
 
 
 def _kerb(x, y, tp, fid):
     return _point(x, y, {"barrier": "kerb", "tactile_paving": tp, "@id": fid})
 
 
-def _tactile_inputs(tmp_path):
+def _tactile_inputs(tmp_path) -> tuple[str, str, str]:
     highways = [_crossing(0, "yes", 1), _crossing(300, "yes", 2), _crossing(400, "no", 3)]
     footways = [_crossing_way(0, 10), _crossing_way(300, 11), _crossing_way(400, 12)]
     kerbs = [
-        _kerb(0, -6, "no", 20), _kerb(0, 6, "no", 21),
-        _kerb(300, -6, "no", 22), _kerb(300, 6, "no", 23),
+        _kerb(0, -6, "no", 20),
+        _kerb(0, 6, "no", 21),
+        _kerb(300, -6, "no", 22),
+        _kerb(300, 6, "no", 23),
     ]
     return (
         _write(tmp_path / "highways.geojson", highways),
@@ -169,7 +174,8 @@ def test_tactile_paving_ignores_crossings_outside_boundary(tmp_path, monkeypatch
 def test_tactile_paving_with_every_crossing_outside_writes_empty_layers(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     stats = detect_tactile_paving_issues(
-        *_tactile_inputs(tmp_path), boundary=box(_X0 + 1000, _Y0, _X0 + 1100, _Y0 + 100),
+        *_tactile_inputs(tmp_path),
+        boundary=box(_X0 + 1000, _Y0, _X0 + 1100, _Y0 + 100),
     )
     assert stats["crossings_outside_boundary"] == 3
     assert stats["flagged"] == 0
@@ -177,7 +183,7 @@ def test_tactile_paving_with_every_crossing_outside_writes_empty_layers(tmp_path
     assert _features(tmp_path / "kerb_issues.geojson") == []
 
 
-def _border_road_inputs(tmp_path):
+def _border_road_inputs(tmp_path) -> tuple[str, str, str]:
     road = _line([(-40, 0), (450, 0)], {"highway": "residential", "name": "Rue Frontière"})
     sidewalks = [
         _line([(-40, 6), (450, 6)], {"highway": "footway", "footway": "sidewalk", "@id": 30}),
@@ -215,18 +221,18 @@ def test_missing_crossings_skips_nodes_kept_only_by_a_border_road(tmp_path, monk
 def test_missing_crossings_with_every_node_outside(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     stats = detect_missing_crossings(
-        *_border_road_inputs(tmp_path), boundary=box(_X0 + 1000, _Y0, _X0 + 1100, _Y0 + 100),
+        *_border_road_inputs(tmp_path),
+        boundary=box(_X0 + 1000, _Y0, _X0 + 1100, _Y0 + 100),
     )
     assert stats["crossings_outside_boundary"] == 2
     assert stats["crossing_nodes_found"] == 0
     assert _features(tmp_path / "missing_crossings.geojson") == []
 
 
-def _truncated_sidewalk_inputs(tmp_path):
+def _truncated_sidewalk_inputs(tmp_path) -> tuple[str, str]:
     roads = [
         _line([(0, 0), (300, 0)], {"highway": "residential", "name": "Rue Coupée"}),
-        _line([(600, 0), (700, 0)], {"highway": "residential", "name": "Rue Dehors",
-                                     "sidewalk:both": "separate"}),
+        _line([(600, 0), (700, 0)], {"highway": "residential", "name": "Rue Dehors", "sidewalk:both": "separate"}),
     ]
     footways = [
         _line([(0, 6), (300, 6)], {"highway": "footway", "footway": "sidewalk", "@id": 50}),

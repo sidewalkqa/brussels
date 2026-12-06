@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
 
 import warnings
+
 warnings.filterwarnings("ignore")
 
 import geopandas as gpd
@@ -21,10 +22,7 @@ print(f"Diagnosing snapping for: {STREET}\n")
 
 gb = build_graph("routing_clean.osm")
 
-node_xy = np.array([
-    [gb.nodes_gdf.loc[n, "x"], gb.nodes_gdf.loc[n, "y"]]
-    for n in gb.node_list
-])
+node_xy = np.array([[gb.nodes_gdf.loc[n, "x"], gb.nodes_gdf.loc[n, "y"]] for n in gb.node_list])
 
 valid_eids = []
 valid_geoms = []
@@ -36,9 +34,7 @@ for eid, geom in enumerate(gb.edges.geoms):
 edge_tree = STRtree(valid_geoms)
 
 addr = gpd.read_file("addresses.geojson").to_crs("EPSG:31370")
-addr["geometry"] = addr.geometry.apply(
-    lambda g: g.centroid if g.geom_type != "Point" else g
-)
+addr["geometry"] = addr.geometry.apply(lambda g: g.centroid if g.geom_type != "Point" else g)
 street_addr = addr[addr["addr:street"] == STREET].copy()
 street_addr["_raw_hn"] = street_addr.get("addr:housenumber", "").astype(str)
 street_addr["_num"] = street_addr["_raw_hn"].apply(_extract_house_number)
@@ -75,16 +71,18 @@ for _, row in street_addr.iterrows():
     src_i, tgt_i = gb.edges.tuples[real_eid]
     sx, sy = node_xy[src_i]
     tx, ty = node_xy[tgt_i]
-    d_src = (row.geometry.x - sx)**2 + (row.geometry.y - sy)**2
-    d_tgt = (row.geometry.x - tx)**2 + (row.geometry.y - ty)**2
+    d_src = (row.geometry.x - sx) ** 2 + (row.geometry.y - sy) ** 2
+    d_tgt = (row.geometry.x - tx) ** 2 + (row.geometry.y - ty) ** 2
     node_idx = src_i if d_src <= d_tgt else tgt_i
 
     print(f"{raw_hn:>8}  {hn:>4}  {side:>4}  {dist:>6.1f}m  {hw:<16}  {name:<40}  {node_idx}")
 
 print()
 print("Top 5 closest edges for sample even and sample odd:")
-for label, sub in [("Even (pair)", street_addr[street_addr["_num"] % 2 == 0]),
-                   ("Odd (impair)", street_addr[street_addr["_num"] % 2 == 1])]:
+for label, sub in [
+    ("Even (pair)", street_addr[street_addr["_num"] % 2 == 0]),
+    ("Odd (impair)", street_addr[street_addr["_num"] % 2 == 1]),
+]:
     if sub.empty:
         print(f"\n{label}: no addresses")
         continue
