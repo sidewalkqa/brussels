@@ -5,6 +5,7 @@ function dropReason(drop, t) {
   if (reason === "invalid") return t("edit.plan.invalid");
   if (reason === "deleted") return t("edit.plan.deleted");
   if (reason === "node_moved") return t("edit.plan.nodeMoved", { distance: Math.round(drop.shiftM) });
+  if (reason === "node_unverified") return t("edit.plan.nodeUnverified");
   if (reason === "already_fixed") return t("edit.plan.alreadyFixed");
   if (reason === "geometry_changed") return t("edit.plan.geometryChanged");
   return t("edit.plan.modifiedMeanwhile");

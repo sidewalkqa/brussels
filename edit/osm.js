@@ -38,8 +38,9 @@ export function largestShiftM(intent, way, liveNodes) {
   let worst = 0;
   const present = new Set(way.nodes || []);
   for (const [id, lon, lat] of intent.nodeCoords || []) {
+    if (!present.has(id)) continue;
     const node = liveNodes.get(id);
-    if (!present.has(id) || !node || node.visible === false) continue;
+    if (!node || node.visible === false || !Number.isFinite(node.lon) || !Number.isFinite(node.lat)) return null;
     worst = Math.max(worst, distanceM([lon, lat], [node.lon, node.lat]));
   }
   return worst;
@@ -58,11 +59,13 @@ export async function preflight(osm, intents, { maxNodeShiftM = Infinity } = {})
     else candidates.push({ intent, way });
   }
   const watched = candidates.flatMap(({ intent }) => (intent.nodeCoords || []).map(([id]) => id));
-  const liveNodes = Number.isFinite(maxNodeShiftM) && watched.length ? await readLiveNodes(osm, watched) : new Map();
+  const checkNodes = Number.isFinite(maxNodeShiftM);
+  const liveNodes = checkNodes && watched.length ? await readLiveNodes(osm, watched) : new Map();
   const ready = [];
   for (const entry of candidates) {
-    const shiftM = largestShiftM(entry.intent, entry.way, liveNodes);
-    if (shiftM > maxNodeShiftM) dropped.push({ intent: entry.intent, reason: "node_moved", shiftM });
+    const shiftM = checkNodes ? largestShiftM(entry.intent, entry.way, liveNodes) : 0;
+    if (shiftM === null) dropped.push({ intent: entry.intent, reason: "node_unverified" });
+    else if (shiftM > maxNodeShiftM) dropped.push({ intent: entry.intent, reason: "node_moved", shiftM });
     else ready.push(entry);
   }
   return { ready, dropped };

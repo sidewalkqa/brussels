@@ -442,6 +442,16 @@ def test_d1_a_node_moved_far_drops_the_way_with_the_distance(session, fake):
     assert fake.count("create") == 0
 
 
+def test_d1_a_node_that_cannot_be_read_back_drops_the_way(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue Test", "Teststraat"))
+    s = session(queue=[intent_for(fake, 101)])
+    fake.unreadable_nodes.add(10101)
+    prepare(s.page)
+    assert "un nœud de la rue n'a pas pu être relu sur OSM" in queue_text(s.page)
+    assert queue_ids(s.page) == []
+    assert fake.count("create") == 0
+
+
 def test_d1_a_small_realignment_is_sent(session, fake):
     fake.add_way(101, line_at(CENTER), street("Rue Test", "Teststraat"))
     s = session(queue=[intent_for(fake, 101)])

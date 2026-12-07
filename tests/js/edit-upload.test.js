@@ -694,6 +694,24 @@ test("small realignments, removed nodes and intents without positions are not bl
   assert.equal(noRead.calls.some(c => c[0] === "getNodes"), false);
 });
 
+test("a node still in the way that cannot be read back drops the way instead of passing unchecked", async () => {
+  const { preflight, largestShiftM } = await load("osm.js");
+  const w = way(9, { highway: "residential" });
+  w.nodes = [1, 2, 3];
+  const intent = await intentWithCoords(w, [[4.30, 50.80], [4.301, 50.80], [4.302, 50.80]]);
+  const missing = fakeOsm({ ways: { 9: w }, nodes: { 1: node(1, 4.30, 50.80), 3: node(3, 4.302, 50.80) } });
+  const out = await preflight(missing, [intent], { maxNodeShiftM: 10 });
+  assert.deepEqual(out.ready, []);
+  assert.deepEqual(out.dropped.map(d => d.reason), ["node_unverified"]);
+  const hidden = new Map([[1, node(1, 4.30, 50.80)], [2, node(2, 4.301, 50.80, { visible: false })], [3, node(3, 4.302, 50.80)]]);
+  assert.equal(largestShiftM(intent, w, hidden), null);
+  const noCoords = new Map([[1, node(1, 4.30, 50.80)], [2, { type: "node", id: 2 }], [3, node(3, 4.302, 50.80)]]);
+  assert.equal(largestShiftM(intent, w, noCoords), null);
+  const unchecked = fakeOsm({ ways: { 9: w } });
+  assert.equal((await preflight(unchecked, [intent])).ready.length, 1);
+  assert.equal(unchecked.calls.some(c => c[0] === "getNodes"), false);
+});
+
 test("nodes are read in chunks so a full queue never builds an oversized request", async () => {
   const { readLiveNodes } = await load("osm.js");
   const ids = Array.from({ length: 1200 }, (_, i) => i + 1);
@@ -712,5 +730,14 @@ test("the plan explains a moved node and a vanished way plainly", async () => {
     plan: { ready: [], groups: [], tooMany: false, max: 3, dropped: [{ intent: { wayId: 4, name: "Rue A" }, reason: "node_moved", shiftM: 412.6 }] },
   }, i18nFor("fr"), "https://dev", { sourcePresets: [] }));
   assert.match(out, /Rue A \(w4\) : un nœud a été déplacé de 413 m depuis la mise en file/);
+  for (const lang of ["fr", "nl", "en"]) {
+    const warnings = [];
+    const unverified = String(queueView({
+      items: [], form, busy: false, loggedIn: true, result: null, comments: [],
+      plan: { ready: [], groups: [], tooMany: false, max: 3, dropped: [{ intent: { wayId: 4, name: "Rue A" }, reason: "node_unverified" }] },
+    }, i18nFor(lang, warnings), "https://dev", { sourcePresets: [] }));
+    assert.match(unverified, /Rue A \(w4\) : .*(OSM).*/, lang);
+    assert.deepEqual(warnings, [], lang);
+  }
   assert.match(String(detailView({ kind: "gone", wayId: 4307565075 }, i18nFor("fr"), "https://dev")), /w4307565075 n&#039;existe plus sur OSM/);
 });

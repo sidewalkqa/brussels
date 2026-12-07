@@ -42,6 +42,7 @@ class FakeOsm:
         self.nodes = {}
         self.ways = {}
         self.deleted = set()
+        self.unreadable_nodes = set()
         self.changesets = {}
         self.next_changeset = 5000
         self.calls = []
@@ -200,7 +201,8 @@ class FakeOsm:
         ids = [int(v) for v in parse_qs(parsed.query)["nodes"][0].split(",")]
         if any(i not in self.nodes for i in ids):
             return 404, "", TEXT_HEADERS
-        return 200, json.dumps({"elements": [self.nodes[i] for i in ids]}), JSON_HEADERS
+        found = [self.nodes[i] for i in ids if i not in self.unreadable_nodes]
+        return 200, json.dumps({"elements": found}), JSON_HEADERS
 
     def _way(self, req, parsed, match):
         way_id = int(match.group(1))
