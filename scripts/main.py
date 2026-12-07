@@ -28,6 +28,7 @@ from export import (
     undirected_edge_groups,
 )
 from export_sidewalk_roads import export_sidewalk_roads
+from geo_io import report_skipped_geometries
 from sample_od import sample_od_points
 from sidewalk_gap import detect_sidewalk_gaps
 from simulation import simulate_flows
@@ -140,6 +141,8 @@ def main() -> None:
             ("sidewalk_roads_raw.geojson", "service_roads_raw.geojson"),
             boundary=boundary,
         )
+
+    report_skipped_geometries()
 
     save_stats(
         routed=sim.routing.routed,

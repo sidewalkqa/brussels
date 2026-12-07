@@ -1,7 +1,8 @@
 import pytest
 from shapely.geometry import LineString
 
-from sidewalk_gap import _is_parallel, _line_bearing, _safe_str
+from sidewalk_gap import _is_parallel, _line_bearing
+from tag_values import clean_tag
 
 
 def test_line_bearing():
@@ -18,8 +19,8 @@ def test_is_parallel_folds_around_180():
     assert not _is_parallel(0.0, None)
 
 
-def test_safe_str():
-    assert _safe_str(None) == ""
-    assert _safe_str(float("nan")) == ""
-    assert _safe_str("  Yes ") == "yes"
-    assert _safe_str(3.5) == "3.5"
+def testclean_tag():
+    assert clean_tag(None) == ""
+    assert clean_tag(float("nan")) == ""
+    assert clean_tag("  Yes ") == "yes"
+    assert clean_tag(3.5) == "3.5"
