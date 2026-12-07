@@ -13396,7 +13396,7 @@
     "type": "snapshot"
   },
   {
-    "date": "2026-12-06",
+    "date": "2026-12-07",
     "km_by_highway": {
       "tertiary": 257.1,
       "residential": 1113.5,
@@ -13407,10 +13407,10 @@
       "service": 718.7,
       "unclassified": 61.0,
       "primary_link": 5.0,
-      "footway": 2133.9,
+      "footway": 2133.1,
       "secondary_link": 1.2,
       "tertiary_link": 1.1,
-      "cycleway": 235.2,
+      "cycleway": 235.3,
       "path": 252.3,
       "steps": 35.8,
       "track": 94.5,
@@ -13426,13 +13426,13 @@
       "secondary": 1725,
       "living_street": 1394,
       "pedestrian": 2461,
-      "service": 10974,
+      "service": 10972,
       "unclassified": 605,
       "primary_link": 90,
       "footway": 59928,
       "secondary_link": 27,
       "tertiary_link": 35,
-      "cycleway": 2742,
+      "cycleway": 2745,
       "path": 2945,
       "steps": 4113,
       "track": 491,
@@ -13441,12 +13441,12 @@
       "elevator": 22,
       "corridor": 16
     },
-    "ped_km": 2799.6,
+    "ped_km": 2798.8,
     "road_km": 1761.8,
-    "cycleway_km": 235.2,
+    "cycleway_km": 235.3,
     "crossing_nodes": 22881,
     "crossing_continuous": 161,
-    "crossing_with_tactile": 8142,
+    "crossing_with_tactile": 8146,
     "crossing_values": {
       "uncontrolled": 15663,
       "traffic_signals": 2984,
@@ -13456,31 +13456,31 @@
       "absent": 589
     },
     "crossing_markings_values": {
-      "zebra": 18448,
-      "no": 1930,
+      "zebra": 18459,
+      "no": 1932,
       "yes": 31,
       "other": 15,
-      "absent": 2457
+      "absent": 2444
     },
     "crossing_signals_values": {
-      "yes": 2884,
-      "no": 15964,
+      "yes": 2895,
+      "no": 15966,
       "other": 0,
-      "absent": 4033
+      "absent": 4020
     },
     "crossing_with_value": 22292,
-    "crossing_with_markings": 20424,
-    "crossing_with_signals": 18848,
+    "crossing_with_markings": 20437,
+    "crossing_with_signals": 18861,
     "crossing_value_pct": 97.43,
-    "crossing_markings_pct": 89.26,
-    "crossing_signals_pct": 82.37,
+    "crossing_markings_pct": 89.32,
+    "crossing_signals_pct": 82.43,
     "crossing_status": {
-      "complete": 18839,
-      "legacy": 3604,
+      "complete": 18852,
+      "legacy": 3592,
       "partial": 80,
-      "missing": 358
+      "missing": 357
     },
-    "crossing_complete_pct": 82.33,
+    "crossing_complete_pct": 82.39,
     "elevator_nodes": 225,
     "footway_ways": 59928,
     "footway_sidewalk": 25011,
@@ -13489,8 +13489,8 @@
     "footway_traffic_island": 1658,
     "footway_other": 32,
     "footway_no_subtag": 17625,
-    "footway_with_surface": 36557,
-    "footway_with_smoothness": 3318,
+    "footway_with_surface": 36558,
+    "footway_with_smoothness": 3322,
     "road_ways": 17693,
     "road_sidewalk_any_tag": 9515,
     "road_sidewalk_separate": 6095,
@@ -13568,7 +13568,7 @@
     "sidewalk_separate_pct": 34.45,
     "footway_surface_pct": 61.0,
     "footway_smoothness_pct": 5.54,
-    "tactile_paving_pct": 35.58,
+    "tactile_paving_pct": 35.6,
     "filename": "Brussels-daily.pbf",
     "type": "daily"
   }
