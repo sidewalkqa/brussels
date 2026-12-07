@@ -580,6 +580,8 @@
       "hashtagsPlaceholder": "#voorbeeld",
       "review": "Nalezing vragen",
       "loginFirst": "Meld je aan om te verzenden.",
+      "sendBlockedLogin": "Verzenden uitgeschakeld: je bent niet aangemeld.",
+      "gotoLogin": "Naar aanmelden",
       "prepare": "Verzending voorbereiden",
       "send_one": "{{count}} changeset verzenden",
       "send_other": "{{count}} changesets verzenden",

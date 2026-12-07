@@ -2716,6 +2716,18 @@ def test_a_denied_authorisation_stores_nothing_and_can_be_retried(session, fake)
     assert stored_token(s.page) == "fresh-token"
 
 
+def test_a_logged_out_user_is_told_why_sending_is_disabled_and_taken_to_the_login_button(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue Test", "Teststraat"))
+    s = session(logged_in=False, queue=[intent_for(fake, 101)])
+    prepare(s.page)
+    assert s.page.is_disabled('[data-edit-action="send"]')
+    reason = s.page.inner_text('[data-edit-send-blocked="login"]')
+    assert "pas connecté" in reason
+    s.page.click('[data-edit-action="goto-login"]')
+    wait(s.page, "() => document.activeElement === document.querySelector('#edit-auth [data-edit-action=login]')")
+    assert fake.exchanges == []
+
+
 def test_a_forged_state_is_refused_before_any_token_exchange(session, fake):
     fake.oauth_answer = "wrong_state"
     s = session(logged_in=False)

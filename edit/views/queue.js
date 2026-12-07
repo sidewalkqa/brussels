@@ -83,13 +83,13 @@ function uploadFormView(state, i18n, settings) {
       </label>
       ${fieldError("hashtags", state.tooLong, t)}
       <label class="edit-check"><input type="checkbox" name="cs-review"${f.review ? html` checked` : ""}> ${t("edit.upload.review")}</label>
-      ${!state.loggedIn && html`<p class="edit-help">${t("edit.upload.loginFirst")}</p>`}
-      ${state.loggedIn && state.notAllowed && html`<p class="edit-note" data-edit-access="send-blocked">${t("edit.upload.notAllowed")}</p>`}
       <div class="edit-actions">
         <button type="button" class="btn" data-edit-action="plan"${state.busy ? html` disabled` : ""}>${t("edit.upload.prepare")}</button>
         ${state.plan && !state.plan.tooMany && state.plan.groups.length > 0 && html`
           <button type="button" class="btn btn-primary edit-send" data-edit-action="send"${blocked ? html` disabled` : ""}>${t("edit.upload.send", { count: state.plan.groups.length })}</button>`}
       </div>
+      ${!state.loggedIn && html`<p class="edit-warn" role="status" data-edit-send-blocked="login">${t("edit.upload.sendBlockedLogin")} <button type="button" class="edit-link" data-edit-action="goto-login">${t("edit.upload.gotoLogin")}</button></p>`}
+      ${state.loggedIn && state.notAllowed && html`<p class="edit-warn" role="status" data-edit-access="send-blocked">${t("edit.upload.notAllowed")}</p>`}
     </div>
   `;
 }

@@ -580,6 +580,8 @@
       "hashtagsPlaceholder": "#exemple",
       "review": "Demander une relecture",
       "loginFirst": "Connectez-vous pour envoyer.",
+      "sendBlockedLogin": "Envoi désactivé : vous n'êtes pas connecté.",
+      "gotoLogin": "Aller à la connexion",
       "prepare": "Préparer l'envoi",
       "send_one": "Envoyer {{count}} changeset",
       "send_other": "Envoyer {{count}} changesets",

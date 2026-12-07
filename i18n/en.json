@@ -580,6 +580,8 @@
       "hashtagsPlaceholder": "#example",
       "review": "Ask for a review",
       "loginFirst": "Log in to send.",
+      "sendBlockedLogin": "Sending disabled: you are not logged in.",
+      "gotoLogin": "Go to log in",
       "prepare": "Prepare sending",
       "send_one": "Send {{count}} changeset",
       "send_other": "Send {{count}} changesets",
