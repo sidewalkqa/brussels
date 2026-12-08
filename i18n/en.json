@@ -580,6 +580,8 @@
       "hashtagsPlaceholder": "#example",
       "review": "Ask for a review",
       "loginFirst": "Log in to send.",
+      "sendBlockedLogin": "Sending disabled: you are not logged in.",
+      "gotoLogin": "Go to log in",
       "prepare": "Prepare sending",
       "send_one": "Send {{count}} changeset",
       "send_other": "Send {{count}} changesets",
@@ -604,6 +606,7 @@
       "geometryChanged": "geometry changed since (reversed or split), removed from the queue.",
       "comment": "Comment of changeset {{n}}",
       "nodeMoved": "a node was moved {{distance}} m since it was queued: check the way's history in iD or JOSM, removed from the queue.",
+      "nodeUnverified": "a node of the street could not be read back from OSM: there is no way to check it has not moved, removed from the queue. Check the way in iD or JOSM before queueing it again.",
       "invalid": "invalid intent (unexpected values or keys), removed from the queue without sending anything: make this choice again."
     },
     "result": {

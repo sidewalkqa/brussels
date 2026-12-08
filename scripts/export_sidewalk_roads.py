@@ -8,6 +8,7 @@ from pyproj import Transformer
 
 from config import EDIT_CANDIDATE_HIGHWAYS, ROAD_TYPES_SIDEWALK_EXPECTED
 from sidewalk_tags import CATEGORY_SEPARATE, stats_category
+from tag_values import clean_tag, safe_int
 
 _ROAD_TYPES = ROAD_TYPES_SIDEWALK_EXPECTED - {"service"}
 
@@ -15,24 +16,6 @@ _MIN_LENGTH = 15.0
 
 EDIT_CANDIDATES_FILE = "edit_candidates.json"
 _TO_WGS84 = Transformer.from_crs("EPSG:31370", "EPSG:4326", always_xy=True)
-
-
-def _safe_str(val) -> str:
-    if val is None:
-        return ""
-    if isinstance(val, float):
-        import math
-
-        if math.isnan(val):
-            return ""
-    return str(val).strip().lower()
-
-
-def _safe_int(val) -> int:
-    try:
-        return int(val)
-    except (TypeError, ValueError):
-        return 0
 
 
 def _classify_edge_sidewalk(
@@ -107,23 +90,23 @@ def export_sidewalk_roads(
     street_documented: dict[str, bool] = {}
 
     for _, row in gdf_proj.iterrows():
-        sw = _safe_str(row.get("sidewalk"))
-        sw_l = _safe_str(row.get("sidewalk:left"))
-        sw_r = _safe_str(row.get("sidewalk:right"))
-        sw_b = _safe_str(row.get("sidewalk:both"))
+        sw = clean_tag(row.get("sidewalk"))
+        sw_l = clean_tag(row.get("sidewalk:left"))
+        sw_r = clean_tag(row.get("sidewalk:right"))
+        sw_b = clean_tag(row.get("sidewalk:both"))
 
         status = _classify_edge_sidewalk(sw, sw_l, sw_r, sw_b)
 
         road_length = row.geometry.length
         short = road_length < _MIN_LENGTH
-        name = _safe_str(row.get("name")) or ""
+        name = clean_tag(row.get("name")) or ""
         rows.append(
             {
                 "geometry": row.geometry,
                 "sw": status,
                 "name": name,
-                "osm_id": _safe_int(row.get("@id")),
-                "highway": _safe_str(row.get("highway")),
+                "osm_id": safe_int(row.get("@id")),
+                "highway": clean_tag(row.get("highway")),
                 "length_m": round(road_length, 1),
                 "short": short,
             }

@@ -442,6 +442,16 @@ def test_d1_a_node_moved_far_drops_the_way_with_the_distance(session, fake):
     assert fake.count("create") == 0
 
 
+def test_d1_a_node_that_cannot_be_read_back_drops_the_way(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue Test", "Teststraat"))
+    s = session(queue=[intent_for(fake, 101)])
+    fake.unreadable_nodes.add(10101)
+    prepare(s.page)
+    assert "un nœud de la rue n'a pas pu être relu sur OSM" in queue_text(s.page)
+    assert queue_ids(s.page) == []
+    assert fake.count("create") == 0
+
+
 def test_d1_a_small_realignment_is_sent(session, fake):
     fake.add_way(101, line_at(CENTER), street("Rue Test", "Teststraat"))
     s = session(queue=[intent_for(fake, 101)])
@@ -2714,6 +2724,18 @@ def test_a_denied_authorisation_stores_nothing_and_can_be_retried(session, fake)
     log_in(s.page)
     wait(s.page, "() => document.getElementById('edit-auth').innerText.includes('Connecté en tant que Testeur')")
     assert stored_token(s.page) == "fresh-token"
+
+
+def test_a_logged_out_user_is_told_why_sending_is_disabled_and_taken_to_the_login_button(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue Test", "Teststraat"))
+    s = session(logged_in=False, queue=[intent_for(fake, 101)])
+    prepare(s.page)
+    assert s.page.is_disabled('[data-edit-action="send"]')
+    reason = s.page.inner_text('[data-edit-send-blocked="login"]')
+    assert "pas connecté" in reason
+    s.page.click('[data-edit-action="goto-login"]')
+    wait(s.page, "() => document.activeElement === document.querySelector('#edit-auth [data-edit-action=login]')")
+    assert fake.exchanges == []
 
 
 def test_a_forged_state_is_refused_before_any_token_exchange(session, fake):

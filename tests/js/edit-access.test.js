@@ -139,3 +139,22 @@ test("a refused account sees why the send button stays disabled", async () => {
   assert.doesNotMatch(allowed, /data-edit-access="send-blocked"/);
   assert.doesNotMatch(allowed, /data-edit-action="send" disabled/);
 });
+
+test("a logged-out user reads in bold under the disabled send button why it is disabled", async () => {
+  const { queueView } = await load("views/queue.js");
+  const intent = { wayId: 5, set: { "sidewalk:both": "no" }, name: "Rue A" };
+  const form = { remark: "", sources: ["survey"], sourceOther: "", hashtags: "", review: false };
+  const base = { items: [intent], form, busy: false, notAllowed: false, result: null, comments: ["x"],
+    plan: { ready: [{}], groups: [{}], tooMany: false, max: 3, dropped: [] } };
+  for (const lang of ["fr", "nl", "en"]) {
+    const warnings = [];
+    const out = String(queueView({ ...base, loggedIn: false }, i18nFor(lang, warnings), "https://dev", { sourcePresets: ["survey"] }));
+    assert.match(out, /data-edit-action="send" disabled/, lang);
+    const reason = out.indexOf('data-edit-send-blocked="login"');
+    assert.ok(reason > out.indexOf('data-edit-action="send"'), lang);
+    assert.match(out, /<p class="edit-warn" role="status" data-edit-send-blocked="login">[^<]+<button[^>]*data-edit-action="goto-login"/, lang);
+    assert.deepEqual(warnings, [], lang);
+    const logged = String(queueView({ ...base, loggedIn: true }, i18nFor(lang), "https://dev", { sourcePresets: ["survey"] }));
+    assert.doesNotMatch(logged, /data-edit-send-blocked/, lang);
+  }
+});

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from tag_values import clean_tag
+
 SEPARATE = "separate"
 YES = "yes"
 NO = "no"
@@ -29,17 +31,9 @@ CATEGORY_NO = "no_explicit"
 CATEGORY_PARTIAL = "partial"
 
 
-def _clean(value) -> str:
-    if value is None:
-        return ""
-    if isinstance(value, float) and value != value:
-        return ""
-    return str(value).strip().lower()
-
-
 def normalize(sw, sw_left, sw_right, sw_both) -> tuple[str, str, str, str]:
-    sw = _clean(sw)
-    left, right, both = (v if v in SIDE_VALUES else "" for v in map(_clean, (sw_left, sw_right, sw_both)))
+    sw = clean_tag(sw)
+    left, right, both = (v if v in SIDE_VALUES else "" for v in map(clean_tag, (sw_left, sw_right, sw_both)))
     return (
         sw if sw in SIDEWALK_VALUES else "",
         left,

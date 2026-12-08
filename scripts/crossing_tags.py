@@ -3,6 +3,8 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Mapping
 
+from tag_values import clean_tag
+
 OTHER = "other"
 ABSENT = "absent"
 
@@ -24,25 +26,17 @@ _KEYS = (
 )
 
 
-def clean_value(value) -> str:
-    if value is None:
-        return ""
-    if isinstance(value, float) and value != value:
-        return ""
-    return str(value).strip().lower()
-
-
 def bucket(value, known: tuple[str, ...]) -> str:
-    value = clean_value(value)
+    value = clean_tag(value)
     if not value:
         return ABSENT
     return value if value in known else OTHER
 
 
 def status(tags: Mapping) -> str:
-    crossing = clean_value(tags.get("crossing"))
-    has_markings = bool(clean_value(tags.get("crossing:markings")))
-    has_signals = bool(clean_value(tags.get("crossing:signals")))
+    crossing = clean_tag(tags.get("crossing"))
+    has_markings = bool(clean_tag(tags.get("crossing:markings")))
+    has_signals = bool(clean_tag(tags.get("crossing:signals")))
     if (has_markings and has_signals) or crossing in KEPT_CROSSING_VALUES:
         return COMPLETE
     if crossing:

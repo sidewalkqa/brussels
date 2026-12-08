@@ -10,23 +10,12 @@ from config import (
     FOOTWAY_CONN_ENDPOINT_TOL_M,
     FOOTWAY_CONN_MAX_LEN_M,
     FOOTWAY_CONN_TIP_MARGIN_M,
-    ROAD_TYPES_SIDEWALK_EXPECTED,
 )
+from geo_io import crossing_roads, indexed, read_lines, tag
+from tag_values import clean_tag
 from timing import step
 
-_CROSSING_ROAD_TYPES = ROAD_TYPES_SIDEWALK_EXPECTED - {"service"}
-_MIN_ROAD_LENGTH = 15.0
-
-
 _MIN_CAND_LEN_M = 1.0
-
-
-def _safe_str(val) -> str:
-    if val is None:
-        return ""
-    if isinstance(val, float) and math.isnan(val):
-        return ""
-    return str(val).strip().lower()
 
 
 def _iter_points(geom):
@@ -71,45 +60,24 @@ def _touches_sidewalk(pt: Point, tree: STRtree, geoms: list) -> bool:
 _ALREADY_CLASSIFIED = frozenset({"crossing", "sidewalk", "traffic_island"})
 
 
-def _load_footway_candidates(footways_path: str) -> gpd.GeoDataFrame:
-    gdf = gpd.read_file(footways_path)
-    gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs("EPSG:31370")
-    for col in ("highway", "footway", "location"):
-        if col not in gdf.columns:
-            gdf[col] = ""
-    if "@id" not in gdf.columns:
-        gdf["@id"] = 0
+def _footway_candidates(footways: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    if "@id" not in footways.columns:
+        footways = footways.assign(**{"@id": 0})
     mask = (
-        (gdf["highway"].apply(_safe_str) == "footway")
-        & (~gdf["footway"].apply(_safe_str).isin(_ALREADY_CLASSIFIED))
-        & (gdf["location"].apply(_safe_str) != "underground")
+        (tag(footways, "highway") == "footway")
+        & (~tag(footways, "footway").isin(_ALREADY_CLASSIFIED))
+        & (tag(footways, "location") != "underground")
     )
-    return gdf[mask].reset_index(drop=True)
+    return footways[mask].reset_index(drop=True)
 
 
-def _load_sidewalk_ways(footways_path: str) -> tuple[list, STRtree | None]:
-    gdf = gpd.read_file(footways_path)
-    gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs("EPSG:31370")
-    for col in ("highway", "footway", "location"):
-        if col not in gdf.columns:
-            gdf[col] = ""
+def _sidewalk_ways(footways: gpd.GeoDataFrame) -> tuple[list, STRtree | None]:
     mask = (
-        (gdf["highway"].apply(_safe_str) == "footway")
-        & (gdf["footway"].apply(_safe_str) == "sidewalk")
-        & (gdf["location"].apply(_safe_str) != "underground")
+        (tag(footways, "highway") == "footway")
+        & (tag(footways, "footway") == "sidewalk")
+        & (tag(footways, "location") != "underground")
     )
-    geoms = list(gdf[mask].geometry)
-    return geoms, (STRtree(geoms) if geoms else None)
-
-
-def _load_roads(roads_path: str) -> tuple[gpd.GeoDataFrame, list, STRtree | None]:
-    gdf = gpd.read_file(roads_path)
-    gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs("EPSG:31370")
-    gdf = gdf[gdf["highway"].isin(_CROSSING_ROAD_TYPES)]
-    gdf = gdf[gdf.geometry.length >= _MIN_ROAD_LENGTH]
-    gdf = gdf.reset_index(drop=True)
-    geoms = list(gdf.geometry)
-    return gdf, geoms, (STRtree(geoms) if geoms else None)
+    return indexed(footways[mask].geometry)
 
 
 def _write_empty_output() -> None:
@@ -146,19 +114,22 @@ def detect_footway_connectivity_candidates(
         f"Max length: {FOOTWAY_CONN_MAX_LEN_M} m"
     )
 
+    with step("read footways"):
+        footways = read_lines(footways_geojson_path, ("highway", "footway", "location"))
+
     with step("load footway candidates"):
-        cand_gdf = _load_footway_candidates(footways_geojson_path)
+        cand_gdf = _footway_candidates(footways)
     print(f"  Candidate footways (highway=footway, not already crossing/sidewalk/traffic_island): {len(cand_gdf)}")
 
     with step("load sidewalks"):
-        sw_geoms, sw_tree = _load_sidewalk_ways(footways_geojson_path)
+        sw_geoms, sw_tree = _sidewalk_ways(footways)
     print(f"  footway=sidewalk ways: {len(sw_geoms)}")
 
     with step("load eligible roads"):
-        roads_gdf, road_geoms, road_tree = _load_roads(roads_geojson_path)
+        roads_gdf, road_geoms, road_tree = crossing_roads(roads_geojson_path)
     print(f"  Eligible road segments: {len(roads_gdf)}")
 
-    if cand_gdf.empty or sw_tree is None or road_tree is None:
+    if cand_gdf.empty or sw_tree is None or not road_geoms:
         print("  Nothing to analyse, skipping.")
         _write_empty_output()
         return _stats(candidates_scanned=len(cand_gdf))
@@ -218,7 +189,7 @@ def detect_footway_connectivity_candidates(
                 continue
 
             n_flagged += 1
-            road_name = _safe_str(roads_gdf.iloc[best_ri]["name"]) if has_name_col else ""
+            road_name = clean_tag(roads_gdf.iloc[best_ri]["name"]) if has_name_col else ""
             try:
                 osm_id = int(cand.get("@id") or 0)
             except (TypeError, ValueError):

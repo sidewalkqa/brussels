@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 import os
 from typing import NamedTuple
 
@@ -12,17 +11,10 @@ from shapely.strtree import STRtree
 
 from analysis_boundary import inside
 from config import TACTILE_PAVING_KERB_MATCH_M, TACTILE_PAVING_WAY_MATCH_M
+from tag_values import clean_tag
 from timing import step
 
 _IN_SCOPE_VALUES = frozenset({"yes", "no", "incorrect"})
-
-
-def _safe_str(val) -> str:
-    if val is None:
-        return ""
-    if isinstance(val, float) and math.isnan(val):
-        return ""
-    return str(val).strip().lower()
 
 
 def _safe_id(val) -> int:
@@ -42,8 +34,8 @@ def _crossing_nodes_from(
             gdf[col] = ""
     if "@id" not in gdf.columns:
         gdf["@id"] = 0
-    gdf["tactile_paving"] = gdf["tactile_paving"].apply(_safe_str)
-    mask = gdf["highway"].apply(_safe_str) == "crossing"
+    gdf["tactile_paving"] = gdf["tactile_paving"].apply(clean_tag)
+    mask = gdf["highway"].apply(clean_tag) == "crossing"
     if values is not None:
         mask &= gdf["tactile_paving"].isin(values)
     gdf = gdf[mask].copy()
@@ -62,7 +54,7 @@ def _load_crossing_ways(
             gdf[col] = ""
     if "@id" not in gdf.columns:
         gdf["@id"] = 0
-    mask = (gdf["highway"].apply(_safe_str) == "footway") & (gdf["footway"].apply(_safe_str) == "crossing")
+    mask = (gdf["highway"].apply(clean_tag) == "footway") & (gdf["footway"].apply(clean_tag) == "crossing")
     gdf = gdf[mask].reset_index(drop=True)
 
     vertex_points: list[Point] = []
@@ -81,12 +73,12 @@ def _crossing_points_from(gdf: gpd.GeoDataFrame) -> tuple[list, list, STRtree | 
     for col in ("highway", "tactile_paving"):
         if col not in gdf.columns:
             gdf[col] = ""
-    gdf = gdf[gdf["highway"].apply(_safe_str) == "crossing"]
+    gdf = gdf[gdf["highway"].apply(clean_tag) == "crossing"]
     if gdf.empty:
         return [], [], None
     gdf = gdf.to_crs("EPSG:31370")
     geoms = list(gdf.geometry)
-    tps = list(gdf["tactile_paving"].apply(_safe_str))
+    tps = list(gdf["tactile_paving"].apply(clean_tag))
     return geoms, tps, STRtree(geoms)
 
 
@@ -115,7 +107,7 @@ def _other_way_vertices_near(
                 gdf[col] = ""
         if "@id" not in gdf.columns:
             gdf["@id"] = 0
-        is_crossing = (gdf["highway"].apply(_safe_str) == "footway") & (gdf["footway"].apply(_safe_str) == "crossing")
+        is_crossing = (gdf["highway"].apply(clean_tag) == "footway") & (gdf["footway"].apply(clean_tag) == "crossing")
         known = gdf["@id"].apply(_safe_id).isin(crossing_way_ids)
         gdf = gdf[~is_crossing & ~known].to_crs("EPSG:31370")
         if gdf.empty:
@@ -227,10 +219,10 @@ def _load_kerb_nodes(
             gdf[col] = ""
     if "@id" not in gdf.columns:
         gdf["@id"] = 0
-    is_barrier = gdf["barrier"].apply(_safe_str) == "kerb"
-    is_kerb_no = (gdf["kerb"].apply(_safe_str) == "no") & (gdf["highway"].apply(_safe_str) != "crossing")
+    is_barrier = gdf["barrier"].apply(clean_tag) == "kerb"
+    is_kerb_no = (gdf["kerb"].apply(clean_tag) == "no") & (gdf["highway"].apply(clean_tag) != "crossing")
     gdf = gdf[is_barrier | is_kerb_no].copy()
-    gdf["tactile_paving"] = gdf["tactile_paving"].apply(_safe_str)
+    gdf["tactile_paving"] = gdf["tactile_paving"].apply(clean_tag)
     gdf["osm_id"] = gdf["@id"].apply(_safe_id)
     gdf = gdf.to_crs("EPSG:31370").reset_index(drop=True)
     geoms = list(gdf.geometry)
@@ -282,7 +274,7 @@ def _kerb_tp_at(
 
 def _is_footway_crossing(way_row) -> bool:
 
-    return _safe_str(way_row.get("highway")) == "footway" and _safe_str(way_row.get("footway")) == "crossing"
+    return clean_tag(way_row.get("highway")) == "footway" and clean_tag(way_row.get("footway")) == "crossing"
 
 
 def _classify(crossing_tp: str, tp1: str | None, tp2: str | None) -> str | None:

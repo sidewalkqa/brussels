@@ -294,6 +294,11 @@ export function installUpload(ctx) {
       return onPlan();
     } else if (action === "send") {
       return onSend();
+    } else if (action === "goto-login") {
+      const target = ctx.el.auth.querySelector('[data-edit-action="login"]') || ctx.el.auth;
+      target.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (target !== ctx.el.auth) target.focus({ preventScroll: true });
+      return;
     } else {
       return;
     }

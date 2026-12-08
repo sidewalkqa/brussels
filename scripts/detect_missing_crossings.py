@@ -16,34 +16,14 @@ from config import (
     CROSSING_SIDEWALK_SEARCH_M,
     CROSSING_WAY_SEARCH_RADIUS_M,
     CROSSING_WRONG_TAG_SNAP_M,
-    ROAD_TYPES_SIDEWALK_EXPECTED,
 )
+from geo_io import GEOMETRY_ERRORS, crossing_roads, indexed, read_lines, skip_geometry, tag
+from tag_values import clean_tag, safe_int
 from timing import step
-
-_CROSSING_ROAD_TYPES = ROAD_TYPES_SIDEWALK_EXPECTED - {"service"}
-_MIN_ROAD_LENGTH = 15.0
-
 
 _WRONG_FOOTWAY_VALUES = frozenset({"sidewalk"})
 
 _MIN_CLIP_LEN = 3.0
-
-
-def _safe_str(val) -> str:
-    if val is None:
-        return ""
-    if isinstance(val, float) and math.isnan(val):
-        return ""
-    return str(val).strip().lower()
-
-
-def _safe_int(val) -> int:
-    try:
-        if val is None or (isinstance(val, float) and math.isnan(val)):
-            return 0
-        return int(val)
-    except (TypeError, ValueError):
-        return 0
 
 
 def _road_geometry_at(road_geom, node_pt, step: float = 3.0) -> tuple[tuple[float, float], float] | None:
@@ -76,10 +56,7 @@ def _iter_linestrings(geom):
 
 
 def _piece_bearing(piece) -> float | None:
-    try:
-        coords = list(piece.coords)
-    except Exception:
-        return None
+    coords = list(piece.coords)
     if len(coords) < 2:
         return None
     dx = coords[-1][0] - coords[0][0]
@@ -102,8 +79,9 @@ def _has_parallel_sidewalk(zone, road_bearing: float, tree: STRtree, geoms: list
             continue
         try:
             clipped = fw.intersection(zone)
-        except Exception:
-            clipped = fw
+        except GEOMETRY_ERRORS:
+            skip_geometry("missing crossings: sidewalk clipped to the zone")
+            continue
         if clipped.is_empty:
             continue
         for piece in _iter_linestrings(clipped):
@@ -135,7 +113,7 @@ def _load_crossing_nodes(highways_path: str) -> gpd.GeoDataFrame:
         props = feat.get("properties") or {}
         if geom.get("type") != "Point":
             continue
-        if _safe_str(props.get("highway")) != "crossing":
+        if clean_tag(props.get("highway")) != "crossing":
             continue
         try:
             osm_id = int(props.get("@id") or 0)
@@ -145,78 +123,45 @@ def _load_crossing_nodes(highways_path: str) -> gpd.GeoDataFrame:
             rows.append(
                 {
                     "geometry": shape(geom),
-                    "continuous": _safe_str(props.get("crossing:continuous")) == "yes",
+                    "continuous": clean_tag(props.get("crossing:continuous")) == "yes",
                     "osm_id": osm_id,
                 }
             )
-        except Exception:
+        except GEOMETRY_ERRORS:
+            skip_geometry("missing crossings: crossing node")
             continue
     if not rows:
         return gpd.GeoDataFrame(geometry=[], crs="EPSG:4326").to_crs("EPSG:31370")
     return gpd.GeoDataFrame(rows, crs="EPSG:4326").to_crs("EPSG:31370")
 
 
-def _load_crossing_ways(footways_path: str) -> tuple[list, STRtree | None]:
-    gdf = gpd.read_file(footways_path)
-    gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs("EPSG:31370")
-    for col in ("highway", "footway"):
-        if col not in gdf.columns:
-            gdf[col] = ""
-    mask = (gdf["highway"].apply(_safe_str) == "footway") & (gdf["footway"].apply(_safe_str) == "crossing")
-    geoms = list(gdf[mask].geometry)
-    return geoms, (STRtree(geoms) if geoms else None)
+def _crossing_ways(footways: gpd.GeoDataFrame) -> tuple[list, STRtree | None]:
+    mask = (tag(footways, "highway") == "footway") & (tag(footways, "footway") == "crossing")
+    return indexed(footways[mask].geometry)
 
 
-def _load_footway_ways(footways_path: str) -> tuple[list, STRtree | None]:
-    gdf = gpd.read_file(footways_path)
-    gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs("EPSG:31370")
-    if "highway" not in gdf.columns:
-        gdf["highway"] = ""
-    mask = gdf["highway"].apply(_safe_str) == "footway"
-    geoms = list(gdf[mask].geometry)
-    return geoms, (STRtree(geoms) if geoms else None)
+def _highway_ways(footways: gpd.GeoDataFrame, highway: str) -> tuple[list, STRtree | None]:
+    return indexed(footways[tag(footways, "highway") == highway].geometry)
 
 
-def _load_pedestrian_ways(footways_path: str) -> tuple[list, STRtree | None]:
-    gdf = gpd.read_file(footways_path)
-    gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs("EPSG:31370")
-    if "highway" not in gdf.columns:
-        gdf["highway"] = ""
-    mask = gdf["highway"].apply(_safe_str) == "pedestrian"
-    geoms = list(gdf[mask].geometry)
-    return geoms, (STRtree(geoms) if geoms else None)
-
-
-def _load_sidewalk_ways(footways_path: str) -> tuple[list, STRtree | None]:
-    gdf = gpd.read_file(footways_path)
-    gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs("EPSG:31370")
-    for col in ("highway", "footway"):
-        if col not in gdf.columns:
-            gdf[col] = ""
-    mask = (gdf["highway"].apply(_safe_str) == "footway") & (gdf["footway"].apply(_safe_str) == "sidewalk")
-    geoms = list(gdf[mask].geometry)
+def _sidewalk_ways(footways: gpd.GeoDataFrame) -> tuple[list, STRtree | None]:
+    mask = (tag(footways, "highway") == "footway") & (tag(footways, "footway") == "sidewalk")
+    geoms, tree = indexed(footways[mask].geometry)
     print(f"  footway=sidewalk ways: {len(geoms)}")
-    return geoms, (STRtree(geoms) if geoms else None)
+    return geoms, tree
 
 
-def _load_wrong_tag_ways(footways_path: str) -> tuple[list, list, list, STRtree | None]:
-    gdf = gpd.read_file(footways_path)
-    gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs("EPSG:31370")
-    for col in ("highway", "footway", "location"):
-        if col not in gdf.columns:
-            gdf[col] = ""
-    if "@id" not in gdf.columns:
-        gdf["@id"] = 0
+def _wrong_tag_ways(footways: gpd.GeoDataFrame) -> tuple[list, list, list, STRtree | None]:
     mask = (
-        (gdf["highway"].apply(_safe_str) == "footway")
-        & (gdf["footway"].apply(_safe_str).isin(_WRONG_FOOTWAY_VALUES))
-        & (gdf["location"].apply(_safe_str) != "underground")
+        (tag(footways, "highway") == "footway")
+        & (tag(footways, "footway").isin(_WRONG_FOOTWAY_VALUES))
+        & (tag(footways, "location") != "underground")
     )
-    sub = gdf[mask]
-    geoms = list(sub.geometry)
-    ids = [_safe_int(v) for v in sub["@id"]]
-    values = [_safe_str(v) for v in sub["footway"]]
-    return geoms, ids, values, (STRtree(geoms) if geoms else None)
+    sub = footways[mask]
+    geoms, tree = indexed(sub.geometry)
+    ids = [safe_int(v) for v in sub["@id"]] if "@id" in sub.columns else [0] * len(sub)
+    values = [clean_tag(v) for v in sub["footway"]]
+    return geoms, ids, values, tree
 
 
 def _find_wrong_tag_way(
@@ -232,16 +177,6 @@ def _find_wrong_tag_way(
     return ids[best], values[best]
 
 
-def _load_roads(roads_path: str) -> tuple[gpd.GeoDataFrame, list, STRtree]:
-    gdf = gpd.read_file(roads_path)
-    gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs("EPSG:31370")
-    gdf = gdf[gdf["highway"].isin(_CROSSING_ROAD_TYPES)]
-    gdf = gdf[gdf.geometry.length >= _MIN_ROAD_LENGTH]
-    gdf = gdf.reset_index(drop=True)
-    geoms = list(gdf.geometry)
-    return gdf, geoms, STRtree(geoms)
-
-
 def _load_excluded_roads(
     paths_and_types: list[tuple[str, str]],
 ) -> tuple[list, STRtree | None]:
@@ -255,7 +190,7 @@ def _load_excluded_roads(
         gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs("EPSG:31370")
         if "highway" not in gdf.columns:
             continue
-        gdf = gdf[gdf["highway"].apply(_safe_str) == hw_tag]
+        gdf = gdf[gdf["highway"].apply(clean_tag) == hw_tag]
         gdf = gdf[gdf.geometry.length >= 3.0]
         n = len(gdf)
         all_geoms.extend(list(gdf.geometry))
@@ -318,24 +253,27 @@ def detect_missing_crossings(
         _write_empty_output()
         return _stats(crossings_outside_boundary=n_outside)
 
+    with step("read footways"):
+        footways = read_lines(footways_geojson_path, ("highway", "footway"))
+
     with step("load footway=crossing ways (tier 1)"):
-        cw_geoms, cw_tree = _load_crossing_ways(footways_geojson_path)
+        cw_geoms, cw_tree = _crossing_ways(footways)
     print(f"  footway=crossing ways: {len(cw_geoms)}")
 
     with step("load all footways (tier 2)"):
-        fw_geoms, fw_tree = _load_footway_ways(footways_geojson_path)
-        ped_geoms, ped_tree = _load_pedestrian_ways(footways_geojson_path)
+        fw_geoms, fw_tree = _highway_ways(footways, "footway")
+        ped_geoms, ped_tree = _highway_ways(footways, "pedestrian")
     print(f"  highway=footway ways: {len(fw_geoms)} | highway=pedestrian ways: {len(ped_geoms)}")
 
     with step("load footway=sidewalk ways"):
-        sw_geoms, sw_tree = _load_sidewalk_ways(footways_geojson_path)
+        sw_geoms, sw_tree = _sidewalk_ways(footways)
 
     with step("load wrongly tagged crossing ways"):
-        wt_geoms, wt_ids, wt_values, wt_tree = _load_wrong_tag_ways(footways_geojson_path)
+        wt_geoms, wt_ids, wt_values, wt_tree = _wrong_tag_ways(footways)
     print(f"  wrong-tag candidate ways: {len(wt_geoms)}")
 
     with step("load eligible roads"):
-        roads_gdf, road_geoms, road_tree = _load_roads(roads_geojson_path)
+        roads_gdf, road_geoms, road_tree = crossing_roads(roads_geojson_path)
     print(f"  Eligible road segments: {len(roads_gdf)}")
 
     with step("load excluded ways (service / cycleway / track)"):
@@ -540,7 +478,7 @@ def _flag_row(
 
     road_name = ""
     if "name" in roads_gdf.columns:
-        road_name = _safe_str(roads_gdf.iloc[best_idx]["name"])
+        road_name = clean_tag(roads_gdf.iloc[best_idx]["name"])
 
     nearest_tag_m = -1.0
     if cw_tree is not None and len(cw_geoms):

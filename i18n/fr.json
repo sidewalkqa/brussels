@@ -580,6 +580,8 @@
       "hashtagsPlaceholder": "#exemple",
       "review": "Demander une relecture",
       "loginFirst": "Connectez-vous pour envoyer.",
+      "sendBlockedLogin": "Envoi désactivé : vous n'êtes pas connecté.",
+      "gotoLogin": "Aller à la connexion",
       "prepare": "Préparer l'envoi",
       "send_one": "Envoyer {{count}} changeset",
       "send_other": "Envoyer {{count}} changesets",
@@ -604,6 +606,7 @@
       "geometryChanged": "géométrie modifiée depuis (inversion ou découpage), retiré de la file.",
       "comment": "Commentaire du changeset {{n}}",
       "nodeMoved": "un nœud a été déplacé de {{distance}} m depuis la mise en file : vérifiez l'historique du way dans iD ou JOSM, retiré de la file.",
+      "nodeUnverified": "un nœud de la rue n'a pas pu être relu sur OSM : impossible de vérifier qu'il n'a pas bougé, retiré de la file. Vérifiez le way dans iD ou JOSM avant de le remettre en file.",
       "invalid": "intention invalide (clés ou valeurs inattendues), retiré de la file sans rien envoyer : refaites ce choix."
     },
     "result": {

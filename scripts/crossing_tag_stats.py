@@ -6,7 +6,9 @@ import geopandas as gpd
 from shapely.geometry import shape
 
 from analysis_boundary import inside
-from crossing_tags import CrossingTagCounter, clean_value
+from crossing_tags import CrossingTagCounter
+from geo_io import GEOMETRY_ERRORS, skip_geometry
+from tag_values import clean_tag
 
 
 def _crossing_nodes(highways_path: str) -> list[tuple]:
@@ -24,11 +26,12 @@ def _crossing_nodes(highways_path: str) -> list[tuple]:
             continue
         geom = feat.get("geometry") or {}
         props = feat.get("properties") or {}
-        if geom.get("type") != "Point" or clean_value(props.get("highway")) != "crossing":
+        if geom.get("type") != "Point" or clean_tag(props.get("highway")) != "crossing":
             continue
         try:
             rows.append((shape(geom), props))
-        except Exception:
+        except GEOMETRY_ERRORS:
+            skip_geometry("crossing tag stats: crossing node")
             continue
     return rows
 

@@ -580,6 +580,8 @@
       "hashtagsPlaceholder": "#voorbeeld",
       "review": "Nalezing vragen",
       "loginFirst": "Meld je aan om te verzenden.",
+      "sendBlockedLogin": "Verzenden uitgeschakeld: je bent niet aangemeld.",
+      "gotoLogin": "Naar aanmelden",
       "prepare": "Verzending voorbereiden",
       "send_one": "{{count}} changeset verzenden",
       "send_other": "{{count}} changesets verzenden",
@@ -604,6 +606,7 @@
       "geometryChanged": "geometrie intussen gewijzigd (omgekeerd of gesplitst), uit de wachtrij gehaald.",
       "comment": "Opmerking van changeset {{n}}",
       "nodeMoved": "een node werd {{distance}} m verplaatst sinds het in de wachtrij kwam: controleer de geschiedenis van de way in iD of JOSM, uit de wachtrij gehaald.",
+      "nodeUnverified": "een node van de straat kon niet opnieuw van OSM gelezen worden: niet na te gaan of hij verplaatst werd, uit de wachtrij gehaald. Controleer de way in iD of JOSM voor je hem opnieuw in de wachtrij zet.",
       "invalid": "ongeldige intentie (onverwachte waarden of sleutels), uit de wachtrij gehaald zonder iets te versturen: maak deze keuze opnieuw."
     },
     "result": {

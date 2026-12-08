@@ -15,7 +15,9 @@ from config import (
     SIDEWALK_GAP_OFFSET_M,
     SIDEWALK_GAP_SEARCH_M,
 )
+from geo_io import GEOMETRY_ERRORS, skip_geometry
 from sidewalk_tags import has_absent_side
+from tag_values import clean_tag
 from timing import step
 
 _GAP_ROAD_TYPES = ROAD_TYPES_SIDEWALK_EXPECTED - {"service"}
@@ -24,14 +26,6 @@ _GAP_ROAD_TYPES = ROAD_TYPES_SIDEWALK_EXPECTED - {"service"}
 _MIN_ROAD_LENGTH = 20.0
 
 _MIN_CLIPPED_LENGTH = 3.0
-
-
-def _safe_str(val) -> str:
-    if val is None:
-        return ""
-    if isinstance(val, float) and math.isnan(val):
-        return ""
-    return str(val).strip().lower()
 
 
 def _line_bearing(geom) -> float | None:
@@ -80,7 +74,8 @@ def _parallel_coverage(
             continue
         try:
             clipped = fw.intersection(zone)
-        except Exception:
+        except GEOMETRY_ERRORS:
+            skip_geometry("sidewalk gaps: footway clipped to the side zone")
             continue
         if clipped.is_empty:
             continue
@@ -102,8 +97,8 @@ def _foot_cycleway_mask(gdf):
     for col in ("highway", "foot"):
         if col not in gdf.columns:
             gdf[col] = ""
-    highway = gdf["highway"].apply(_safe_str)
-    foot = gdf["foot"].apply(_safe_str)
+    highway = gdf["highway"].apply(clean_tag)
+    foot = gdf["foot"].apply(clean_tag)
     return (highway == "cycleway") & foot.isin(FOOT_ALLOWED)
 
 
@@ -137,8 +132,8 @@ def _load_sidewalk_footways(footways_geojson_path: str) -> tuple[list, dict]:
         if col not in fw_gdf.columns:
             fw_gdf[col] = ""
 
-    fw_gdf["_highway"] = fw_gdf["highway"].apply(_safe_str)
-    fw_gdf["_footway"] = fw_gdf["footway"].apply(_safe_str)
+    fw_gdf["_highway"] = fw_gdf["highway"].apply(clean_tag)
+    fw_gdf["_footway"] = fw_gdf["footway"].apply(clean_tag)
 
     mask_sidewalk = (fw_gdf["_highway"] == "footway") & (fw_gdf["_footway"] == "sidewalk")
     mask_link = (fw_gdf["_highway"] == "footway") & (fw_gdf["_footway"] == "link")
@@ -232,10 +227,10 @@ def detect_sidewalk_gaps(
         for _, road in roads_gdf.iterrows():
             geom = road.geometry
 
-            sw = _safe_str(road.get("sidewalk"))
-            sw_l = _safe_str(road.get("sidewalk:left"))
-            sw_r = _safe_str(road.get("sidewalk:right"))
-            sw_b = _safe_str(road.get("sidewalk:both"))
+            sw = clean_tag(road.get("sidewalk"))
+            sw_l = clean_tag(road.get("sidewalk:left"))
+            sw_r = clean_tag(road.get("sidewalk:right"))
+            sw_b = clean_tag(road.get("sidewalk:both"))
             if _should_skip_road(sw, sw_l, sw_r, sw_b):
                 n_skipped_no_sidewalk += 1
                 continue
@@ -250,7 +245,8 @@ def detect_sidewalk_gaps(
             try:
                 left_line = geom.offset_curve(SIDEWALK_GAP_OFFSET_M)
                 right_line = geom.offset_curve(-SIDEWALK_GAP_OFFSET_M)
-            except Exception:
+            except GEOMETRY_ERRORS:
+                skip_geometry("sidewalk gaps: road offset")
                 continue
 
             if left_line.is_empty or right_line.is_empty:
@@ -293,7 +289,7 @@ def detect_sidewalk_gaps(
                     candidate_rows.append(
                         {
                             "geometry": geom,
-                            "name": _safe_str(road.get("name")) or "",
+                            "name": clean_tag(road.get("name")) or "",
                         }
                     )
             elif not has_left and not has_right:
@@ -305,7 +301,7 @@ def detect_sidewalk_gaps(
                 rows.append(
                     {
                         "geometry": geom,
-                        "name": _safe_str(road.get("name")) or "",
+                        "name": clean_tag(road.get("name")) or "",
                     }
                 )
 

@@ -4,7 +4,8 @@ import subprocess
 from pathlib import Path
 
 from config import ROAD_TYPES_SIDEWALK_EXPECTED
-from export_sidewalk_roads import _MIN_LENGTH, _classify_edge_sidewalk, _safe_str
+from export_sidewalk_roads import _MIN_LENGTH, _classify_edge_sidewalk
+from tag_values import clean_tag
 
 ROOT = Path(__file__).resolve().parent.parent
 VALUES = ["", "separate", "yes", "both", "no", "left", "right", " Separate ", "lane"]
@@ -33,7 +34,7 @@ def run_js(payload):
 def test_the_page_classifies_sidewalks_exactly_like_the_pipeline():
     combos = [{k: v for k, v in zip(KEYS, values) if v} for values in itertools.product(VALUES, repeat=4)]
     js = run_js(combos)
-    expected = [_classify_edge_sidewalk(*(_safe_str(tags.get(k)) for k in KEYS)) for tags in combos]
+    expected = [_classify_edge_sidewalk(*(clean_tag(tags.get(k)) for k in KEYS)) for tags in combos]
     mismatches = [(tags, py, got) for tags, py, got in zip(combos, expected, js["statuses"]) if py != got]
     assert not mismatches, mismatches[:5]
 
