@@ -27,13 +27,13 @@ export const ENVS = Object.freeze({
     landingPage: "land.html",
     landingDir: "",
     candidates: "pmtiles",
-    apiMeter: true,
+    apiMeter: false,
     devData: false,
   }),
 });
 
 export const APP_NAME = "SidewalkQA";
-export const APP_VERSION = "0.4.0";
+export const APP_VERSION = "0.4.0-rc.1";
 export const OSM_API_JS_VERSION = "4.0.1";
 export const APP_URL = "https://github.com/sidewalkqa/brussels";
 export const USER_AGENT = `${APP_NAME}/${APP_VERSION} (+${APP_URL})`;
