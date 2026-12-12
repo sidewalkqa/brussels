@@ -95,6 +95,26 @@ test("WMS base map stacks its layers in order over a background", async () => {
   assert.ok(wmsTileUrl("https://x/wms", "Ortho").endsWith("&BBOX={bbox-epsg-3857}"));
 });
 
+test("an overlay of a WMS base map can keep its own extent and credit", async () => {
+  const { buildWmsStyle, WMS_SOURCE_PREFIX } = await load();
+  const style = buildWmsStyle({
+    title: "Vlaanderen", attribution: "Digitaal Vlaanderen", bounds: [2.52, 50.64, 5.94, 51.51],
+    wms: [
+      { id: "ortho", endpoint: "https://example.org/ofw/wms", layer: "OFW", format: "image/jpeg" },
+      { id: "topo", endpoint: "https://example.org/topo/wms", layer: "TopoLines", bounds: [4.23, 50.75, 4.49, 50.92], attribution: "UrbIS" },
+    ],
+  });
+  const ortho = style.sources[`${WMS_SOURCE_PREFIX}ortho`];
+  const topo = style.sources[`${WMS_SOURCE_PREFIX}topo`];
+  assert.deepEqual(style.layers.map(l => l.id), ["wms-background", `${WMS_SOURCE_PREFIX}ortho`, `${WMS_SOURCE_PREFIX}topo`]);
+  assert.deepEqual(ortho.bounds, [2.52, 50.64, 5.94, 51.51]);
+  assert.equal(ortho.attribution, "Digitaal Vlaanderen");
+  assert.equal(new URL(ortho.tiles[0].replace("{bbox-epsg-3857}", "1,2,3,4")).searchParams.get("TRANSPARENT"), "FALSE");
+  assert.deepEqual(topo.bounds, [4.23, 50.75, 4.49, 50.92]);
+  assert.equal(topo.attribution, "UrbIS");
+  assert.equal(new URL(topo.tiles[0].replace("{bbox-epsg-3857}", "1,2,3,4")).searchParams.get("TRANSPARENT"), "TRUE");
+});
+
 test("the pedestrian network credits OpenStreetMap whatever the base map", async () => {
   const { pedestrianSource, keepOverlays, buildWmsStyle, OSM_ATTRIBUTION } = await load();
   const source = pedestrianSource("pmtiles://https://example.org/pedestrian.pmtiles");

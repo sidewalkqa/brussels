@@ -25,10 +25,10 @@ export function buildWmsStyle(bm) {
       type: "raster",
       tiles: [wmsTileUrl(wms.endpoint, wms.layer, wms.tileSize || 256, wms.format)],
       tileSize: wms.tileSize || 256,
-      ...(bm.bounds ? { bounds: bm.bounds } : {}),
+      ...(wms.bounds || bm.bounds ? { bounds: wms.bounds || bm.bounds } : {}),
       ...(wms.minzoom !== undefined ? { minzoom: wms.minzoom } : {}),
       maxzoom: wms.maxzoom ?? 21,
-      attribution: bm.attribution
+      attribution: wms.attribution || bm.attribution
     };
     layers.push({ id, type: "raster", source: id, paint: { "raster-opacity": wms.opacity ?? 1, "raster-fade-duration": 0 } });
   }

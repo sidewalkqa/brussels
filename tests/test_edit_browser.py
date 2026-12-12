@@ -3051,6 +3051,11 @@ def test_the_flemish_orthophoto_is_allowed_for_editing_and_named_in_the_changese
     assert map_eval(s.page, "return m.getSource('wms-aiv-ortho').tiles[0];").startswith(
         "https://geo.api.vlaanderen.be/ofw/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image%2Fjpeg"
     )
+    layers = map_eval(s.page, "return m.getStyle().layers.map(l => l.id);")
+    assert layers.index("wms-urbis-topolines") == layers.index("wms-aiv-ortho") + 1
+    assert map_eval(s.page, "return m.getSource('wms-urbis-topolines').tiles[0];").startswith(
+        "https://geoservices-vector.irisnet.be/geoserver/urbistopo/ows?"
+    )
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
     assert not choice_locked(s.page)
     s.page.click('[data-side="both"][data-value="no"]')

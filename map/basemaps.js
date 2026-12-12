@@ -9,6 +9,7 @@ const URBIS_GRID_WMS = "https://geoservices-grid.irisnet.be/geoserver/urbisgrid/
 const URBIS_TOPO_WMS = "https://geoservices-vector.irisnet.be/geoserver/urbistopo/ows";
 const URBIS_ATTRIBUTION = '<a href="https://datastore.brussels/web/urbis-download" target="_blank" rel="noopener">UrbIS</a> © <a href="https://paradigm.brussels" target="_blank" rel="noopener">Paradigm</a>';
 const URBIS_THUMB_BBOX = "484351,6594098,484685,6594433";
+const URBIS_BOUNDS = [4.23, 50.75, 4.49, 50.92];
 const AIV_ORTHO_WMS = "https://geo.api.vlaanderen.be/ofw/wms";
 const AIV_ATTRIBUTION = '<a href="https://www.vlaanderen.be/digitaal-vlaanderen" target="_blank" rel="noopener">Digitaal Vlaanderen</a>';
 const AIV_THUMB_BBOX = "483311.3298472,6589636.2084650,483387.7668755,6589712.6454933";
@@ -44,7 +45,7 @@ export const BASEMAPS = [
     id: "urbis-ortho", label: i18n.t("basemap.urbisOrtho.label"), title: i18n.t("basemap.urbisOrtho.title"), osmName: "UrbIS Ortho",
     thumb: wmsTileUrl(URBIS_GRID_WMS, "Ortho", 160).replace("{bbox-epsg-3857}", URBIS_THUMB_BBOX),
     attribution: URBIS_ATTRIBUTION,
-    bounds: [4.23, 50.75, 4.49, 50.92],
+    bounds: URBIS_BOUNDS,
     wms: [
       { id: "urbis-ortho", endpoint: URBIS_GRID_WMS, layer: "Ortho" },
       { id: "urbis-topolines", endpoint: URBIS_TOPO_WMS, layer: "TopoLines" }
@@ -55,7 +56,10 @@ export const BASEMAPS = [
     thumb: wmsTileUrl(AIV_ORTHO_WMS, "OFW", 160, "image/jpeg").replace("{bbox-epsg-3857}", AIV_THUMB_BBOX),
     attribution: AIV_ATTRIBUTION,
     bounds: [2.52, 50.64, 5.94, 51.51],
-    wms: [{ id: "aiv-ortho", endpoint: AIV_ORTHO_WMS, layer: "OFW", format: "image/jpeg" }]
+    wms: [
+      { id: "aiv-ortho", endpoint: AIV_ORTHO_WMS, layer: "OFW", format: "image/jpeg" },
+      { id: "urbis-topolines", endpoint: URBIS_TOPO_WMS, layer: "TopoLines", bounds: URBIS_BOUNDS, attribution: URBIS_ATTRIBUTION }
+    ]
   }
 ];
 
