@@ -54,7 +54,7 @@ export const BASEMAPS = [
     id: "aiv-ortho", label: i18n.t("basemap.aivOrtho.label"), title: i18n.t("basemap.aivOrtho.title"), osmName: "Digitaal Vlaanderen preliminary aerial imagery",
     thumb: wmsTileUrl(AIV_ORTHO_WMS, "OFW", 160, "image/jpeg").replace("{bbox-epsg-3857}", AIV_THUMB_BBOX),
     attribution: AIV_ATTRIBUTION,
-    bounds: [2.5, 50.67, 5.95, 51.51],
+    bounds: [2.52, 50.64, 5.94, 51.51],
     wms: [{ id: "aiv-ortho", endpoint: AIV_ORTHO_WMS, layer: "OFW", format: "image/jpeg" }]
   }
 ];
