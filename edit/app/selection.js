@@ -172,6 +172,7 @@ export function installSelection(ctx) {
       const view = ctx.frameWay(detail);
       ctx.state.detail = { ...detail, fitting: view === "moving", visible: view === "visible" };
       ctx.noteReview();
+      ctx.loadContext();
     } catch (err) {
       readings.delete(id);
       if (run !== selectionRun) return;
@@ -207,6 +208,8 @@ export function installSelection(ctx) {
       return ctx.onPlan();
     } else if (action === "review-next") {
       return ctx.goToUnseenPart();
+    } else if (action === "context-retry") {
+      return ctx.loadContext({ render: true });
     } else if (action === "choose") {
       return applyValue(button.dataset.side, button.dataset.value);
     } else if (action === "skip") {

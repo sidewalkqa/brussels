@@ -687,6 +687,12 @@
       "errorEmpty": "Geen bruikbare straat in dit bestand.",
       "errorTooBig": "Bestand te groot: {{size}} MB, hoogstens 50.",
       "errorRead": "Het bestand kon niet gelezen worden."
+    },
+    "context": {
+      "loading": "Omgeving wordt gelezen op OSM ({{loaded}}/{{total}})…",
+      "error": "De omgeving van de straat kan niet worden gelezen: {{message}}",
+      "retry": "Omgeving opnieuw lezen",
+      "shown": "Omgeving live gelezen op OSM: stoepen, paden en trappen in cyaan stippellijn, fietspaden in blauw."
     }
   }
 }

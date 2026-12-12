@@ -687,6 +687,12 @@
       "errorEmpty": "Aucune rue utilisable dans ce fichier.",
       "errorTooBig": "Fichier trop gros : {{size}} Mo, 50 au plus.",
       "errorRead": "Le fichier n'a pas pu être lu."
+    },
+    "context": {
+      "loading": "Lecture des alentours sur OSM ({{loaded}}/{{total}})…",
+      "error": "Impossible de lire les alentours de la rue : {{message}}",
+      "retry": "Relire les alentours",
+      "shown": "Alentours lus en direct sur OSM : trottoirs, chemins et escaliers en pointillés cyan, pistes cyclables en bleu."
     }
   }
 }

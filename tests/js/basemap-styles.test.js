@@ -60,6 +60,17 @@ test("switching base map keeps the overlay sources and layers on top", async () 
   assert.deepEqual(keepOverlays(null, next).layers.map(l => l.id), ["bg"]);
 });
 
+test("the surroundings drawn by the editor survive a base map change, under the candidates", async () => {
+  const { keepOverlays } = await load();
+  const prev = {
+    sources: { "edit-context": { type: "geojson" }, "edit-candidates": { type: "geojson" }, old: {} },
+    layers: [{ id: "old-bg", source: "old" }, { id: "edit-context", source: "edit-context" }, { id: "edit-candidates", source: "edit-candidates" }],
+  };
+  const merged = keepOverlays(prev, { sources: { fresh: {} }, layers: [{ id: "bg", source: "fresh" }] });
+  assert.deepEqual(merged.layers.map(l => l.id), ["bg", "edit-context", "edit-candidates"]);
+  assert.ok(merged.sources["edit-context"]);
+});
+
 test("WMS base map stacks its layers in order over a background", async () => {
   const { buildWmsStyle, wmsTileUrl, WMS_SOURCE_PREFIX } = await load();
   const bm = {

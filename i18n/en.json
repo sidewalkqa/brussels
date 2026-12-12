@@ -687,6 +687,12 @@
       "errorEmpty": "No usable street in this file.",
       "errorTooBig": "File too large: {{size}} MB, 50 at most.",
       "errorRead": "The file could not be read."
+    },
+    "context": {
+      "loading": "Reading the surroundings on OSM ({{loaded}}/{{total}})…",
+      "error": "Could not read the street's surroundings: {{message}}",
+      "retry": "Read the surroundings again",
+      "shown": "Surroundings read live from OSM: sidewalks, paths and steps in dashed cyan, cycleways in blue."
     }
   }
 }

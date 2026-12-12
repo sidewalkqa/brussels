@@ -25,6 +25,7 @@ export function installMapEvents(ctx, map) {
   });
   map.on("style.load", () => {
     ctx.redrawCandidates();
+    ctx.redrawContext();
     ctx.setEditLayersVisible(ctx.active);
     if (ctx.active) ctx.enforceEditLayers();
     ctx.syncQueuedState();

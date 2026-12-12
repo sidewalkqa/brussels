@@ -126,6 +126,7 @@ export function installEditMode(ctx) {
     try { window.sessionStorage.removeItem(MODE_KEY); } catch {}
     ctx.stopCandidates();
     ctx.deselect();
+    ctx.stopContext();
     ctx.stopQualityTick();
     ctx.setEditLayersVisible(false);
     restoreEditMap();

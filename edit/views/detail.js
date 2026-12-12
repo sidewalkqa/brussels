@@ -24,6 +24,7 @@ export function editLock(state) {
   if (state.basemapOk === false) return "basemap";
   if (state.seenWhole === false) return "hidden";
   if (state.review && !state.review.done) return "detail";
+  if (state.context && !state.context.done) return "context";
   if (state.paceLeftMs > 0 && !state.queued) return "pace";
   if (state.lookLeftMs > 0 && !state.queued && state.lookMode === "block") return "look";
   if (state.room && !state.room.fits && !state.queued) return "full";
@@ -38,6 +39,17 @@ function lockView(lock, state, i18n) {
       <p class="edit-warn">${t("edit.form.needOrtho")}</p>
       <button type="button" class="btn" data-edit-action="basemap">${t("edit.form.showOrtho")}</button>
     </div>`;
+  }
+  if (lock === "context") {
+    const context = state.context;
+    if (context.error) {
+      return html`<div class="edit-lock" role="status">
+      <p class="edit-warn">${t("edit.context.error", { message: context.error })}</p>
+      <button type="button" class="btn" data-edit-action="context-retry">${t("edit.context.retry")}</button>
+    </div>`;
+    }
+    if (context.paused) return html`<div class="edit-lock" role="status"><p class="edit-warn">${context.paused}</p></div>`;
+    return html`<p class="edit-help" role="status">${t("edit.context.loading", { loaded: context.loaded, total: context.total })}</p>`;
   }
   if (lock === "pace") {
     return html`<div class="edit-lock" role="status">
@@ -97,6 +109,7 @@ export function editFormView(state, i18n, settings = {}) {
     <div class="edit-form${locked ? " locked" : ""}">
       ${lockView(lock, state, i18n)}
       ${gateView(lock, state, i18n)}
+      ${state.context && state.context.done && !lock && html`<p class="edit-help edit-context">${t("edit.context.shown")}</p>`}
       ${sides
         ? html`
           <p class="edit-help">${t("edit.form.direction")}</p>
