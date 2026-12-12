@@ -196,7 +196,7 @@ def test_only_raster_basemaps_name_their_imagery_for_changesets():
     assert len(entries) >= 4
     for entry in entries:
         assert ("osmName:" in entry) == ("wms:" in entry), entry[:60]
-    assert re.findall(r'osmName: "([^"]+)"', block) == ["UrbIS Ortho"]
+    assert re.findall(r'osmName: "([^"]+)"', block) == ["UrbIS Ortho", "Digitaal Vlaanderen preliminary aerial imagery"]
     assert src.count("if (bm.osmName) store.imageryUsed.add(bm.osmName);") == 2
 
 

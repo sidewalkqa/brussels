@@ -63,7 +63,7 @@ export const SETTINGS = Object.freeze({
   reviewZoom: 18.7,
   fitMinZoom: 17,
   fitMaxZoom: 19,
-  editBasemaps: Object.freeze(["urbis-ortho"]),
+  editBasemaps: Object.freeze(["urbis-ortho", "aiv-ortho"]),
   editRequiredLayers: Object.freeze(["highway-pedestrian", "highway-footway", "highway-path"]),
   editOptionalLayers: Object.freeze(["sidewalk-roads"]),
   minLookMs: 3000,

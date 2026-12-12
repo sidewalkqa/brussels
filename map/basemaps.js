@@ -9,6 +9,9 @@ const URBIS_GRID_WMS = "https://geoservices-grid.irisnet.be/geoserver/urbisgrid/
 const URBIS_TOPO_WMS = "https://geoservices-vector.irisnet.be/geoserver/urbistopo/ows";
 const URBIS_ATTRIBUTION = '<a href="https://datastore.brussels/web/urbis-download" target="_blank" rel="noopener">UrbIS</a> © <a href="https://paradigm.brussels" target="_blank" rel="noopener">Paradigm</a>';
 const URBIS_THUMB_BBOX = "484351,6594098,484685,6594433";
+const AIV_ORTHO_WMS = "https://geo.api.vlaanderen.be/ofw/wms";
+const AIV_ATTRIBUTION = '<a href="https://www.vlaanderen.be/digitaal-vlaanderen" target="_blank" rel="noopener">Digitaal Vlaanderen</a>';
+const AIV_THUMB_BBOX = "483311.3298472,6589636.2084650,483387.7668755,6589712.6454933";
 
 const LIBERTY_THUMB = "data:image/svg+xml," + encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">' +
@@ -46,6 +49,13 @@ export const BASEMAPS = [
       { id: "urbis-ortho", endpoint: URBIS_GRID_WMS, layer: "Ortho" },
       { id: "urbis-topolines", endpoint: URBIS_TOPO_WMS, layer: "TopoLines" }
     ]
+  },
+  {
+    id: "aiv-ortho", label: i18n.t("basemap.aivOrtho.label"), title: i18n.t("basemap.aivOrtho.title"), osmName: "Digitaal Vlaanderen preliminary aerial imagery",
+    thumb: wmsTileUrl(AIV_ORTHO_WMS, "OFW", 160, "image/jpeg").replace("{bbox-epsg-3857}", AIV_THUMB_BBOX),
+    attribution: AIV_ATTRIBUTION,
+    bounds: [2.5, 50.67, 5.95, 51.51],
+    wms: [{ id: "aiv-ortho", endpoint: AIV_ORTHO_WMS, layer: "OFW", format: "image/jpeg" }]
   }
 ];
 

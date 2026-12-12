@@ -73,7 +73,7 @@ export function contextFromMapData(elements, highways = CONTEXT_HIGHWAYS) {
       type: "Feature",
       id: e.id,
       geometry: { type: "LineString", coordinates: line },
-      properties: { osm_id: e.id, highway: tags.highway, footway: tags.footway || "" },
+      properties: { osm_id: e.id, highway: tags.highway, footway: tags.footway || "", tags: JSON.stringify(tags) },
     });
   }
   return out;

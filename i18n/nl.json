@@ -76,6 +76,10 @@
     "urbisOrtho": {
       "label": "UrbIS Ortho",
       "title": "UrbIS-orthofoto + topografische lijnen"
+    },
+    "aivOrtho": {
+      "label": "Ortho Vlaanderen",
+      "title": "Orthofoto Digitaal Vlaanderen (meest recent)"
     }
   },
   "legend": {
@@ -547,7 +551,7 @@
       "reviewDone": "Straat bekeken op zoom {{zoom}}: je kunt kiezen.",
       "wholeSeen": "Straat volledig bekeken: je kunt kiezen.",
       "reviewFinished": "Controle voltooid",
-      "needOrtho": "Schakel naar de UrbIS-orthofoto om te bewerken: een voetpad beoordeel je op het beeld, niet op een getekende kaart.",
+      "needOrtho": "Schakel naar een orthofoto (UrbIS of Digitaal Vlaanderen) om te bewerken: een voetpad beoordeel je op het beeld, niet op een getekende kaart.",
       "showOrtho": "UrbIS-orthofoto tonen",
       "lookTime_one": "Neem de tijd om de straat te bekijken: nog {{count}} seconde.",
       "lookTime_other": "Neem de tijd om de straat te bekijken: nog {{count}} seconden.",

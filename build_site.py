@@ -77,6 +77,7 @@ CSP_ADDITIONS = {
             "https://pasloin.github.io",
             "https://geoservices-vector.irisnet.be",
             "https://geoservices-grid.irisnet.be",
+            "https://geo.api.vlaanderen.be",
             "blob:",
         ],
         "connect-src": [
@@ -84,6 +85,7 @@ CSP_ADDITIONS = {
             "https://protomaps.github.io",
             "https://geoservices-vector.irisnet.be",
             "https://geoservices-grid.irisnet.be",
+            "https://geo.api.vlaanderen.be",
         ],
     },
 }

@@ -17,6 +17,7 @@ import { createHandledList } from "./handled.js";
 import { installAuthPanel } from "./app/auth-panel.js";
 import { installCamera } from "./app/camera.js";
 import { installCandidateLoader } from "./app/candidate-loader.js";
+import { installContextHover } from "./app/context-hover.js";
 import { installContextLoader } from "./app/context-loader.js";
 import { installDevDataPanel } from "./app/dev-data-panel.js";
 import { installEditHere } from "./app/edit-here.js";
@@ -151,6 +152,7 @@ ctx.map = map;
 if (ctx.active) ctx.foldSidePanel(ctx.el.dock.dataset.position);
 addEditLayers(map);
 installMapEvents(ctx, map);
+installContextHover(ctx, map);
 ctx.setEditLayersVisible(ctx.active);
 if (ctx.active) {
   ctx.applyEditMap();

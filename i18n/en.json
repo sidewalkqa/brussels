@@ -76,6 +76,10 @@
     "urbisOrtho": {
       "label": "UrbIS Ortho",
       "title": "UrbIS orthophoto + topographic lines"
+    },
+    "aivOrtho": {
+      "label": "Ortho Vlaanderen",
+      "title": "Digitaal Vlaanderen orthophoto (most recent)"
     }
   },
   "legend": {
@@ -547,7 +551,7 @@
       "reviewDone": "Street checked at zoom {{zoom}}: you can choose.",
       "wholeSeen": "Whole street seen: you can choose.",
       "reviewFinished": "Check complete",
-      "needOrtho": "Switch to the UrbIS orthophoto to edit: a sidewalk is judged on the image, not on a drawn map.",
+      "needOrtho": "Switch to an orthophoto (UrbIS or Digitaal Vlaanderen) to edit: a sidewalk is judged on the image, not on a drawn map.",
       "showOrtho": "Show the UrbIS orthophoto",
       "lookTime_one": "Take the time to look at the street: {{count}} more second.",
       "lookTime_other": "Take the time to look at the street: {{count}} more seconds.",

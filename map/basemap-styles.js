@@ -8,9 +8,9 @@ export function pedestrianSource(url) {
   return { type: "vector", url, attribution: OSM_ATTRIBUTION, promoteId: { sidewalk_roads: "osm_id" } };
 }
 
-export function wmsTileUrl(endpoint, layer, size = 256) {
+export function wmsTileUrl(endpoint, layer, size = 256, format = "image/png") {
   const params = new URLSearchParams({
-    SERVICE: "WMS", VERSION: "1.3.0", REQUEST: "GetMap", FORMAT: "image/png", TRANSPARENT: "TRUE",
+    SERVICE: "WMS", VERSION: "1.3.0", REQUEST: "GetMap", FORMAT: format, TRANSPARENT: format === "image/png" ? "TRUE" : "FALSE",
     LAYERS: layer, STYLES: "", CRS: "EPSG:3857", WIDTH: String(size), HEIGHT: String(size)
   });
   return `${endpoint}?${params}&BBOX={bbox-epsg-3857}`;
@@ -23,7 +23,7 @@ export function buildWmsStyle(bm) {
     const id = WMS_SOURCE_PREFIX + wms.id;
     sources[id] = {
       type: "raster",
-      tiles: [wmsTileUrl(wms.endpoint, wms.layer, wms.tileSize || 256)],
+      tiles: [wmsTileUrl(wms.endpoint, wms.layer, wms.tileSize || 256, wms.format)],
       tileSize: wms.tileSize || 256,
       ...(bm.bounds ? { bounds: bm.bounds } : {}),
       ...(wms.minzoom !== undefined ? { minzoom: wms.minzoom } : {}),

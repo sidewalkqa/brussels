@@ -76,6 +76,10 @@
     "urbisOrtho": {
       "label": "UrbIS Ortho",
       "title": "Orthophoto UrbIS + lignes topographiques"
+    },
+    "aivOrtho": {
+      "label": "Ortho Vlaanderen",
+      "title": "Orthophoto Digitaal Vlaanderen (la plus récente)"
     }
   },
   "legend": {
@@ -547,7 +551,7 @@
       "reviewDone": "Rue parcourue au zoom {{zoom}} : vous pouvez choisir.",
       "wholeSeen": "Rue vue en entier : vous pouvez choisir.",
       "reviewFinished": "Vérification terminée",
-      "needOrtho": "Passez sur l'orthophoto UrbIS pour éditer : un trottoir se juge sur l'image, pas sur un fond de carte dessiné.",
+      "needOrtho": "Passez sur une orthophoto (UrbIS ou Digitaal Vlaanderen) pour éditer : un trottoir se juge sur l'image, pas sur un fond de carte dessiné.",
       "showOrtho": "Afficher l'orthophoto UrbIS",
       "lookTime_one": "Prenez le temps de regarder la rue : encore {{count}} seconde.",
       "lookTime_other": "Prenez le temps de regarder la rue : encore {{count}} secondes.",

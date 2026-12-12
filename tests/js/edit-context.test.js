@@ -98,7 +98,7 @@ test("only walking and cycling ways are kept from a map answer", async () => {
     { type: "way", id: 17, nodes: [1, 2, 9, 3], tags: { highway: "pedestrian", area: "yes" } },
   ]);
   assert.deepEqual([...out.keys()], [10, 11, 17]);
-  assert.deepEqual(out.get(10).properties, { osm_id: 10, highway: "footway", footway: "sidewalk" });
+  assert.deepEqual(out.get(10).properties, { osm_id: 10, highway: "footway", footway: "sidewalk", tags: JSON.stringify({ highway: "footway", footway: "sidewalk" }) });
   assert.deepEqual(out.get(11).properties.footway, "");
   assert.equal(out.get(17).geometry.coordinates.length, 3);
   assert.deepEqual([...contextFromMapData(null).keys()], []);
@@ -386,4 +386,77 @@ test("leaving the edit mode empties the drawn surroundings, and nothing breaks w
   assert.equal(h.drawn.at(-1).features.length, 1);
   ctx.map = null;
   ctx.redrawContext();
+});
+
+test("hovering a drawn way lists its tags in order, and broken tags show nothing", async () => {
+  const { contextTags, contextTagsView } = await load("views/context.js");
+  const out = String(contextTagsView({ osm_id: 50, tags: JSON.stringify({ surface: "paving_stones", highway: "footway", footway: "sidewalk" }) }));
+  assert.match(out, /w50/);
+  const keys = [...out.matchAll(/class="label">([^<]+)</g)].map(m => m[1]);
+  assert.deepEqual(keys, ["footway", "highway", "surface"]);
+  assert.match(out, /paving_stones/);
+  assert.match(String(contextTagsView({ osm_id: 51, tags: JSON.stringify({ name: "<b>x</b>" }) })), /&lt;b&gt;x&lt;\/b&gt;/);
+  assert.deepEqual(contextTags({ tags: "{" }), {});
+  assert.deepEqual(contextTags({ tags: "[1]" }), {});
+  assert.deepEqual(contextTags({ tags: "null" }), {});
+  assert.deepEqual(contextTags(null), {});
+  assert.match(String(contextTagsView({ osm_id: "x" })), /—/);
+  assert.match(String(contextTagsView(null)), /—/);
+});
+
+function fakeMap() {
+  const handlers = {};
+  return {
+    handlers,
+    on(event, layer, fn) { handlers[`${event}:${layer}`] = fn; },
+  };
+}
+
+function fakePopup() {
+  const log = [];
+  let open = false;
+  return {
+    log,
+    setHTML(h) { log.push(["html", h]); return this; },
+    setLngLat(p) { log.push(["at", p]); return this; },
+    isOpen: () => open,
+    addTo() { open = true; log.push(["add"]); return this; },
+    remove() { open = false; log.push(["remove"]); return this; },
+  };
+}
+
+test("the tags of a drawn way follow the mouse in edit mode and go away when it leaves", async () => {
+  const { installContextHover } = await load("app/context-hover.js");
+  const map = fakeMap();
+  const popup = fakePopup();
+  const ctx = { active: true };
+  installContextHover(ctx, map, { createPopup: () => popup });
+  const move = map.handlers["mousemove:edit-context"];
+  const feature = { properties: { osm_id: 50, tags: JSON.stringify({ highway: "footway" }) } };
+  move({ features: [feature], lngLat: [4, 50] });
+  move({ features: [feature], lngLat: [4.1, 50] });
+  assert.equal(popup.log.filter(([k]) => k === "html").length, 1);
+  assert.equal(popup.log.filter(([k]) => k === "add").length, 1);
+  assert.deepEqual(popup.log.filter(([k]) => k === "at").map(([, p]) => p), [[4, 50], [4.1, 50]]);
+  map.handlers["mouseleave:edit-context"]();
+  assert.equal(popup.isOpen(), false);
+  move({ features: [feature], lngLat: [4, 50] });
+  assert.equal(popup.log.filter(([k]) => k === "html").length, 2);
+  ctx.active = false;
+  move({ features: [feature], lngLat: [4, 50] });
+  assert.equal(popup.isOpen(), false);
+  ctx.active = true;
+  move({ features: [], lngLat: [4, 50] });
+  assert.equal(popup.isOpen(), false);
+  ctx.hideContextTags();
+  assert.equal(popup.isOpen(), false);
+});
+
+test("leaving the edit mode also closes the tags of a hovered way", async () => {
+  const h = harness();
+  const ctx = await installed(h);
+  let closed = 0;
+  ctx.hideContextTags = () => { closed += 1; };
+  ctx.stopContext();
+  assert.equal(closed, 1);
 });

@@ -164,7 +164,9 @@ class Session:
 
     def _route(self, route):
         url = route.request.url
-        if "geoservices-vector.irisnet.be" in url or "geoservices-grid.irisnet.be" in url:
+        if any(
+            h in url for h in ("geoservices-vector.irisnet.be", "geoservices-grid.irisnet.be", "geo.api.vlaanderen.be")
+        ):
             return route.fulfill(body=BLANK_PNG, content_type="image/png", headers={"Access-Control-Allow-Origin": "*"})
         if "tiles.openfreemap.org/styles/liberty" in url:
             return route.fulfill(
@@ -2470,7 +2472,7 @@ def test_edit_mode_shows_only_the_orthophoto_and_the_editing_layers_then_restore
     wait(s.page, "() => BPNMap.currentBasemap() === 'urbis-ortho'")
     assert s.page.evaluate(
         "[...document.querySelectorAll('#basemap-menu .basemap-option')].map(b => b.dataset.id)"
-    ) == ["urbis-ortho"]
+    ) == ["urbis-ortho", "aiv-ortho"]
     seen = layer_visibility(s.page, WATCHED)
     assert {k for k, v in seen.items() if v == "visible"} <= {
         "sidewalk-roads",
@@ -2502,7 +2504,10 @@ def test_a_street_cannot_be_judged_on_a_drawn_basemap(session, fake):
     wait_candidates(s.page, 1)
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
     s.page.evaluate("BPNMap.setBasemap('liberty')")
-    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes(\"Passez sur l'orthophoto UrbIS\")")
+    wait(
+        s.page,
+        "() => document.getElementById('edit-detail').textContent.includes(\"Passez sur une orthophoto (UrbIS ou Digitaal Vlaanderen)\")",
+    )
     assert locked(s.page)
     s.page.keyboard.press("s")
     time.sleep(0.3)
@@ -3031,3 +3036,48 @@ def test_the_dev_page_draws_the_surroundings_read_on_the_dev_server(session, fak
     assert set(expected_tiles(s.page, fake, 101)) <= set(map_bboxes(fake))
     s.page.click('[data-side="both"][data-value="separate"]')
     wait(s.page, "() => document.getElementById('edit-queue').textContent.includes('File d\\'édition (1)')")
+
+
+def test_the_flemish_orthophoto_is_allowed_for_editing_and_named_in_the_changeset(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue Test", "Teststraat"))
+    s = session()
+    wait_candidates(s.page, 1)
+    s.page.evaluate("BPNMap.setBasemap('aiv-ortho')")
+    wait(s.page, "() => BPNMap.currentBasemap() === 'aiv-ortho'")
+    assert map_eval(s.page, "return m.getSource('wms-aiv-ortho').tiles[0];").startswith(
+        "https://geo.api.vlaanderen.be/ofw/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image%2Fjpeg"
+    )
+    click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
+    assert not choice_locked(s.page)
+    s.page.click('[data-side="both"][data-value="no"]')
+    wait(s.page, "() => document.getElementById('edit-queue').textContent.includes('File d\\'édition (1)')")
+    prepare(s.page)
+    send(s.page)
+    assert fake.uploads
+    assert "Digitaal Vlaanderen preliminary aerial imagery" in fake.creates[-1]["tags"]["imagery_used"].split(";")
+    assert not [u for u in s.aborted if "vlaanderen" in u]
+
+
+def test_hovering_a_drawn_footway_shows_its_tags(session, fake):
+    three_streets(fake)
+    fake.add_way(201, line_at(CENTER, dy=0.00008), {**SIDEWALK, "surface": "paving_stones"})
+    s = beta_context(session, fake, three_tile_roads())
+    wait_candidates(s.page, 3)
+    s.page.keyboard.press("ArrowRight")
+    wait_context_shown(s.page)
+    wait_context_ids(s.page, [201])
+    end = time.time() + 10
+    while not s.page.query_selector(".edit-context-popup"):
+        assert time.time() < end, "no tag popup"
+        pt = map_eval(
+            s.page,
+            f"const p = m.project([{CENTER[0] + 0.0002}, {CENTER[1] + 0.00008 + 0.00002 * 0.5}]); return [p.x, p.y];",
+        )
+        for dy in range(-6, 7, 2):
+            s.page.mouse.move(pt[0], pt[1] + dy)
+            if s.page.query_selector(".edit-context-popup"):
+                break
+    text = s.page.inner_text(".edit-context-popup")
+    assert "w201" in text and "paving_stones" in text and "sidewalk" in text
+    s.page.mouse.move(5, 400)
+    wait(s.page, "() => !document.querySelector('.edit-context-popup')")

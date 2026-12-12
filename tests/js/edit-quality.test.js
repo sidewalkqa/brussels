@@ -242,7 +242,7 @@ test("paused API calls get a message with the time they resume", async () => {
 
 test("editing settings: orthophoto only, the three walking layers forced on, sidewalk tags allowed", async () => {
   const { SETTINGS } = await load("env.js");
-  assert.deepEqual([...SETTINGS.editBasemaps], ["urbis-ortho"]);
+  assert.deepEqual([...SETTINGS.editBasemaps], ["urbis-ortho", "aiv-ortho"]);
   assert.deepEqual([...SETTINGS.editRequiredLayers], ["highway-pedestrian", "highway-footway", "highway-path"]);
   assert.deepEqual([...SETTINGS.editOptionalLayers], ["sidewalk-roads"]);
   assert.equal(SETTINGS.minLookMs, 3000);

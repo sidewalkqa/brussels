@@ -73,6 +73,7 @@ export function installContextLoader(ctx, { now = () => Date.now(), later = (fn,
 
   function stopContext() {
     run += 1;
+    if (ctx.hideContextTags) ctx.hideContextTags();
     clearTimeout(retryTimer);
     redrawContext();
   }
