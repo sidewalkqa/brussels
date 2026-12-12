@@ -27,7 +27,7 @@ export const ENVS = Object.freeze({
     landingPage: "land.html",
     landingDir: "",
     candidates: "pmtiles",
-    apiMeter: false,
+    apiMeter: true,
     devData: false,
   }),
 });
