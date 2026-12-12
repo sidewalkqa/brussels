@@ -95,7 +95,7 @@ test("every call to the API carries this app's User-Agent, other hosts are left 
   await target.fetch("https://tiles.example/1.pbf", { headers: { "User-Agent": "kept" } });
   assert.deepEqual(seen.map(([, ua]) => ua), [USER_AGENT, USER_AGENT, USER_AGENT, USER_AGENT, "kept"]);
   assert.match(APP_NAME, /^[A-Za-z][\w.-]*$/);
-  assert.match(APP_VERSION, /^\d+\.\d+\.\d+$/);
+  assert.match(APP_VERSION, /^\d+\.\d+\.\d+(-rc\.\d+)?$/);
   assert.equal(USER_AGENT, `${APP_NAME}/${APP_VERSION} (+https://github.com/sidewalkqa/brussels)`);
 });
 
