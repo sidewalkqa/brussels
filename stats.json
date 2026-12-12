@@ -1,0 +1,268 @@
+{
+  "routing": {
+    "routed_trips": 900000,
+    "avg_distance_m": 1094.5,
+    "total_distance_km": 985028.4,
+    "routing_time_s": 149.0
+  },
+  "od_sampling": {
+    "od_points": 28084,
+    "od_pairs_generated": 900000,
+    "rejected_near": 3778570,
+    "rejected_far": 384509182,
+    "min_dist_m": 600.0,
+    "max_dist_m": 1000.0,
+    "points_redirected_from_islands": 93,
+    "points_dropped_too_far": 3,
+    "points_fallback_nearest_node": 2079,
+    "edges_not_at_ground_level": 13712,
+    "streets_sampled": 4957,
+    "points_even": 14021,
+    "points_odd": 14063
+  },
+  "graph": {
+    "nodes": 114417,
+    "edges": 160908,
+    "directed_edges": 321958,
+    "cycleways_foot_yes": 947,
+    "cycleways_no_foot": 5030,
+    "components": {
+      "main_component_vertices": 106540,
+      "main_component_share_pct": 98.91,
+      "isolated_vertices": 6704,
+      "islands_outside_boundary": 38,
+      "islands": 271,
+      "islands_unjoined": 20,
+      "islands_isolated": 251,
+      "islands_length_km": 23.5,
+      "islands_unjoined_length_km": 0.9,
+      "unjoined_gap_m": 2.0,
+      "platform_linked_components": 14,
+      "platform_linked_length_km": 2.09,
+      "platform_tolerance_m": 1.0,
+      "level_discontinuities": 17,
+      "level_discontinuities_length_km": 0.8
+    }
+  },
+  "network": {
+    "total_km": 5340.89,
+    "km_by_highway": {
+      "footway": 2094.35,
+      "residential": 1131.89,
+      "service": 442.04,
+      "tertiary": 262.56,
+      "cycleway": 255.18,
+      "path": 246.55,
+      "platform": 165.85,
+      "secondary": 150.97,
+      "primary": 150.78,
+      "pedestrian": 128.57,
+      "living_street": 108.65,
+      "track": 97.74,
+      "unclassified": 63.52,
+      "steps": 34.57,
+      "primary_link": 3.5,
+      "bridleway": 1.26,
+      "secondary_link": 0.98,
+      "tertiary_link": 0.86,
+      "corridor": 0.69,
+      "construction": 0.28,
+      "elevator": 0.1
+    },
+    "edges_by_highway": {
+      "footway": 79512,
+      "residential": 25626,
+      "service": 12956,
+      "tertiary": 7675,
+      "cycleway": 5977,
+      "path": 4787,
+      "pedestrian": 4691,
+      "steps": 3967,
+      "secondary": 3834,
+      "platform": 3566,
+      "primary": 3233,
+      "living_street": 2893,
+      "unclassified": 1286,
+      "track": 666,
+      "primary_link": 104,
+      "tertiary_link": 49,
+      "secondary_link": 35,
+      "corridor": 23,
+      "elevator": 18,
+      "bridleway": 7,
+      "construction": 3
+    },
+    "km_by_category": {
+      "pedestrian": 2878.34,
+      "road": 2207.38,
+      "cycleway_no_foot": 183.38,
+      "cycleway_foot_yes": 71.8
+    }
+  },
+  "flow": {
+    "forced_road_segments": 428,
+    "forced_cycleway_segments": 14,
+    "flow_edges_exported": 80488,
+    "flow_edges_dropped_low": 1893,
+    "flow_threshold_trips": 803.0,
+    "max_flow_trips": 5279,
+    "forced_road_length_m": 24100.0,
+    "forced_cycleway_length_m": 310.0,
+    "flow_by_infra": {
+      "pedestrian": 30279264,
+      "road": 2378776,
+      "cycleway_foot_yes": 289651,
+      "cycleway_no_foot": 100599
+    },
+    "edges_with_flow_by_infra": {
+      "pedestrian": 68014,
+      "road": 12873,
+      "cycleway_foot_yes": 808,
+      "cycleway_no_foot": 686
+    },
+    "length_with_flow_by_infra_m": {
+      "pedestrian": 1993610.0,
+      "road": 711445.0,
+      "cycleway_foot_yes": 53253.0,
+      "cycleway_no_foot": 31630.0
+    }
+  },
+  "sidewalk_gaps": {
+    "roads_outside_boundary": 378,
+    "roads_analysed": 11713,
+    "skipped_no_sidewalk": 1529,
+    "both_sides": 4496,
+    "one_side_gap": 2363,
+    "neither_side": 4834,
+    "gap_length_km": 243.69,
+    "both_length_km": 530.1,
+    "neither_length_km": 723.15,
+    "footway_segments_indexed": 45459,
+    "footway_filter": {
+      "raw": 62889,
+      "kept": 44985,
+      "kept_sidewalk": 25170,
+      "kept_link": 73,
+      "kept_crossing": 15610,
+      "kept_traffic_island": 1662,
+      "kept_pedestrian": 2470,
+      "dropped": 17904,
+      "kept_cycleway_foot": 474
+    },
+    "separate_candidates": 1017,
+    "separate_candidates_length_km": 97.36
+  },
+  "sidewalk_roads": {
+    "total_road_ways": 14933,
+    "by_status": {
+      "separate": 3910,
+      "yes": 1778,
+      "documented": 1478,
+      "partial": 804,
+      "unknown": 6963
+    },
+    "pct_by_status": {
+      "separate": 26.2,
+      "yes": 11.9,
+      "documented": 9.9,
+      "partial": 5.4,
+      "unknown": 46.6
+    },
+    "km_by_status": {
+      "separate": 435.87,
+      "yes": 264.0,
+      "documented": 162.57,
+      "partial": 77.31,
+      "unknown": 840.81
+    },
+    "separate_all_sides": {
+      "count": 4987,
+      "pct": 33.4,
+      "km": 548.7
+    },
+    "streets_total": 4388,
+    "streets_with_sidewalk_tags": 2614
+  },
+  "missing_crossings": {
+    "crossings_outside_boundary": 383,
+    "crossing_nodes_found": 22773,
+    "no_eligible_road": 678,
+    "on_excluded_way": 4023,
+    "crossing_continuous": 57,
+    "crossing_fully_mapped": 14355,
+    "connected_pedestrian_only": 26,
+    "sidewalk_missing_or_skewed": 3447,
+    "missing_crossing_way": 22,
+    "missing_crossing_tag": 99,
+    "wrong_crossing_tag": 66,
+    "missing_crossings_detected": 187
+  },
+  "crossing_tags": {
+    "nodes": 22773,
+    "crossing": {
+      "uncontrolled": 15611,
+      "traffic_signals": 2963,
+      "unmarked": 3517,
+      "marked": 113,
+      "other": 1,
+      "absent": 568
+    },
+    "with_crossing": 22205,
+    "with_crossing_pct": 97.51,
+    "markings": {
+      "zebra": 18387,
+      "no": 1930,
+      "yes": 28,
+      "other": 14,
+      "absent": 2414
+    },
+    "with_markings": 20359,
+    "with_markings_pct": 89.4,
+    "signals": {
+      "yes": 2893,
+      "no": 15953,
+      "other": 0,
+      "absent": 3927
+    },
+    "with_signals": 18846,
+    "with_signals_pct": 82.76,
+    "status": {
+      "complete": 18837,
+      "legacy": 3518,
+      "partial": 73,
+      "missing": 345
+    },
+    "complete_pct": 82.72
+  },
+  "footway_connectivity_candidates": {
+    "candidates_scanned": 16365,
+    "length_out_of_range": 4935,
+    "no_midway_road_crossing": 11323,
+    "sidewalks_same_side": 1,
+    "no_sidewalk_both_ends": 94,
+    "flagged": 12
+  },
+  "tactile_paving_issues": {
+    "crossings_outside_boundary": 383,
+    "crossings_in_scope": 16616,
+    "no_crossing_way_found": 3768,
+    "ambiguous_way_match": 163,
+    "degenerate_way": 0,
+    "half_mapped_sides": 719,
+    "half_mapped_incorrect_skipped": 20,
+    "contiguous_pair_merged": 64,
+    "contiguous_pair_tp_conflict": 6,
+    "coherent": 7919,
+    "kerb_missing": 2990,
+    "kerb_untagged": 1168,
+    "kerb_missing_points": 6975,
+    "kerb_untagged_points": 1952,
+    "value_mismatch": 547,
+    "incorrect_not_mixed": 35,
+    "flagged": 582,
+    "kerb_check_crossings": 22773,
+    "kerb_check_resolved": 16242,
+    "kerb_check_skipped": 6531,
+    "kerb_missing_crossings": 5050
+  }
+}

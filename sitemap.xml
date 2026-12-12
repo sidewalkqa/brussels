@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://sidewalkqa.github.io/brussels/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sidewalkqa.github.io/brussels/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sidewalkqa.github.io/brussels/fr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sidewalkqa.github.io/brussels/"/>
+  </url>
+  <url>
+    <loc>https://sidewalkqa.github.io/brussels/fr/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sidewalkqa.github.io/brussels/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sidewalkqa.github.io/brussels/fr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sidewalkqa.github.io/brussels/"/>
+  </url>
+  <url>
+    <loc>https://sidewalkqa.github.io/brussels/stats.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sidewalkqa.github.io/brussels/stats.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sidewalkqa.github.io/brussels/fr/stats.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sidewalkqa.github.io/brussels/stats.html"/>
+  </url>
+  <url>
+    <loc>https://sidewalkqa.github.io/brussels/fr/stats.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sidewalkqa.github.io/brussels/stats.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sidewalkqa.github.io/brussels/fr/stats.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sidewalkqa.github.io/brussels/stats.html"/>
+  </url>
+  <url>
+    <loc>https://sidewalkqa.github.io/brussels/evolution.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sidewalkqa.github.io/brussels/evolution.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sidewalkqa.github.io/brussels/fr/evolution.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sidewalkqa.github.io/brussels/evolution.html"/>
+  </url>
+  <url>
+    <loc>https://sidewalkqa.github.io/brussels/fr/evolution.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sidewalkqa.github.io/brussels/evolution.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sidewalkqa.github.io/brussels/fr/evolution.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sidewalkqa.github.io/brussels/evolution.html"/>
+  </url>
+  <url>
+    <loc>https://sidewalkqa.github.io/brussels/about.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sidewalkqa.github.io/brussels/about.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sidewalkqa.github.io/brussels/fr/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sidewalkqa.github.io/brussels/about.html"/>
+  </url>
+  <url>
+    <loc>https://sidewalkqa.github.io/brussels/fr/about.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sidewalkqa.github.io/brussels/about.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://sidewalkqa.github.io/brussels/fr/about.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sidewalkqa.github.io/brussels/about.html"/>
+  </url>
+</urlset>
