@@ -13396,7 +13396,7 @@
     "type": "snapshot"
   },
   {
-    "date": "2026-12-15",
+    "date": "2026-12-16",
     "km_by_highway": {
       "tertiary": 257.1,
       "residential": 1112.8,
@@ -13489,7 +13489,7 @@
     "footway_traffic_island": 1657,
     "footway_other": 32,
     "footway_no_subtag": 17706,
-    "footway_with_surface": 36615,
+    "footway_with_surface": 36621,
     "footway_with_smoothness": 3336,
     "road_ways": 17686,
     "road_sidewalk_any_tag": 9527,
@@ -13566,7 +13566,7 @@
     "crossing_tagged_pct": 67.88,
     "sidewalk_documented_pct": 48.65,
     "sidewalk_separate_pct": 34.51,
-    "footway_surface_pct": 61.0,
+    "footway_surface_pct": 61.01,
     "footway_smoothness_pct": 5.56,
     "tactile_paving_pct": 35.61,
     "filename": "Brussels-daily.pbf",
