@@ -1,19 +1,27 @@
+import { LAMBERT_WMS_PROTOCOL } from "./lambert.js";
+
 export const OSM_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 export const ZINNEKE_ATTRIBUTION = '<a href="https://github.com/PasLoin/ZinnekeTiles" target="_blank" rel="noopener">ZinnekeTiles</a> ' + OSM_ATTRIBUTION;
 export const ZINNEKE_SOURCE_PREFIX = "zt-";
-export const OVERLAY_SOURCES = ["pedestrian", "nav-route", "edit-candidates", "edit-selection", "dev-sidewalk"];
+export const OVERLAY_SOURCES = ["pedestrian", "nav-route", "edit-context", "edit-candidates", "edit-selection", "dev-sidewalk"];
 export const WMS_SOURCE_PREFIX = "wms-";
 
 export function pedestrianSource(url) {
   return { type: "vector", url, attribution: OSM_ATTRIBUTION, promoteId: { sidewalk_roads: "osm_id" } };
 }
 
-export function wmsTileUrl(endpoint, layer, size = 256) {
+export function wmsGetMapUrl(endpoint, layer, size = 256, format = "image/png", crs = "EPSG:3857") {
   const params = new URLSearchParams({
-    SERVICE: "WMS", VERSION: "1.3.0", REQUEST: "GetMap", FORMAT: "image/png", TRANSPARENT: "TRUE",
-    LAYERS: layer, STYLES: "", CRS: "EPSG:3857", WIDTH: String(size), HEIGHT: String(size)
+    SERVICE: "WMS", VERSION: "1.3.0", REQUEST: "GetMap", FORMAT: format, TRANSPARENT: format === "image/png" ? "TRUE" : "FALSE",
+    LAYERS: layer, STYLES: "", CRS: crs, WIDTH: String(size), HEIGHT: String(size)
   });
-  return `${endpoint}?${params}&BBOX={bbox-epsg-3857}`;
+  return `${endpoint}?${params}`;
+}
+
+export function wmsTileUrl(endpoint, layer, size = 256, format = "image/png", crs = "EPSG:3857") {
+  const url = wmsGetMapUrl(endpoint, layer, size, format, crs);
+  if (crs === "EPSG:31370") return `${LAMBERT_WMS_PROTOCOL}://${url.replace(/^https?:\/\//, "")}&TILE={z}/{x}/{y}`;
+  return `${url}&BBOX={bbox-epsg-3857}`;
 }
 
 export function buildWmsStyle(bm) {
@@ -23,12 +31,12 @@ export function buildWmsStyle(bm) {
     const id = WMS_SOURCE_PREFIX + wms.id;
     sources[id] = {
       type: "raster",
-      tiles: [wmsTileUrl(wms.endpoint, wms.layer, wms.tileSize || 256)],
+      tiles: [wmsTileUrl(wms.endpoint, wms.layer, wms.tileSize || 256, wms.format, wms.crs)],
       tileSize: wms.tileSize || 256,
-      ...(bm.bounds ? { bounds: bm.bounds } : {}),
+      ...(wms.bounds || bm.bounds ? { bounds: wms.bounds || bm.bounds } : {}),
       ...(wms.minzoom !== undefined ? { minzoom: wms.minzoom } : {}),
       maxzoom: wms.maxzoom ?? 21,
-      attribution: bm.attribution
+      attribution: wms.attribution || bm.attribution
     };
     layers.push({ id, type: "raster", source: id, paint: { "raster-opacity": wms.opacity ?? 1, "raster-fade-duration": 0 } });
   }

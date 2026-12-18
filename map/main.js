@@ -2,6 +2,7 @@ import { currentBasemapId, loadBasemapPatterns, loadInitialBasemap, setBasemap, 
 import { setLegendPolicy } from "./legend.js";
 import { loadHeaderData } from "./header-data.js";
 import { initMap } from "./map-view.js";
+import { LAMBERT_WMS_PROTOCOL, lambertWmsTile } from "./lambert.js";
 import { store } from "./store.js";
 import { clearRoute, isNavigating, loadGraph, toggleNavMode } from "./navigation.js";
 import {
@@ -40,6 +41,7 @@ loadHeaderData();
 
 const protocol = new pmtiles.Protocol();
 maplibregl.addProtocol("pmtiles", protocol.tile.bind(protocol));
+maplibregl.addProtocol(LAMBERT_WMS_PROTOCOL, lambertWmsTile);
 
 const { bm, style } = await loadInitialBasemap();
 setupBasemapControl();

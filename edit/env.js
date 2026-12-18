@@ -1,4 +1,5 @@
 import { accessFromDataset } from "./access.js";
+import { CONTEXT_HIGHWAYS } from "./context.js";
 import { parseReviewZoom } from "./review.js";
 
 const DEV_API = "https://master.apis.dev.openstreetmap.org";
@@ -32,7 +33,7 @@ export const ENVS = Object.freeze({
 });
 
 export const APP_NAME = "SidewalkQA";
-export const APP_VERSION = "0.4.0";
+export const APP_VERSION = "0.4.0-rc.1";
 export const OSM_API_JS_VERSION = "4.0.1";
 export const APP_URL = "https://github.com/sidewalkqa/brussels";
 export const USER_AGENT = `${APP_NAME}/${APP_VERSION} (+${APP_URL})`;
@@ -48,6 +49,11 @@ export const SETTINGS = Object.freeze({
   candidateReuseMs: 5 * 60 * 1000,
   wayReuseMs: 4 * 60 * 1000,
   maxCandidateAreaDeg2: 0.001,
+  contextEnabled: true,
+  contextTileZoom: 16,
+  contextMarginM: 20,
+  contextReuseMs: 5 * 60 * 1000,
+  contextHighways: CONTEXT_HIGHWAYS,
   authPendingTtlMs: 5 * 60 * 1000,
   maxWaysPerChangeset: 50,
   maxChangesetSpanM: 1000,
@@ -57,7 +63,7 @@ export const SETTINGS = Object.freeze({
   reviewZoom: 18.7,
   fitMinZoom: 17,
   fitMaxZoom: 19,
-  editBasemaps: Object.freeze(["urbis-ortho"]),
+  editBasemaps: Object.freeze(["urbis-ortho", "aiv-ortho"]),
   editRequiredLayers: Object.freeze(["highway-pedestrian", "highway-footway", "highway-path"]),
   editOptionalLayers: Object.freeze(["sidewalk-roads"]),
   minLookMs: 3000,

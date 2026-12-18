@@ -136,6 +136,7 @@ class Session:
             "minLookMs": "0",
             "paceMaxMeters": "1000000",
             "paceBlockMeters": "1000000",
+            "contextEnabled": "false",
             **(settings or {}),
         }
         self.problems = []
@@ -163,7 +164,9 @@ class Session:
 
     def _route(self, route):
         url = route.request.url
-        if "geoservices-vector.irisnet.be" in url or "geoservices-grid.irisnet.be" in url:
+        if any(
+            h in url for h in ("geoservices-vector.irisnet.be", "geoservices-grid.irisnet.be", "geo.api.vlaanderen.be")
+        ):
             return route.fulfill(body=BLANK_PNG, content_type="image/png", headers={"Access-Control-Allow-Origin": "*"})
         if "tiles.openfreemap.org/styles/liberty" in url:
             return route.fulfill(
@@ -2469,7 +2472,7 @@ def test_edit_mode_shows_only_the_orthophoto_and_the_editing_layers_then_restore
     wait(s.page, "() => BPNMap.currentBasemap() === 'urbis-ortho'")
     assert s.page.evaluate(
         "[...document.querySelectorAll('#basemap-menu .basemap-option')].map(b => b.dataset.id)"
-    ) == ["urbis-ortho"]
+    ) == ["urbis-ortho", "aiv-ortho"]
     seen = layer_visibility(s.page, WATCHED)
     assert {k for k, v in seen.items() if v == "visible"} <= {
         "sidewalk-roads",
@@ -2501,7 +2504,10 @@ def test_a_street_cannot_be_judged_on_a_drawn_basemap(session, fake):
     wait_candidates(s.page, 1)
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
     s.page.evaluate("BPNMap.setBasemap('liberty')")
-    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes(\"Passez sur l'orthophoto UrbIS\")")
+    wait(
+        s.page,
+        "() => document.getElementById('edit-detail').textContent.includes(\"Passez sur une orthophoto (UrbIS ou Digitaal Vlaanderen)\")",
+    )
     assert locked(s.page)
     s.page.keyboard.press("s")
     time.sleep(0.3)
@@ -2840,3 +2846,247 @@ def test_allowlist_off_shows_no_beta_notice(session, fake):
     s = session()
     wait(s.page, "() => document.getElementById('edit-auth').innerText.includes('Connecté')")
     assert s.page.query_selector("#edit-auth [data-edit-access]") is None
+
+
+SIDEWALK = {"highway": "footway", "footway": "sidewalk"}
+
+
+def beta_context(session, fake, roads, **settings):
+    s = session(
+        page_name="fr/index.html",
+        logged_in=False,
+        editing=False,
+        prod_fake=True,
+        settings={"contextEnabled": "true", **settings},
+    )
+    show_tiles(s.page, roads)
+    return s
+
+
+def context_ids(page):
+    return map_eval(
+        page,
+        "return [...new Set(m.querySourceFeatures('edit-context').map(f => f.properties.osm_id))].sort((a, b) => a - b);",
+    )
+
+
+def wait_context_ids(page, expected):
+    wanted = json.dumps(sorted(expected), separators=(",", ":"))
+    wait(
+        page,
+        "async () => { const { store } = await import('/map/store.js'); const ids = [...new Set(store.map.querySourceFeatures('edit-context').map(f => f.properties.osm_id))].sort((a, b) => a - b); return JSON.stringify(ids) === "
+        + json.dumps(wanted)
+        + "; }",
+    )
+
+
+def expected_tiles(page, fake, way_id):
+    coords = [[fake.nodes[n]["lon"], fake.nodes[n]["lat"]] for n in fake.ways[way_id]["nodes"]]
+    return page.evaluate(
+        f"""async () => {{
+          const m = await import('/edit/context.js');
+          return m.tilesAlong({json.dumps(coords)}, {{ zoom: 16, marginM: 20 }}).map(m.tileQuery);
+        }}"""
+    )
+
+
+def map_bboxes(fake):
+    return [parse_qs(urlparse(url).query)["bbox"][0] for name, url in fake.calls if name == "map"]
+
+
+def choice_locked(page):
+    return page.evaluate("() => !!document.querySelector('[data-edit-action=choose][disabled]')")
+
+
+def wait_context_shown(page):
+    wait(page, "() => document.getElementById('edit-detail').textContent.includes('Alentours lus en direct')")
+
+
+def long_street(fake):
+    coords = line_at(CENTER, length=0.012)
+    fake.add_way(301, coords, street("Avenue Longue", "Lange Laan"))
+    return [(301, coords, "unknown", "residential")]
+
+
+def test_selecting_a_street_reads_its_surroundings_and_draws_the_walking_ways(session, fake):
+    three_streets(fake)
+    fake.add_way(201, line_at(CENTER, dy=0.00008), SIDEWALK)
+    fake.add_way(202, line_at(CENTER, dy=0.00016), {"highway": "service"})
+    fake.add_way(203, line_at(CENTER, dy=-0.0002), {"highway": "cycleway"})
+    s = beta_context(session, fake, three_tile_roads())
+    wait_candidates(s.page, 3)
+    hold_api(s.page, "/map.json", 1200)
+    s.page.keyboard.press("ArrowRight")
+    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('Lecture des alentours sur OSM')")
+    assert choice_locked(s.page)
+    s.page.keyboard.press("s")
+    wait_context_shown(s.page)
+    assert queue_ids(s.page) == []
+    assert not choice_locked(s.page)
+    wait_context_ids(s.page, [201, 203])
+    assert map_bboxes(fake) == expected_tiles(s.page, fake, 101)
+    assert fake.count("way_full") == 1
+    assert all(url.startswith(PROD_API) for _, url in fake.calls)
+
+
+def test_a_neighbouring_street_in_tiles_already_read_costs_no_new_call(session, fake):
+    three_streets(fake)
+    fake.add_way(201, line_at(CENTER, dy=0.00008), SIDEWALK)
+    s = beta_context(session, fake, three_tile_roads())
+    wait_candidates(s.page, 3)
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 101)
+    wait_context_shown(s.page)
+    calls = fake.count("map")
+    assert set(expected_tiles(s.page, fake, 102)) <= set(map_bboxes(fake))
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 102)
+    wait_context_shown(s.page)
+    assert fake.count("map") == calls
+    assert not choice_locked(s.page)
+
+
+def test_a_long_street_is_read_tile_by_tile_one_call_at_a_time(session, fake):
+    roads = long_street(fake)
+    fake.add_way(201, line_at(CENTER, dy=0.00008, length=0.012), SIDEWALK)
+    s = beta_context(session, fake, roads)
+    wait_candidates(s.page, 1)
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 301)
+    wait_context_shown(s.page)
+    tiles = expected_tiles(s.page, fake, 301)
+    assert len(tiles) >= 3
+    assert map_bboxes(fake) == tiles
+    assert s.page.evaluate("BPNEdit.apiStats().peakInFlight") == 1
+    wait_context_ids(s.page, [201])
+
+
+def test_the_map_call_limit_keeps_the_choice_locked_until_it_resets(session, fake):
+    roads = long_street(fake)
+    s = beta_context(session, fake, roads, mapCallsPerMinute="1")
+    wait_candidates(s.page, 1)
+    s.page.keyboard.press("ArrowRight")
+    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('chargement en pause jusque vers')")
+    assert choice_locked(s.page)
+    s.page.keyboard.press("s")
+    time.sleep(0.3)
+    assert queue_ids(s.page) == []
+    assert fake.count("map") == 1
+
+
+def test_a_download_limit_pauses_the_surroundings_and_every_call(session, fake):
+    three_streets(fake)
+    s = beta_context(session, fake, three_tile_roads())
+    wait_candidates(s.page, 3)
+    fake.inject("map", status=509, body="You have downloaded too much data")
+    s.page.keyboard.press("ArrowRight")
+    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('trop de données téléchargées')")
+    assert choice_locked(s.page)
+    assert int(s.page.evaluate("localStorage.getItem('bpn.apiPause.prod')")) > 0
+    s.page.click('[data-edit-action="context-retry"]')
+    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('appels suspendus')")
+    assert choice_locked(s.page)
+    calls = len(fake.calls)
+    s.page.keyboard.press("ArrowRight")
+    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('Impossible de lire le way')")
+    assert "appels suspendus" in s.page.inner_text("#edit-detail")
+    assert len(fake.calls) == calls
+
+
+def test_a_failed_read_of_the_surroundings_can_be_tried_again(session, fake):
+    three_streets(fake)
+    fake.add_way(201, line_at(CENTER, dy=0.00008), SIDEWALK)
+    s = beta_context(session, fake, three_tile_roads())
+    wait_candidates(s.page, 3)
+    fake.inject("map", status=500, body="boom")
+    s.page.keyboard.press("ArrowRight")
+    wait(s.page, "() => !!document.querySelector('[data-edit-action=context-retry]')")
+    assert choice_locked(s.page)
+    s.page.click('[data-edit-action="context-retry"]')
+    wait_context_shown(s.page)
+    wait_context_ids(s.page, [201])
+    assert not choice_locked(s.page)
+
+
+def test_leaving_the_edit_mode_removes_the_drawn_surroundings(session, fake):
+    three_streets(fake)
+    fake.add_way(201, line_at(CENTER, dy=0.00008), SIDEWALK)
+    s = beta_context(session, fake, three_tile_roads())
+    wait_candidates(s.page, 3)
+    s.page.keyboard.press("ArrowRight")
+    wait_context_shown(s.page)
+    wait_context_ids(s.page, [201])
+    s.page.click("#edit-exit")
+    wait(s.page, "() => !BPNEdit.isActive()")
+    wait(
+        s.page,
+        "async () => { const { store } = await import('/map/store.js'); return store.map.querySourceFeatures('edit-context').length === 0; }",
+    )
+    assert map_eval(s.page, "return m.getLayoutProperty('edit-context', 'visibility');") == "none"
+
+
+def test_the_dev_page_draws_the_surroundings_read_on_the_dev_server(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue Test", "Teststraat"))
+    fake.add_way(201, line_at(CENTER, dy=0.00008), SIDEWALK)
+    s = session(settings={"contextEnabled": "true"})
+    wait_candidates(s.page, 1)
+    click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
+    wait_context_shown(s.page)
+    wait_context_ids(s.page, [201])
+    assert set(expected_tiles(s.page, fake, 101)) <= set(map_bboxes(fake))
+    s.page.click('[data-side="both"][data-value="separate"]')
+    wait(s.page, "() => document.getElementById('edit-queue').textContent.includes('File d\\'édition (1)')")
+
+
+def test_the_flemish_orthophoto_is_allowed_for_editing_and_named_in_the_changeset(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue Test", "Teststraat"))
+    s = session()
+    wait_candidates(s.page, 1)
+    s.page.evaluate("BPNMap.setBasemap('aiv-ortho')")
+    wait(s.page, "() => BPNMap.currentBasemap() === 'aiv-ortho'")
+    wait(
+        s.page,
+        "async () => { const { store } = await import('/map/store.js'); return !!store.map.getSource('wms-aiv-ortho'); }",
+    )
+    assert map_eval(s.page, "return m.getSource('wms-aiv-ortho').tiles[0];").startswith(
+        "https://geo.api.vlaanderen.be/ofw/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image%2Fjpeg"
+    )
+    layers = map_eval(s.page, "return m.getStyle().layers.map(l => l.id);")
+    assert layers.index("wms-urbis-topolines") == layers.index("wms-aiv-ortho") + 1
+    assert map_eval(s.page, "return m.getSource('wms-urbis-topolines').tiles[0];").startswith(
+        "https://geoservices-vector.irisnet.be/geoserver/urbistopo/ows?"
+    )
+    click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101)
+    assert not choice_locked(s.page)
+    s.page.click('[data-side="both"][data-value="no"]')
+    wait(s.page, "() => document.getElementById('edit-queue').textContent.includes('File d\\'édition (1)')")
+    prepare(s.page)
+    send(s.page)
+    assert fake.uploads
+    assert "Digitaal Vlaanderen preliminary aerial imagery" in fake.creates[-1]["tags"]["imagery_used"].split(";")
+    assert not [u for u in s.aborted if "vlaanderen" in u]
+
+
+def test_hovering_a_drawn_footway_shows_its_tags(session, fake):
+    three_streets(fake)
+    fake.add_way(201, line_at(CENTER, dy=0.00008), {**SIDEWALK, "surface": "paving_stones"})
+    s = beta_context(session, fake, three_tile_roads())
+    wait_candidates(s.page, 3)
+    s.page.keyboard.press("ArrowRight")
+    wait_context_shown(s.page)
+    wait_context_ids(s.page, [201])
+    end = time.time() + 10
+    while not s.page.query_selector(".edit-context-popup"):
+        assert time.time() < end, "no tag popup"
+        pt = map_eval(
+            s.page,
+            f"const p = m.project([{CENTER[0] + 0.0002}, {CENTER[1] + 0.00008 + 0.00002 * 0.5}]); return [p.x, p.y];",
+        )
+        for dy in range(-6, 7, 2):
+            s.page.mouse.move(pt[0], pt[1] + dy)
+            if s.page.query_selector(".edit-context-popup"):
+                break
+    text = s.page.inner_text(".edit-context-popup")
+    assert "w201" in text and "paving_stones" in text and "sidewalk" in text
+    s.page.mouse.move(5, 400)
+    wait(s.page, "() => !document.querySelector('.edit-context-popup')")

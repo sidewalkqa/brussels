@@ -214,6 +214,7 @@ button, input { font: inherit; color: inherit; }
 .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: #252a27 !important; }
 .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: #252a27 !important; }
 .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: #252a27 !important; }
+.edit-context-popup { pointer-events: none; }
 .popup-title { display: flex; align-items: center; gap: 7px; margin: 0 16px 4px 0; font-size: 13px; font-weight: 650; color: #fff; }
 .popup-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--c, #aaa); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
 .popup-row { display: flex; justify-content: space-between; gap: 12px; }

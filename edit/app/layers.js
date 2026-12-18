@@ -7,9 +7,20 @@ export const SELECTED = "edit-candidates-selected";
 export const SELECTED_CASING = "edit-candidates-selected-casing";
 export const SIDE_LEFT = "edit-candidates-left";
 export const SIDE_RIGHT = "edit-candidates-right";
+export const CONTEXT = "edit-context";
 
 export function addEditLayers(map) {
   const WIDTH = ["interpolate", ["linear"], ["zoom"], 16, 4, 19, 9];
+  map.addSource(CONTEXT, { type: "geojson", data: EMPTY_COLLECTION });
+  map.addLayer({
+    id: CONTEXT, type: "line", source: CONTEXT,
+    layout: { "line-cap": "butt", "line-join": "round" },
+    paint: {
+      "line-color": ["match", ["get", "highway"], "cycleway", "#2563eb", "#06b6d4"],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 16, 2, 19, 4],
+      "line-dasharray": [2, 1.5],
+    },
+  });
   map.addSource(SOURCE, { type: "geojson", data: EMPTY_COLLECTION, promoteId: "osm_id" });
   map.addLayer({
     id: LAYER, type: "line", source: SOURCE,
@@ -53,7 +64,7 @@ export function installLayers(ctx) {
   function setEditLayersVisible(visible) {
     const map = ctx.map;
     if (!map) return;
-    for (const id of [LAYER, SELECTED_CASING, SELECTED]) {
+    for (const id of [CONTEXT, LAYER, SELECTED_CASING, SELECTED]) {
       if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
     }
     if (!visible) for (const id of [SIDE_LEFT, SIDE_RIGHT]) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");

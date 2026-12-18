@@ -76,6 +76,10 @@
     "urbisOrtho": {
       "label": "UrbIS Ortho",
       "title": "Orthophoto UrbIS + lignes topographiques"
+    },
+    "aivOrtho": {
+      "label": "Ortho Vlaanderen",
+      "title": "Orthophoto Digitaal Vlaanderen (la plus récente)"
     }
   },
   "legend": {
@@ -547,7 +551,7 @@
       "reviewDone": "Rue parcourue au zoom {{zoom}} : vous pouvez choisir.",
       "wholeSeen": "Rue vue en entier : vous pouvez choisir.",
       "reviewFinished": "Vérification terminée",
-      "needOrtho": "Passez sur l'orthophoto UrbIS pour éditer : un trottoir se juge sur l'image, pas sur un fond de carte dessiné.",
+      "needOrtho": "Passez sur une orthophoto (UrbIS ou Digitaal Vlaanderen) pour éditer : un trottoir se juge sur l'image, pas sur un fond de carte dessiné.",
       "showOrtho": "Afficher l'orthophoto UrbIS",
       "lookTime_one": "Prenez le temps de regarder la rue : encore {{count}} seconde.",
       "lookTime_other": "Prenez le temps de regarder la rue : encore {{count}} secondes.",
@@ -687,6 +691,12 @@
       "errorEmpty": "Aucune rue utilisable dans ce fichier.",
       "errorTooBig": "Fichier trop gros : {{size}} Mo, 50 au plus.",
       "errorRead": "Le fichier n'a pas pu être lu."
+    },
+    "context": {
+      "loading": "Lecture des alentours sur OSM ({{loaded}}/{{total}})…",
+      "error": "Impossible de lire les alentours de la rue : {{message}}",
+      "retry": "Relire les alentours",
+      "shown": "Alentours lus en direct sur OSM : trottoirs, chemins et escaliers en pointillés cyan, pistes cyclables en bleu."
     }
   }
 }
