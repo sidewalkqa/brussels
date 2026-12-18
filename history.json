@@ -13396,7 +13396,7 @@
     "type": "snapshot"
   },
   {
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "km_by_highway": {
       "tertiary": 257.1,
       "residential": 1112.7,
@@ -13410,7 +13410,7 @@
       "footway": 2134.2,
       "secondary_link": 1.2,
       "tertiary_link": 1.1,
-      "cycleway": 235.4,
+      "cycleway": 235.3,
       "path": 252.3,
       "steps": 35.9,
       "track": 94.5,
@@ -13425,14 +13425,14 @@
       "primary": 1604,
       "secondary": 1726,
       "living_street": 1399,
-      "pedestrian": 2472,
+      "pedestrian": 2473,
       "service": 10973,
       "unclassified": 604,
       "primary_link": 90,
       "footway": 60023,
       "secondary_link": 27,
       "tertiary_link": 35,
-      "cycleway": 2745,
+      "cycleway": 2744,
       "path": 2945,
       "steps": 4119,
       "track": 491,
@@ -13443,8 +13443,8 @@
     },
     "ped_km": 2801.0,
     "road_km": 1761.0,
-    "cycleway_km": 235.4,
-    "crossing_nodes": 22884,
+    "cycleway_km": 235.3,
+    "crossing_nodes": 22885,
     "crossing_continuous": 162,
     "crossing_with_tactile": 8151,
     "crossing_values": {
@@ -13453,32 +13453,32 @@
       "unmarked": 3529,
       "marked": 115,
       "other": 1,
-      "absent": 595
+      "absent": 596
     },
     "crossing_markings_values": {
       "zebra": 18458,
       "no": 1935,
       "yes": 31,
       "other": 15,
-      "absent": 2445
+      "absent": 2446
     },
     "crossing_signals_values": {
       "yes": 2894,
       "no": 15970,
       "other": 0,
-      "absent": 4020
+      "absent": 4021
     },
     "crossing_with_value": 22289,
     "crossing_with_markings": 20439,
     "crossing_with_signals": 18864,
     "crossing_value_pct": 97.4,
-    "crossing_markings_pct": 89.32,
+    "crossing_markings_pct": 89.31,
     "crossing_signals_pct": 82.43,
     "crossing_status": {
       "complete": 18854,
       "legacy": 3592,
       "partial": 81,
-      "missing": 357
+      "missing": 358
     },
     "crossing_complete_pct": 82.39,
     "elevator_nodes": 244,
@@ -13492,11 +13492,11 @@
     "footway_with_surface": 36621,
     "footway_with_smoothness": 3336,
     "road_ways": 17684,
-    "road_sidewalk_any_tag": 9525,
+    "road_sidewalk_any_tag": 9526,
     "road_sidewalk_separate": 6103,
     "road_sidewalk_yes_or_both": 2165,
     "road_sidewalk_no_explicit": 336,
-    "road_sidewalk_partial": 921,
+    "road_sidewalk_partial": 922,
     "road_sidewalk_by_type": {
       "tertiary": {
         "total": 3306,
@@ -13508,10 +13508,10 @@
       },
       "residential": {
         "total": 10292,
-        "any_tag": 5602,
+        "any_tag": 5603,
         "separate": 3223,
         "yes_or_both": 1766,
-        "partial": 461,
+        "partial": 462,
         "no_explicit": 152
       },
       "primary": {
