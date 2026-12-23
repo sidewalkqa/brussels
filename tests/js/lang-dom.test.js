@@ -12,7 +12,7 @@ const SETTINGS = {
   ],
 };
 
-function page({ saved = null, languages = ["nl-BE", "fr"], settings = SETTINGS, banner = true, readyState = "complete", hash = "#17/50.8/4.4" } = {}) {
+function page({ saved = null, languages = ["nl-BE", "fr"], settings = SETTINGS, banner = true, readyState = "complete", hash = "#17/50.8/4.4", search = "" } = {}) {
   const { document } = parseHTML(`<!doctype html><html lang="${settings.current}"><body>
     <script type="application/json" id="i18n-languages">${JSON.stringify(settings)}</script>
     ${banner ? `<div id="lang-banner" hidden><span id="lang-banner-text"></span><a id="lang-banner-switch" href="#"></a><button id="lang-banner-close"></button></div>` : ""}
@@ -27,7 +27,7 @@ function page({ saved = null, languages = ["nl-BE", "fr"], settings = SETTINGS, 
     store,
     navigator: { languages },
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, v) },
-    location: { hash, replace: url => visits.push(["replace", url]), assign: url => visits.push(["assign", url]) },
+    location: { hash, search, replace: url => visits.push(["replace", url]), assign: url => visits.push(["assign", url]) },
   };
   return win;
 }
@@ -82,6 +82,22 @@ test("start redirects a returning visitor before wiring anything", () => {
   L.start(win);
   assert.deepEqual(win.visits, [["replace", "/nl/#17/50.8/4.4"]]);
   assert.equal(win.document.getElementById("lang-banner").hidden, true);
+});
+
+test("changing language keeps the layer opened from the statistics page", () => {
+  const search = "?layer=kerb-issues:kerb_missing";
+  const expected = `/nl/${search}#17/50.8/4.4`;
+  const links = page({ search });
+  L.initLanguageLinks(links);
+  click(links.document.querySelector('.lang-switch [data-lang="nl"]'));
+  const banner = page({ search });
+  L.initLanguageBanner(banner);
+  click(banner.document.getElementById("lang-banner-switch"));
+  const returning = page({ search, saved: "nl" });
+  L.start(returning);
+  assert.deepEqual(links.visits, [["assign", expected]]);
+  assert.deepEqual(banner.visits, [["assign", expected]]);
+  assert.deepEqual(returning.visits, [["replace", expected]]);
 });
 
 test("start waits for the document when it is still loading", () => {

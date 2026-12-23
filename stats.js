@@ -118,6 +118,60 @@ function computeCompleteness(s) {
   };
 }
 
+function defectGroups(s) {
+  const mc = s.missing_crossings || {};
+  const fc = s.footway_connectivity_candidates || {};
+  const gaps = s.sidewalk_gaps || {};
+  const tp = s.tactile_paving_issues || {};
+  const graph = s.graph || {};
+  const islands = graph.components || {};
+
+  const groups = [
+    { title: i18n.t('stats.defects.group.crossings'), rows: [
+      { count: mc.missing_crossing_way, layer: 'missing-crossings:missing_way', color: '#f97316',
+        label: i18n.t('stats.defects.missingWay'), hint: i18n.t('stats.defects.missingWayHint') },
+      { count: mc.missing_crossing_tag, layer: 'missing-crossings:missing_tag', color: '#eab308',
+        label: i18n.t('stats.defects.missingTag'), hint: i18n.t('stats.defects.missingTagHint') },
+      { count: mc.wrong_crossing_tag, layer: 'missing-crossings:wrong_tag', color: '#dc2626',
+        label: i18n.t('stats.defects.wrongTag'), hint: i18n.t('stats.defects.wrongTagHint') },
+      { count: fc.flagged, layer: 'footway-crossing-candidates', color: '#7f1d1d',
+        label: i18n.t('stats.defects.crossingCandidate'), hint: i18n.t('stats.defects.crossingCandidateHint') },
+    ] },
+    { title: i18n.t('stats.defects.group.kerbs'), rows: [
+      { count: tp.kerb_missing_points, layer: 'kerb-issues:kerb_missing', color: '#1e3a8a',
+        label: i18n.t('stats.defects.kerbMissing'), hint: i18n.t('stats.defects.kerbMissingHint') },
+      { count: tp.kerb_untagged_points, layer: 'kerb-issues:kerb_untagged', color: '#7c2d12',
+        label: i18n.t('stats.defects.kerbUntagged'), hint: i18n.t('stats.defects.kerbUntaggedHint') },
+      { count: tp.flagged, layer: 'tactile-paving-issues', color: '#a855f7',
+        label: i18n.t('stats.defects.tactilePaving'), hint: i18n.t('stats.defects.tactilePavingHint') },
+    ] },
+    { title: i18n.t('stats.defects.group.network'), rows: [
+      { count: islands.islands_unjoined, layer: 'graph-islands:unjoined', color: '#db2777',
+        label: i18n.t('stats.defects.unjoined'), hint: i18n.t('stats.defects.unjoinedHint') },
+      { count: islands.islands_isolated, layer: 'graph-islands:isolated', color: '#0d9488',
+        label: i18n.t('stats.defects.isolated'), hint: i18n.t('stats.defects.isolatedHint') },
+      { count: islands.level_discontinuities, layer: 'graph-islands:level', color: '#ea580c',
+        label: i18n.t('stats.defects.level'), hint: i18n.t('stats.defects.levelHint') },
+    ] },
+    { title: i18n.t('stats.defects.group.sidewalks'), rows: [
+      { count: gaps.one_side_gap, layer: 'sidewalk-gaps', color: '#f59e0b',
+        label: i18n.t('stats.defects.oneSide'), hint: i18n.t('stats.defects.oneSideHint', { km: fkm(gaps.gap_length_km) }) },
+    ] },
+  ];
+  return groups
+    .map(group => ({ ...group, rows: group.rows.filter(row => row.count != null) }))
+    .filter(group => group.rows.length > 0);
+}
+
+function defectRow(row) {
+  const content = html`
+    <span class="defect-dot" style="background:${row.color}"></span>
+    <span class="defect-text"><span class="defect-label">${row.label}</span><span class="defect-hint">${row.hint}</span></span>
+    <span class="defect-count">${fmt(row.count)}</span>`;
+  if (!row.count) return html`<li><div class="defect">${content}</div></li>`;
+  return html`<li><a class="defect" href="./?layer=${row.layer}" title="${i18n.t('stats.defects.show')}">${content}<span class="defect-go" aria-hidden="true">→</span></a></li>`;
+}
+
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
 function barClass(pct) {
@@ -140,6 +194,22 @@ function render(s) {
   const od = s.od_sampling || {};
   const mc = s.missing_crossings || {};
   const catD = net.km_by_category || {};
+
+  const defects = defectGroups(s);
+  if (defects.length) {
+    el.innerHTML += html`
+      <div class="section" id="defects">
+        <div class="section-title">${i18n.t('stats.defects.title')}</div>
+        <div class="section-intro">${i18n.t('stats.defects.intro')}</div>
+        <div class="defects">
+          ${defects.map(group => html`
+          <div class="defect-group">
+            <h3>${group.title}</h3>
+            <ul>${group.rows.map(defectRow)}</ul>
+          </div>`)}
+        </div>
+      </div>`;
+  }
 
   const comp = computeCompleteness(s);
   const r = 60, circ = 2 * Math.PI * r;

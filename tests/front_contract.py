@@ -21,6 +21,10 @@ STATS_HTML_PATHS = frozenset(
         "crossing_tags.with_markings_pct",
         "crossing_tags.with_signals",
         "crossing_tags.with_signals_pct",
+        "footway_connectivity_candidates.flagged",
+        "graph.components.islands_isolated",
+        "graph.components.islands_unjoined",
+        "graph.components.level_discontinuities",
         "graph.edges",
         "graph.nodes",
         "missing_crossings.crossing_continuous",
@@ -63,6 +67,9 @@ STATS_HTML_PATHS = frozenset(
         "sidewalk_roads.pct_by_status.yes",
         "sidewalk_roads.separate_all_sides.pct",
         "sidewalk_roads.total_road_ways",
+        "tactile_paving_issues.flagged",
+        "tactile_paving_issues.kerb_missing_points",
+        "tactile_paving_issues.kerb_untagged_points",
     }
 )
 

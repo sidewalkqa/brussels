@@ -37,3 +37,10 @@ export const ISLAND_TYPES = [
 export const activeIslandTypes = new Set(ISLAND_TYPES.map(t => t.value));
 
 export const updateIslandsFilter = makeMembershipFilterUpdater(() => store.map, "graph-islands", "type", activeIslandTypes, ISLAND_TYPES);
+
+export const TYPE_FILTERS = Object.freeze({
+  "sidewalk-roads": { items: SIDEWALK_STATUSES, active: activeSidewalkStatuses, update: updateSidewalkFilter },
+  "missing-crossings": { items: MISSING_CROSSING_TYPES, active: activeMissingTypes, update: updateMissingCrossingsFilter },
+  "kerb-issues": { items: KERB_ISSUE_TYPES, active: activeKerbIssueTypes, update: updateKerbIssuesFilter },
+  "graph-islands": { items: ISLAND_TYPES, active: activeIslandTypes, update: updateIslandsFilter },
+});

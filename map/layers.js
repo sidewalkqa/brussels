@@ -225,10 +225,10 @@ export const PEDESTRIAN_LAYERS = [
   {
     id: "footway-crossing-candidates", type: "line", source: "pedestrian",
     "source-layer": "footway_crossing_candidates",
-    minzoom: 13, layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
+    minzoom: 12, layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
     paint: {
       "line-color": "#7f1d1d",
-      "line-width": ["interpolate", ["linear"], ["zoom"], 13, 3, 16, 7, 18, 10],
+      "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 7, 18, 10],
       "line-opacity": 0.9,
       "line-dasharray": [1, 2]
     }

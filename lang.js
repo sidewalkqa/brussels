@@ -26,6 +26,10 @@
     return savedChoice;
   }
 
+  function pageState(win) {
+    return (win.location.search || "") + win.location.hash;
+  }
+
   function readSettings(doc) {
     const node = doc.getElementById("i18n-languages");
     return node ? JSON.parse(node.textContent) : { current: doc.documentElement.lang, isRoot: false, languages: [] };
@@ -45,7 +49,7 @@
       available: Object.keys(languages),
     });
     if (!target) return false;
-    win.location.replace(languages[target].href + win.location.hash);
+    win.location.replace(languages[target].href + pageState(win));
     return true;
   }
 
@@ -55,7 +59,7 @@
       link.addEventListener("click", e => {
         e.preventDefault();
         saveChoice(win.localStorage, link.dataset.lang);
-        win.location.assign(link.getAttribute("href") + win.location.hash);
+        win.location.assign(link.getAttribute("href") + pageState(win));
       });
     });
   }
@@ -86,7 +90,7 @@
     switchLink.addEventListener("click", e => {
       e.preventDefault();
       saveChoice(win.localStorage, target);
-      win.location.assign(href + win.location.hash);
+      win.location.assign(href + pageState(win));
     });
     close.addEventListener("click", () => {
       saveChoice(win.localStorage, settings.current);

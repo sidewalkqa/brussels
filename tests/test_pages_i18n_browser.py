@@ -13,7 +13,13 @@ from test_stats_json_contract import _BAD_TEXT, _CHART_STUB
 STATUSES = ("separate", "yes", "documented", "partial", "unknown")
 
 STATS = {
-    "graph": {"nodes": 120000, "edges": 150000},
+    "graph": {
+        "nodes": 120000,
+        "edges": 150000,
+        "components": {"islands_unjoined": 20, "islands_isolated": 253, "level_discontinuities": 0},
+    },
+    "footway_connectivity_candidates": {"flagged": 12},
+    "tactile_paving_issues": {"flagged": 583, "kerb_missing_points": 6948, "kerb_untagged_points": 1918},
     "network": {
         "total_km": 4321.5,
         "km_by_category": {"pedestrian": 2100.2, "road": 1800.4, "cycleway_foot_yes": 50.1, "cycleway_no_foot": 20.3},
@@ -224,6 +230,53 @@ def test_stats_numbers_follow_the_page_locale(server, browser):
     assert re.search(r"10,0\s%", fr_text)
     assert "10.0%" in en_text
     assert "1 exclue (sidewalk=no documenté)" in fr_text
+
+
+def _defects(browser, server, stats):
+    page = browser.new_page()
+    page.route("**/chart.umd.js", lambda r: r.fulfill(body=_CHART_STUB, content_type="text/javascript"))
+    page.route("**/stats.json", lambda r: r.fulfill(body=json.dumps(stats), content_type="application/json"))
+    page.goto(server + "fr/stats.html")
+    page.wait_for_function(WAIT_FOR_PAGE, timeout=10000)
+    first = page.evaluate("document.querySelector('#main > .section').id")
+    rows = page.evaluate(
+        """() => [...document.querySelectorAll('.defect')].map((row) => [
+      row.querySelector('.defect-label').textContent,
+      row.querySelector('.defect-count').textContent.replace(/\\s/g, ' '),
+      row.getAttribute('href'),
+    ])"""
+    )
+    page.close()
+    return first, rows
+
+
+def test_stats_page_opens_with_the_defects_and_links_each_one_to_its_layer(server, browser):
+    first, rows = _defects(browser, server, STATS)
+    assert first == "defects"
+    assert rows == [
+        ["Way de traversée manquant", "300", "./?layer=missing-crossings:missing_way"],
+        ["Tag footway=crossing absent", "200", "./?layer=missing-crossings:missing_tag"],
+        ["Traversée taguée footway=sidewalk", "50", "./?layer=missing-crossings:wrong_tag"],
+        ["Traversée possible sans footway=crossing", "12", "./?layer=footway-crossing-candidates"],
+        ["Bordure absente", "6 948", "./?layer=kerb-issues:kerb_missing"],
+        ["Bordure sans tactile_paving", "1 918", "./?layer=kerb-issues:kerb_untagged"],
+        ["Bande podotactile incohérente", "583", "./?layer=tactile-paving-issues"],
+        ["Jonction manquante", "20", "./?layer=graph-islands:unjoined"],
+        ["Îlot isolé", "253", "./?layer=graph-islands:isolated"],
+        ["Discontinuité de niveau", "0", None],
+        ["Trottoir retrouvé d'un seul côté", "2 000", "./?layer=sidewalk-gaps"],
+    ]
+
+
+def test_stats_page_leaves_out_the_defects_missing_from_the_data(server, browser):
+    kept = {k: v for k, v in STATS.items() if k not in ("tactile_paving_issues", "footway_connectivity_candidates")}
+    _, rows = _defects(browser, server, {**kept, "graph": {"nodes": 1, "edges": 1}})
+    assert [row[0] for row in rows] == [
+        "Way de traversée manquant",
+        "Tag footway=crossing absent",
+        "Traversée taguée footway=sidewalk",
+        "Trottoir retrouvé d'un seul côté",
+    ]
 
 
 def test_evolution_dates_and_plurals_follow_the_page_locale(server, browser):
