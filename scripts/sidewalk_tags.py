@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from tag_values import clean_tag
 
 SEPARATE = "separate"
@@ -29,6 +31,7 @@ CATEGORY_SEPARATE = "separate"
 CATEGORY_YES = "yes_or_both"
 CATEGORY_NO = "no_explicit"
 CATEGORY_PARTIAL = "partial"
+DOCUMENTED_CATEGORIES = (CATEGORY_SEPARATE, CATEGORY_YES, CATEGORY_NO)
 
 
 def normalize(sw, sw_left, sw_right, sw_both) -> tuple[str, str, str, str]:
@@ -85,6 +88,25 @@ def stats_category(sw, sw_left, sw_right, sw_both) -> str | None:
             left_right_implies_no=False,
         )
     )
+
+
+def share_pct(part: float, total: float) -> float:
+    return round(part / total * 100, 2) if total > 0 else 0.0
+
+
+def documentation(counts: Mapping[str | None, int], total: int) -> dict:
+    documented = sum(counts.get(category, 0) for category in DOCUMENTED_CATEGORIES)
+    partial = counts.get(CATEGORY_PARTIAL, 0)
+    untagged = total - documented - partial
+    return {
+        "total": total,
+        "documented": documented,
+        "documented_pct": share_pct(documented, total),
+        "partial": partial,
+        "partial_pct": share_pct(partial, total),
+        "untagged": untagged,
+        "untagged_pct": share_pct(untagged, total),
+    }
 
 
 def has_absent_side(sw, sw_left, sw_right, sw_both) -> bool:

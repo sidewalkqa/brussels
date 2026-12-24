@@ -1,13 +1,7 @@
+import { QUALITY_LAYERS } from "./quality-layers.js";
+
 export const FOCUS_PARAM = "layer";
-export const FOCUS_LAYERS = Object.freeze([
-  "missing-crossings",
-  "footway-crossing-candidates",
-  "sidewalk-gaps",
-  "sidewalk-roads",
-  "tactile-paving-issues",
-  "kerb-issues",
-  "graph-islands",
-]);
+export const FOCUS_LAYERS = Object.freeze(QUALITY_LAYERS.map(layer => layer.id));
 export const UNFOCUSED_LAYERS = Object.freeze(["flow-ped", "flow-cycleway", "flow-road"]);
 
 export function parseLayerFocus(search, typeFilters = {}) {

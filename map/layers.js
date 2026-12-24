@@ -1,4 +1,5 @@
 import { i18n } from "./i18n.js";
+import { colorExpression } from "./quality-layers.js";
 
 const ROAD_GRAY   = "#d5d5d5";
 const ROAD_BORDER = "#aaaaaa";
@@ -181,7 +182,7 @@ export const PEDESTRIAN_LAYERS = [
     id: "sidewalk-gaps", type: "line", source: "pedestrian", "source-layer": "sidewalk_gaps",
     minzoom: 12, layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
     paint: {
-      "line-color": "#f59e0b",
+      "line-color": colorExpression("sidewalk-gaps"),
       "line-width": ["interpolate", ["linear"], ["zoom"], 12, 2, 16, 6],
       "line-opacity": 0.85,
       "line-dasharray": [4, 3]
@@ -192,14 +193,7 @@ export const PEDESTRIAN_LAYERS = [
     minzoom: 13, filter: ["!=", ["get", "short"], true],
     layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
     paint: {
-      "line-color": ["match", ["get", "sw"],
-        "separate",   "#22c55e",
-        "yes",        "#06b6d4",
-        "documented", "#22c55e",
-        "partial",    "#f5700b",
-        "unknown",    "#b587c7",
-        "#9ca3af"
-      ],
+      "line-color": colorExpression("sidewalk-roads"),
       "line-width": ["interpolate", ["linear"], ["zoom"], 13, 2, 16, 5, 18, 8],
       "line-opacity": ["match", ["get", "sw"], "unknown", 0.45, 0.85]
     }
@@ -210,12 +204,7 @@ export const PEDESTRIAN_LAYERS = [
     minzoom: 12,
     layout: { visibility: "none" },
     paint: {
-      "circle-color": ["match", ["get", "type"],
-        "missing_way", "#f97316",
-        "missing_tag", "#eab308",
-        "wrong_tag",   "#dc2626",
-        "#f97316"
-      ],
+      "circle-color": colorExpression("missing-crossings"),
       "circle-radius": 12,
       "circle-stroke-color": "#fff",
       "circle-stroke-width": 1.5,
@@ -227,7 +216,7 @@ export const PEDESTRIAN_LAYERS = [
     "source-layer": "footway_crossing_candidates",
     minzoom: 12, layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
     paint: {
-      "line-color": "#7f1d1d",
+      "line-color": colorExpression("footway-crossing-candidates"),
       "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 7, 18, 10],
       "line-opacity": 0.9,
       "line-dasharray": [1, 2]
@@ -238,7 +227,7 @@ export const PEDESTRIAN_LAYERS = [
     "source-layer": "tactile_paving_issues",
     minzoom: 13, layout: { visibility: "none" },
     paint: {
-      "circle-color": "#a855f7",
+      "circle-color": colorExpression("tactile-paving-issues"),
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 4, 16, 9],
       "circle-stroke-color": "#fff",
       "circle-stroke-width": 1.5,
@@ -250,12 +239,7 @@ export const PEDESTRIAN_LAYERS = [
     "source-layer": "graph_islands",
     minzoom: 12, layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
     paint: {
-      "line-color": ["match", ["get", "type"],
-        "unjoined", "#db2777",
-        "isolated", "#0d9488",
-        "level",    "#ea580c",
-        "#0d9488"
-      ],
+      "line-color": colorExpression("graph-islands"),
       "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 7, 18, 10],
       "line-opacity": 0.9
     }
@@ -265,11 +249,7 @@ export const PEDESTRIAN_LAYERS = [
     "source-layer": "kerb_issues",
     minzoom: 13, layout: { visibility: "none" },
     paint: {
-      "circle-color": ["match", ["get", "type"],
-        "kerb_missing",  "#1e3a8a",
-        "kerb_untagged", "#7c2d12",
-        "#1e3a8a"
-      ],
+      "circle-color": colorExpression("kerb-issues"),
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 4, 16, 9],
       "circle-stroke-color": "#fff",
       "circle-stroke-width": 1.5,

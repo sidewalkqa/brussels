@@ -4,7 +4,11 @@ from pathlib import Path
 
 import geopandas as gpd
 import pytest
+from shapely.affinity import translate
+from shapely.geometry import LineString, box
 
+import compute_history
+import export_sidewalk_roads as export_module
 from config import EDIT_CANDIDATE_HIGHWAYS
 from export_sidewalk_roads import (
     EDIT_CANDIDATES_FILE,
@@ -293,3 +297,55 @@ def test_layer_matches_front_contract(tmp_path, monkeypatch):
         "partial",
         "unknown",
     }
+
+
+_SHARED_ROADS = [
+    (100, {"highway": "residential", "sidewalk:both": "separate"}),
+    (100, {"highway": "residential", "sidewalk:left": "separate", "sidewalk:right": "no"}),
+    (100, {"highway": "tertiary", "sidewalk": "no"}),
+    (100, {"highway": "primary_link", "sidewalk": "both"}),
+    (10, {"highway": "residential", "sidewalk": "yes"}),
+    (10, {"highway": "residential"}),
+    (100, {"highway": "residential", "sidewalk": "left"}),
+    (100, {"highway": "residential", "sidewalk:right": "no"}),
+    (100, {"highway": "residential", "sidewalk": "none"}),
+    (100, {"highway": "residential", "sidewalk:both": "separate;yes"}),
+    (100, {"highway": "secondary"}),
+    (100, {"highway": "service", "sidewalk": "yes"}),
+]
+
+
+def test_stats_and_evolution_give_the_same_documented_share(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    path = _write_roads(tmp_path / "roads.geojson", _SHARED_ROADS)
+    stats = export_sidewalk_roads(path)["documentation"]
+    handler = compute_history._BrusselsStatsHandler()
+    for feature in json.loads((tmp_path / "roads.geojson").read_text())["features"]:
+        handler.process_feature(feature)
+    record = compute_history._build_record("2026-12-24", handler)
+    assert stats["total"] == record["road_ways"] == 11
+    assert stats["partial"] == record["road_sidewalk_partial"] == 2
+    assert stats["documented"] == 5
+    assert stats["documented_pct"] == record["sidewalk_documented_pct"] == 45.45
+
+
+def test_history_and_stats_cover_the_same_road_types():
+    assert export_module._ROAD_TYPES == compute_history._ROAD_TYPES_SIDEWALK_EXPECTED
+
+
+def test_documentation_keeps_the_roads_with_a_node_in_the_region(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    crossing_without_node = LineString([(100, -500), (100, 500)])
+    half_inside = LineString([(0, 5), (900, 5)])
+    outside = LineString([(700, 0), (900, 0)])
+    lines = [half_inside, outside, crossing_without_node]
+    gdf = gpd.GeoDataFrame(
+        [{"highway": "residential", "sidewalk": "yes", "@id": i} for i in range(3)],
+        geometry=[translate(line, _X0, _Y0) for line in lines],
+        crs="EPSG:31370",
+    ).to_crs("EPSG:4326")
+    gdf.to_file(tmp_path / "roads.geojson", driver="GeoJSON")
+    region = box(_X0 - 10, _Y0 - 100, _X0 + 300, _Y0 + 100)
+    stats = export_sidewalk_roads(str(tmp_path / "roads.geojson"), boundary=region)
+    assert stats["documentation"]["total"] == 1
+    assert stats["total_road_ways"] == 3

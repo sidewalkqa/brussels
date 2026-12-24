@@ -1,46 +1,13 @@
 import { i18n } from "./i18n.js";
+import { QUALITY_LAYERS } from "./quality-layers.js";
 import { store } from "./store.js";
 
-export const SIDEWALK_STATUSES = [
-  { value: "separate",   label: "separate",          color: "#22c55e" },
-  { value: "yes",        label: "yes",               color: "#06b6d4" },
-  { value: "documented", label: i18n.t("layer.sidewalk.documented"), color: "#22c55e" },
-  { value: "partial",    label: i18n.t("layer.sidewalk.partial"),    color: "#f5700b" },
-  { value: "unknown",    label: i18n.t("layer.sidewalk.unknown"),    color: "#b587c7" },
-];
-export const activeSidewalkStatuses = new Set(SIDEWALK_STATUSES.map(s => s.value));
+function typeFilter({ id, property, types, separateItems }) {
+  const items = types.map(({ value, label, labelKey, color }) => ({ value, label: label || i18n.t(labelKey), color }));
+  const active = new Set(separateItems ? [] : items.map(item => item.value));
+  return { items, active, update: makeMembershipFilterUpdater(() => store.map, id, property, active, items) };
+}
 
-export const updateSidewalkFilter = makeMembershipFilterUpdater(() => store.map, "sidewalk-roads", "sw", activeSidewalkStatuses, SIDEWALK_STATUSES);
-
-export const MISSING_CROSSING_TYPES = [
-  { value: "missing_way", label: i18n.t("layer.missingCrossing.missingWay"), color: "#f97316" },
-  { value: "missing_tag", label: i18n.t("layer.missingCrossing.missingTag"), color: "#eab308" },
-  { value: "wrong_tag",   label: i18n.t("layer.missingCrossing.wrongTag"),   color: "#dc2626" },
-];
-export const activeMissingTypes = new Set(MISSING_CROSSING_TYPES.map(t => t.value));
-
-export const updateMissingCrossingsFilter = makeMembershipFilterUpdater(() => store.map, "missing-crossings", "type", activeMissingTypes, MISSING_CROSSING_TYPES);
-
-export const KERB_ISSUE_TYPES = [
-  { value: "kerb_missing",  label: i18n.t("layer.kerb.missing"),  color: "#1e3a8a" },
-  { value: "kerb_untagged", label: i18n.t("layer.kerb.untagged"), color: "#7c2d12" },
-];
-export const activeKerbIssueTypes = new Set();
-
-export const updateKerbIssuesFilter = makeMembershipFilterUpdater(() => store.map, "kerb-issues", "type", activeKerbIssueTypes, KERB_ISSUE_TYPES);
-
-export const ISLAND_TYPES = [
-  { value: "unjoined", label: i18n.t("layer.island.unjoined"), color: "#db2777" },
-  { value: "isolated", label: i18n.t("layer.island.isolated"), color: "#0d9488" },
-  { value: "level",    label: i18n.t("layer.island.level"),    color: "#ea580c" },
-];
-export const activeIslandTypes = new Set(ISLAND_TYPES.map(t => t.value));
-
-export const updateIslandsFilter = makeMembershipFilterUpdater(() => store.map, "graph-islands", "type", activeIslandTypes, ISLAND_TYPES);
-
-export const TYPE_FILTERS = Object.freeze({
-  "sidewalk-roads": { items: SIDEWALK_STATUSES, active: activeSidewalkStatuses, update: updateSidewalkFilter },
-  "missing-crossings": { items: MISSING_CROSSING_TYPES, active: activeMissingTypes, update: updateMissingCrossingsFilter },
-  "kerb-issues": { items: KERB_ISSUE_TYPES, active: activeKerbIssueTypes, update: updateKerbIssuesFilter },
-  "graph-islands": { items: ISLAND_TYPES, active: activeIslandTypes, update: updateIslandsFilter },
-});
+export const TYPE_FILTERS = Object.freeze(
+  Object.fromEntries(QUALITY_LAYERS.filter(layer => layer.types).map(layer => [layer.id, typeFilter(layer)])),
+);

@@ -59,14 +59,12 @@ STATS_HTML_PATHS = frozenset(
         "sidewalk_gaps.roads_analysed",
         "sidewalk_gaps.skipped_no_sidewalk",
         "sidewalk_roads.by_status",
+        "sidewalk_roads.documentation.documented_pct",
+        "sidewalk_roads.documentation.partial_pct",
+        "sidewalk_roads.documentation.total",
+        "sidewalk_roads.documentation.untagged_pct",
         "sidewalk_roads.km_by_status",
-        "sidewalk_roads.pct_by_status.documented",
-        "sidewalk_roads.pct_by_status.partial",
-        "sidewalk_roads.pct_by_status.separate",
-        "sidewalk_roads.pct_by_status.unknown",
-        "sidewalk_roads.pct_by_status.yes",
         "sidewalk_roads.separate_all_sides.pct",
-        "sidewalk_roads.total_road_ways",
         "tactile_paving_issues.flagged",
         "tactile_paving_issues.kerb_missing_points",
         "tactile_paving_issues.kerb_untagged_points",
@@ -312,17 +310,19 @@ def layer_props(src: str) -> dict:
     return props
 
 
+def quality_layers(src: str) -> dict:
+    out = {}
+    for m in re.finditer(r'\{\s*id:\s*"([^"]+)"', src):
+        entry = _block(src, m.start() + 1)
+        prop = re.search(r'\bproperty:\s*"([^"]+)"', entry)
+        out[m.group(1)] = (prop.group(1), frozenset(re.findall(r'\bvalue:\s*"([^"]+)"', entry))) if prop else None
+    return out
+
+
 def filter_values(src: str) -> dict:
     sources = layer_sources(src)
-    out = {}
-    for layer_id, prop, items in re.findall(
-        r'makeMembershipFilterUpdater\([^,]+,\s*"([^"]+)",\s*"([^"]+)",\s*\w+,\s*(\w+)\)', src
-    ):
-        start = re.search(r"const\s+" + items + r"\s*=\s*\[", src)
-        assert start
-        array = _block(src, start.end())
-        out[(sources[layer_id], prop)] = frozenset(re.findall(r'value:\s*"([^"]+)"', array))
-    return out
+    filtered = quality_layers(read_text("map/quality-layers.js"))
+    return {(sources[layer_id], entry[0]): entry[1] for layer_id, entry in filtered.items() if entry}
 
 
 def built_layers(workflow: str) -> set:

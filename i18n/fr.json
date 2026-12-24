@@ -224,7 +224,7 @@
       "cyclewayNoFoot": "Piste cyclable (sans foot=yes)"
     },
     "sidewalk": {
-      "documented": "documenté",
+      "documented": "autres, deux côtés",
       "partial": "partiel",
       "unknown": "inconnu"
     },
@@ -269,7 +269,7 @@
     "indicator": {
       "sidewalkTags": {
         "label": "Tags trottoir documentés",
-        "hint": "(separate + yes + deux côtés + ½ un seul côté)"
+        "hint": "(separate, yes ou no, des deux côtés)"
       },
       "sidewalkSeparate": {
         "label": "Trottoirs cartographiés séparément",
@@ -344,11 +344,11 @@
       "title": "Tags sidewalk",
       "segments": "Segments routiers",
       "documented": "Documentés",
-      "documentedSub": "separate + yes + deux côtés",
+      "documentedSub": "separate, yes ou no, des deux côtés",
       "partial": "Partiels",
       "untagged": "Sans tag",
-      "chartCount": "Segments par statut",
-      "chartKm": "km par statut",
+      "chartCount": "Segments par statut (15 m et plus)",
+      "chartKm": "km par statut (segments de 15 m et plus)",
       "segmentsAxis": "segments"
     },
     "spatial": {
@@ -429,7 +429,7 @@
     "quality": {
       "title": "Qualité de la cartographie piétonne",
       "swTitle": "Trottoirs : ratio des routes documentées",
-      "swSubtitle": "% de routes (résidentielles → primaires) avec un tag sidewalk explicite (separate, yes, both, no), et part restant non documentée.",
+      "swSubtitle": "% de routes (résidentielles → primaires) dont les deux côtés ont un tag sidewalk explicite (separate, yes, both, no), et part restante. Une route renseignée d'un seul côté compte comme non documentée.",
       "xingTitle": "Traversées : nœuds et ways",
       "xingSubtitle": "Une traversée est correctement cartographiée quand elle a à la fois un nœud highway=crossing et un way footway=crossing. L'écart entre les deux courbes donne le nombre de traversées à compléter.",
       "accTitle": "Accessibilité : tags annexes",
@@ -469,7 +469,7 @@
       "pedestrian": "Piéton",
       "roads": "Routes",
       "cycleway": "Pistes cyclables",
-      "documentedAnyTag": "Documenté (tout tag)",
+      "documented": "Documenté (separate, yes, no)",
       "notDocumented": "Non documenté",
       "crossingNodes": "Nœuds highway=crossing",
       "crossingWays": "Ways footway=crossing",

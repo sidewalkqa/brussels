@@ -81,6 +81,15 @@ STATS = {
         "km_by_status": dict(zip(STATUSES, (400.5, 300.2, 200.1, 150.3, 450.7))),
         "pct_by_status": dict(zip(STATUSES, (26.7, 20.0, 13.3, 10.0, 30.0))),
         "separate_all_sides": {"pct": 35.5},
+        "documentation": {
+            "total": 17000,
+            "documented": 8500,
+            "documented_pct": 50.0,
+            "partial": 850,
+            "partial_pct": 5.0,
+            "untagged": 7650,
+            "untagged_pct": 45.0,
+        },
     },
 }
 
@@ -227,56 +236,85 @@ def test_stats_numbers_follow_the_page_locale(server, browser):
     en_text = _render(browser, server + "stats.html")[0]
     assert re.search(r"4\s321,5", fr_text)
     assert "4,321.5" in en_text
-    assert re.search(r"10,0\s%", fr_text)
-    assert "10.0%" in en_text
+    assert re.search(r"45,0\s%", fr_text)
+    assert "45.0%" in en_text
     assert "1 exclue (sidewalk=no documenté)" in fr_text
 
 
-def _defects(browser, server, stats):
+def _stats_page(browser, server, stats):
     page = browser.new_page()
     page.route("**/chart.umd.js", lambda r: r.fulfill(body=_CHART_STUB, content_type="text/javascript"))
     page.route("**/stats.json", lambda r: r.fulfill(body=json.dumps(stats), content_type="application/json"))
-    page.goto(server + "fr/stats.html")
+    page.goto(server + "stats.html")
     page.wait_for_function(WAIT_FOR_PAGE, timeout=10000)
-    first = page.evaluate("document.querySelector('#main > .section').id")
-    rows = page.evaluate(
-        """() => [...document.querySelectorAll('.defect')].map((row) => [
-      row.querySelector('.defect-label').textContent,
-      row.querySelector('.defect-count').textContent.replace(/\\s/g, ' '),
-      row.getAttribute('href'),
-    ])"""
+    return page
+
+
+def _defects(page):
+    return page.evaluate(
+        """() => Object.fromEntries([...document.querySelectorAll('.defect')].map((row) => [
+      row.dataset.target,
+      [Number(row.querySelector('.defect-count').textContent.replace(/\\D/g, '')), row.getAttribute('href')],
+    ]))"""
     )
-    page.close()
-    return first, rows
+
+
+def _linked(counts: dict[str, int]) -> dict[str, list]:
+    return {target: [count, f"./?layer={target}"] for target, count in counts.items()}
 
 
 def test_stats_page_opens_with_the_defects_and_links_each_one_to_its_layer(server, browser):
-    first, rows = _defects(browser, server, STATS)
-    assert first == "defects"
-    assert rows == [
-        ["Way de traversée manquant", "300", "./?layer=missing-crossings:missing_way"],
-        ["Tag footway=crossing absent", "200", "./?layer=missing-crossings:missing_tag"],
-        ["Traversée taguée footway=sidewalk", "50", "./?layer=missing-crossings:wrong_tag"],
-        ["Traversée possible sans footway=crossing", "12", "./?layer=footway-crossing-candidates"],
-        ["Bordure absente", "6 948", "./?layer=kerb-issues:kerb_missing"],
-        ["Bordure sans tactile_paving", "1 918", "./?layer=kerb-issues:kerb_untagged"],
-        ["Bande podotactile incohérente", "583", "./?layer=tactile-paving-issues"],
-        ["Jonction manquante", "20", "./?layer=graph-islands:unjoined"],
-        ["Îlot isolé", "253", "./?layer=graph-islands:isolated"],
-        ["Discontinuité de niveau", "0", None],
-        ["Trottoir retrouvé d'un seul côté", "2 000", "./?layer=sidewalk-gaps"],
-    ]
+    page = _stats_page(browser, server, STATS)
+    assert page.evaluate("document.querySelector('#main > .section').id") == "defects"
+    assert _defects(page) == {
+        **_linked(
+            {
+                "missing-crossings:missing_way": 300,
+                "missing-crossings:missing_tag": 200,
+                "missing-crossings:wrong_tag": 50,
+                "footway-crossing-candidates": 12,
+                "kerb-issues:kerb_missing": 6948,
+                "kerb-issues:kerb_untagged": 1918,
+                "tactile-paving-issues": 583,
+                "graph-islands:unjoined": 20,
+                "graph-islands:isolated": 253,
+                "sidewalk-gaps": 2000,
+            }
+        ),
+        "graph-islands:level": [0, None],
+    }
+    page.close()
+
+
+def test_every_defect_of_the_shared_config_has_a_count(server, browser):
+    page = _stats_page(browser, server, STATS)
+    configured = page.evaluate(
+        """async () => (await import(new URL('./map/quality-layers.js', location.href).href)).DEFECT_GROUPS
+      .flatMap(({ defects }) => defects.map(({ target }) => target))"""
+    )
+    assert list(_defects(page)) == configured
+    page.close()
 
 
 def test_stats_page_leaves_out_the_defects_missing_from_the_data(server, browser):
     kept = {k: v for k, v in STATS.items() if k not in ("tactile_paving_issues", "footway_connectivity_candidates")}
-    _, rows = _defects(browser, server, {**kept, "graph": {"nodes": 1, "edges": 1}})
-    assert [row[0] for row in rows] == [
-        "Way de traversée manquant",
-        "Tag footway=crossing absent",
-        "Traversée taguée footway=sidewalk",
-        "Trottoir retrouvé d'un seul côté",
-    ]
+    page = _stats_page(browser, server, {**kept, "graph": {"nodes": 1, "edges": 1}})
+    assert set(_defects(page)) == {
+        "missing-crossings:missing_way",
+        "missing-crossings:missing_tag",
+        "missing-crossings:wrong_tag",
+        "sidewalk-gaps",
+    }
+    page.close()
+
+
+def test_stats_page_works_with_the_data_published_before_the_documentation_block(server, browser):
+    stats = json.loads(json.dumps(STATS))
+    del stats["sidewalk_roads"]["documentation"]
+    page = _stats_page(browser, server, stats)
+    assert page.locator(".sub-score").count() == 4
+    assert page.locator(".gauge-num .v").inner_text().replace(".", "").isdigit()
+    page.close()
 
 
 def test_evolution_dates_and_plurals_follow_the_page_locale(server, browser):

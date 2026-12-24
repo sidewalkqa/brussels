@@ -71,6 +71,7 @@ export default [
     },
   },
   { files: ["stats.js", "evolution.js"], languageOptions: { globals: CHART_SCRIPTS } },
+  { files: ["stats.js"], languageOptions: { sourceType: "module" } },
   {
     files: ["tests/js/**/*.js"],
     languageOptions: { ecmaVersion: 2023, sourceType: "commonjs", globals: globals.node },

@@ -23,6 +23,7 @@ from front_contract import (
     local_scripts,
     page_text,
     push_trigger_paths,
+    quality_layers,
     read_text,
     slim_highway_props,
     stats_reads,
@@ -43,6 +44,19 @@ def test_app_js_layer_properties_match_contract():
 
 def test_app_js_filter_values_match_contract():
     assert filter_values(front_js()) == FILTER_VALUES
+
+
+def test_quality_layers_and_drawn_layers_are_the_same():
+    drawn = {name for name in layer_sources(read_text("map/layers.js")) if not name.startswith(("highway-", "flow-"))}
+    assert set(quality_layers(read_text("map/quality-layers.js"))) == drawn
+
+
+def test_quality_colours_are_written_once():
+    colours = set(re.findall(r'color2?: "(#\w{6})"', read_text("map/quality-layers.js")))
+    shared = {"#22c55e", "#15803d", "#f97316", "#dc2626"}
+    for name in ("stats.js", "popups.js", "map/layers.js", "map/legend.js", "map/type-filters.js", "map/focus.js"):
+        repeated = (colours - shared) & set(re.findall(r"#\w{6}\b", read_text(name)))
+        assert repeated <= ({"#eab308"} if name == "stats.js" else set()), (name, repeated)
 
 
 def test_every_layer_read_by_app_js_is_built():

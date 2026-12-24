@@ -224,7 +224,7 @@
       "cyclewayNoFoot": "Cycleway (no foot)"
     },
     "sidewalk": {
-      "documented": "documented",
+      "documented": "other, both sides",
       "partial": "partial",
       "unknown": "unknown"
     },
@@ -269,7 +269,7 @@
     "indicator": {
       "sidewalkTags": {
         "label": "Documented sidewalk tags",
-        "hint": "(separate + yes + documented + ½ partial)"
+        "hint": "(separate, yes or no, on both sides)"
       },
       "sidewalkSeparate": {
         "label": "Sidewalks mapped separately",
@@ -344,11 +344,11 @@
       "title": "Sidewalk tags",
       "segments": "Road segments",
       "documented": "Documented",
-      "documentedSub": "separate + yes + documented",
+      "documentedSub": "separate, yes or no, on both sides",
       "partial": "Partial",
       "untagged": "Untagged",
-      "chartCount": "Segments by status",
-      "chartKm": "km by status",
+      "chartCount": "Segments by status (15 m and longer)",
+      "chartKm": "km by status (segments of 15 m and longer)",
       "segmentsAxis": "segments"
     },
     "spatial": {
@@ -429,7 +429,7 @@
     "quality": {
       "title": "Pedestrian mapping quality",
       "swTitle": "Sidewalks: share of documented roads",
-      "swSubtitle": "% of roads (residential → primary) with an explicit sidewalk tag (separate, yes, both, no), and the share still undocumented.",
+      "swSubtitle": "% of roads (residential → primary) with an explicit sidewalk tag for both sides (separate, yes, both, no), and the remaining share. A road tagged on one side only counts as undocumented.",
       "xingTitle": "Crossings: nodes and ways",
       "xingSubtitle": "A crossing is correctly mapped when it has both a highway=crossing node and a footway=crossing way. The gap between the two curves is the number of crossings left to complete.",
       "accTitle": "Accessibility: additional tags",
@@ -469,7 +469,7 @@
       "pedestrian": "Pedestrian",
       "roads": "Roads",
       "cycleway": "Cycleway",
-      "documentedAnyTag": "Documented (any tag)",
+      "documented": "Documented (separate, yes, no)",
       "notDocumented": "Not documented",
       "crossingNodes": "highway=crossing nodes",
       "crossingWays": "footway=crossing ways",

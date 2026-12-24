@@ -98,9 +98,19 @@ def open_page(browser, site, path):
     return page, problems
 
 
+def map_ready(page):
+    ready = page.evaluate("""async () => {
+      const { store } = await import('./map/store.js');
+      const limit = Date.now() + 30000;
+      while (!store.mapReady && Date.now() < limit) await new Promise((next) => setTimeout(next, 50));
+      return store.mapReady;
+    }""")
+    assert ready is True
+
+
 def test_the_public_map_runs_on_the_pinned_maplibre_and_draws_through_its_worker(browser, site):
     page, problems = open_page(browser, site, "index.html")
-    page.wait_for_function("async () => (await import('./map/store.js')).store.mapReady === true", timeout=30000)
+    map_ready(page)
     assert page.evaluate("maplibregl.getVersion()") == pinned("maplibre-gl")
     page.wait_for_function(
         """async () => {
@@ -152,17 +162,13 @@ READ_FOCUS = """async () => {
 }"""
 
 
-def map_ready(page):
-    page.wait_for_function("async () => (await import('./map/store.js')).store.mapReady === true", timeout=30000)
-
-
 def test_every_defect_of_the_stats_page_opens_the_map_on_its_layer_alone(browser, site):
     page, problems = open_page(browser, site, "stats.html")
     page.wait_for_selector("a.defect")
     links = page.evaluate(
         """() => [...document.querySelectorAll('a.defect')].map((a) => ({
       url: a.href,
-      target: a.getAttribute('href').split('layer=')[1],
+      target: a.dataset.target,
       dot: a.querySelector('.defect-dot').getAttribute('style').split(':')[1],
     }))"""
     )

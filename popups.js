@@ -53,14 +53,14 @@ function crossingWayLinks(id, partnerId) {
   return html`${link(`${OSM}/way/${id}`, `w${id}`)} · ${link(josmObjects(`w${id}`, partnerId > 0 && `w${partnerId}`), "JOSM")}`;
 }
 
-function formatWrongTagCrossing(p, i18n) {
+function formatWrongTagCrossing(p, i18n, color) {
   const { t } = i18n;
   const nid = parseInt(p.osm_id, 10) || 0;
   const wid = parseInt(p.way_osm_id, 10) || 0;
   const val = p.footway_value || "sidewalk";
   const objs = [nid > 0 && `n${nid}`, wid > 0 && `w${wid}`].filter(Boolean);
   return html`
-    ${popupTitle("#dc2626", t("popup.missingCrossing.wrongTagTitle", { value: val }))}
+    ${popupTitle(color, t("popup.missingCrossing.wrongTagTitle", { value: val }))}
     ${popupRow(t("popup.label.street"), p.name || "—")}
     ${popupRow(t("popup.label.problem"), t("popup.missingCrossing.wrongTagProblem", { value: val }))}
     ${nid > 0 && popupRow(t("popup.label.node"), link(`${OSM}/node/${nid}`, `n${nid}`))}
@@ -85,7 +85,7 @@ function islandEditLinks(p, ways, nodeId) {
   return [josm && link(josm, "JOSM"), idLink && link(idLink, "iD")].filter(Boolean);
 }
 
-function makePopupLayers({ flowColors, sidewalkStatuses, highwayLayers, elevatorColor, elevatorLayerIds, editHere = () => false }, i18n) {
+function makePopupLayers({ flowColors, sidewalkStatuses, targetColor, highwayLayers, elevatorColor, elevatorLayerIds, editHere = () => false }, i18n) {
   const { t } = i18n;
   const infraLabels = {
     pedestrian: t("popup.infra.pedestrian"),
@@ -111,14 +111,14 @@ function makePopupLayers({ flowColors, sidewalkStatuses, highwayLayers, elevator
     {
       ids: ["sidewalk-gaps"],
       format: p => html`
-        ${popupTitle("#f59e0b", t("layer.sidewalkGaps"))}
+        ${popupTitle(targetColor("sidewalk-gaps"), t("layer.sidewalkGaps"))}
         ${popupRow(t("popup.label.street"), p.name || "—")}
       `
     },
     {
       ids: ["footway-crossing-candidates"],
       format: p => html`
-        ${popupTitle("#7f1d1d", t("layer.crossingCandidates"))}
+        ${popupTitle(targetColor("footway-crossing-candidates"), t("layer.crossingCandidates"))}
         ${popupRow(t("popup.label.crossedStreet"), p.name || "—")}
         ${popupRow(t("popup.label.length"), `${formatMeasure(i18n, p.length_m)} m`)}
       `
@@ -175,13 +175,13 @@ function makePopupLayers({ flowColors, sidewalkStatuses, highwayLayers, elevator
     {
       ids: ["missing-crossings"],
       format: p => {
-        if (p.type === "wrong_tag") return formatWrongTagCrossing(p, i18n);
+        if (p.type === "wrong_tag") return formatWrongTagCrossing(p, i18n, targetColor("missing-crossings:wrong_tag"));
         const isMissingWay = p.type === "missing_way";
         const nearM = (typeof p.nearest_tag_m === "number" && p.nearest_tag_m >= 0) ? p.nearest_tag_m : null;
         const radius = p.detect_radius || 3;
         const nid = parseInt(p.osm_id, 10) || 0;
         return html`
-          ${isMissingWay ? popupTitle("#f97316", t("popup.missingCrossing.missingWayTitle")) : popupTitle("#eab308", t("layer.missingCrossing.missingTag"))}
+          ${isMissingWay ? popupTitle(targetColor("missing-crossings:missing_way"), t("popup.missingCrossing.missingWayTitle")) : popupTitle(targetColor("missing-crossings:missing_tag"), t("layer.missingCrossing.missingTag"))}
           ${popupRow(t("popup.label.street"), p.name || "—")}
           ${popupRow(t("popup.label.problem"), isMissingWay ? t("popup.missingCrossing.missingWayProblem") : t("popup.missingCrossing.missingTagProblem"))}
           ${nearM !== null && !isMissingWay && popupRow(t("popup.label.nearestCrossing"),
@@ -195,7 +195,7 @@ function makePopupLayers({ flowColors, sidewalkStatuses, highwayLayers, elevator
       format: p => {
         const wid = parseInt(p.osm_id, 10) || 0;
         return html`
-          ${popupTitle("#7f1d1d", t("layer.crossingCandidates"))}
+          ${popupTitle(targetColor("footway-crossing-candidates"), t("layer.crossingCandidates"))}
           ${popupRow(t("popup.label.crossedStreet"), p.name || "—")}
           ${popupRow(t("popup.label.length"), `${formatMeasure(i18n, p.length_m)} m`)}
           ${popupRow(t("popup.label.problem"), t("popup.crossingCandidate.problem"))}
@@ -213,7 +213,7 @@ function makePopupLayers({ flowColors, sidewalkStatuses, highwayLayers, elevator
         const pwid = parseInt(p.partner_way_osm_id, 10) || 0;
         const sidesChecked = parseInt(p.sides_checked, 10) || 2;
         return html`
-          ${popupTitle("#a855f7", t("layer.tactilePaving"))}
+          ${popupTitle(targetColor("tactile-paving-issues"), t("layer.tactilePaving"))}
           ${popupRow(t("popup.label.crossing"), `tactile_paving=${p.crossing_tp || "?"}`)}
           ${popupRow(t("popup.label.kerbSide", { side: 1 }), p.kerb1_tp || absent)}
           ${sidesChecked === 2
@@ -240,7 +240,7 @@ function makePopupLayers({ flowColors, sidewalkStatuses, highwayLayers, elevator
           ? html`${ways.slice(0, 5).map((id, i) => html`${i > 0 ? " " : ""}${link(`${OSM}/way/${id}`, `w${id}`)}`)}${ways.length > 5 ? ` +${ways.length - 5}` : ""}`
           : "—";
         return html`
-          ${isLevel ? popupTitle("#ea580c", t("layer.island.level")) : isUnjoined ? popupTitle("#db2777", t("popup.island.unjoinedTitle")) : popupTitle("#0d9488", t("popup.island.isolatedTitle"))}
+          ${isLevel ? popupTitle(targetColor("graph-islands:level"), t("layer.island.level")) : isUnjoined ? popupTitle(targetColor("graph-islands:unjoined"), t("popup.island.unjoinedTitle")) : popupTitle(targetColor("graph-islands:isolated"), t("popup.island.isolatedTitle"))}
           ${popupRow(t("popup.label.problem"), isLevel ? t("popup.island.levelProblem") : isUnjoined ? t("popup.island.unjoinedProblem") : t("popup.island.isolatedProblem"))}
           ${isLevel
             ? html`${popupRow(t("popup.label.levels"), formatLevels(p, i18n))}
@@ -262,7 +262,7 @@ function makePopupLayers({ flowColors, sidewalkStatuses, highwayLayers, elevator
         const kid = parseInt(p.kerb_osm_id, 10) || 0;
         const pwid = parseInt(p.partner_way_osm_id, 10) || 0;
         return html`
-          ${isMissing ? popupTitle("#1e3a8a", t("layer.kerb.missing")) : popupTitle("#7c2d12", t("layer.kerb.untagged"))}
+          ${isMissing ? popupTitle(targetColor("kerb-issues:kerb_missing"), t("layer.kerb.missing")) : popupTitle(targetColor("kerb-issues:kerb_untagged"), t("layer.kerb.untagged"))}
           ${popupRow(t("popup.label.problem"), isMissing ? t("popup.kerb.missingProblem") : t("popup.kerb.untaggedProblem"))}
           ${cid > 0 && popupRow(t("popup.label.crossing"), nodeLinks(cid))}
           ${!isMissing && kid > 0 && popupRow(t("popup.label.kerb"), nodeLinks(kid))}

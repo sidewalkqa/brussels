@@ -224,7 +224,7 @@
       "cyclewayNoFoot": "Fietspad (zonder foot=yes)"
     },
     "sidewalk": {
-      "documented": "gedocumenteerd",
+      "documented": "andere, beide kanten",
       "partial": "gedeeltelijk",
       "unknown": "onbekend"
     },
@@ -269,7 +269,7 @@
     "indicator": {
       "sidewalkTags": {
         "label": "Gedocumenteerde trottoirtags",
-        "hint": "(separate + yes + beide kanten + ½ één kant)"
+        "hint": "(separate, yes of no, aan beide kanten)"
       },
       "sidewalkSeparate": {
         "label": "Trottoirs apart gekarteerd",
@@ -344,11 +344,11 @@
       "title": "Sidewalk-tags",
       "segments": "Straatsegmenten",
       "documented": "Gedocumenteerd",
-      "documentedSub": "separate + yes + beide kanten",
+      "documentedSub": "separate, yes of no, aan beide kanten",
       "partial": "Gedeeltelijk",
       "untagged": "Zonder tag",
-      "chartCount": "Segmenten per status",
-      "chartKm": "km per status",
+      "chartCount": "Segmenten per status (15 m en langer)",
+      "chartKm": "km per status (segmenten van 15 m en langer)",
       "segmentsAxis": "segmenten"
     },
     "spatial": {
@@ -429,7 +429,7 @@
     "quality": {
       "title": "Kwaliteit van de voetgangerskartering",
       "swTitle": "Trottoirs: aandeel gedocumenteerde straten",
-      "swSubtitle": "% straten (residential → primary) met een expliciete sidewalk-tag (separate, yes, both, no), en het aandeel dat nog niet gedocumenteerd is.",
+      "swSubtitle": "% straten (residential → primary) met een expliciete sidewalk-tag voor beide kanten (separate, yes, both, no), en het resterende aandeel. Een straat met een tag aan één kant telt als niet gedocumenteerd.",
       "xingTitle": "Oversteekplaatsen: knopen en ways",
       "xingSubtitle": "Een oversteekplaats is correct gekarteerd wanneer ze zowel een knoop highway=crossing als een way footway=crossing heeft. Het verschil tussen beide curves geeft het aantal nog te vervolledigen oversteekplaatsen.",
       "accTitle": "Toegankelijkheid: aanvullende tags",
@@ -469,7 +469,7 @@
       "pedestrian": "Voetganger",
       "roads": "Straten",
       "cycleway": "Fietspaden",
-      "documentedAnyTag": "Gedocumenteerd (elke tag)",
+      "documented": "Gedocumenteerd (separate, yes, no)",
       "notDocumented": "Niet gedocumenteerd",
       "crossingNodes": "Knopen highway=crossing",
       "crossingWays": "Ways footway=crossing",
