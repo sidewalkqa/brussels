@@ -75,42 +75,27 @@ fetch(i18n.dataUrl('stats.json'))
   .catch(e => { document.getElementById('loading').textContent = i18n.t('common.error', { message: String(e) }); });
 
 
-function computeCompleteness(s) {
+function share(part, total) {
+  return total > 0 ? clamp(part / total * 100, 0, 100) : null;
+}
+
+function indicators(s) {
   const swRoad = s.sidewalk_roads || {};
-  const doc    = swRoad.documentation || {};
   const gaps   = s.sidewalk_gaps || {};
   const mc     = s.missing_crossings || {};
 
-  const sidewalkSepPct = clamp((swRoad.separate_all_sides || {}).pct || 0, 0, 100);
-
-  const nNodes = mc.crossing_nodes_found || 0;
-  const nMissingWay = mc.missing_crossing_way || 0;
-  const crossingConnPct = nNodes > 0
-    ? clamp((1 - nMissingWay / nNodes) * 100, 0, 100)
-    : 100;
-
-  const nMissingTag = mc.missing_crossing_tag || 0;
-  const nWrongTag = mc.wrong_crossing_tag || 0;
-  const crossingTagPct = nNodes > 0
-    ? clamp((1 - (nMissingWay + nMissingTag + nWrongTag) / nNodes) * 100, 0, 100)
-    : 100;
-
+  const nodes = mc.crossing_nodes_found || 0;
+  const connected = nodes - (mc.missing_crossing_way || 0);
+  const tagged = connected - (mc.missing_crossing_tag || 0) - (mc.wrong_crossing_tag || 0);
   const bothKm = gaps.both_length_km || 0;
   const gapKm  = gaps.gap_length_km || 0;
-  const continuityPct = (bothKm + gapKm) > 0
-    ? clamp(bothKm / (bothKm + gapKm) * 100, 0, 100)
-    : 0;
 
-  const subs = [
-    { labelKey: 'stats.indicator.sidewalkTags.label',       hintKey: 'stats.indicator.sidewalkTags.hint',       pct: doc.documented_pct },
-    { labelKey: 'stats.indicator.sidewalkSeparate.label',   hintKey: 'stats.indicator.sidewalkSeparate.hint',   pct: sidewalkSepPct },
-    { labelKey: 'stats.indicator.crossingsConnected.label', hintKey: 'stats.indicator.crossingsConnected.hint', pct: crossingConnPct },
-    { labelKey: 'stats.indicator.crossingsTagged.label',    hintKey: 'stats.indicator.crossingsTagged.hint',    pct: crossingTagPct },
-    { labelKey: 'stats.indicator.continuity.label',         hintKey: 'stats.indicator.continuity.hint',         pct: continuityPct },
-  ].filter(sub => sub.pct != null);
-  const global = subs.reduce((sum, sub) => sum + sub.pct, 0) / subs.length;
-
-  return { global: Math.round(global * 10) / 10, subs };
+  return [
+    { labelKey: 'stats.indicator.crossingsConnected.label', hintKey: 'stats.indicator.crossingsConnected.hint', pct: share(connected, nodes) },
+    { labelKey: 'stats.indicator.crossingsTagged.label',    hintKey: 'stats.indicator.crossingsTagged.hint',    pct: share(tagged, nodes) },
+    { labelKey: 'stats.indicator.sidewalkSeparate.label',   hintKey: 'stats.indicator.sidewalkSeparate.hint',   pct: (swRoad.separate_all_sides || {}).pct },
+    { labelKey: 'stats.indicator.continuity.label',         hintKey: 'stats.indicator.continuity.hint',         pct: share(bothKm, bothKm + gapKm) },
+  ].filter(({ pct }) => pct != null);
 }
 
 function defectCounts(s) {
@@ -168,42 +153,26 @@ function defectsSection(s) {
 
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
-function barClass(pct) {
-  if (pct >= 75) return 'good';
-  if (pct >= 50) return '';
-  if (pct >= 25) return 'warn';
-  return 'bad';
-}
-
-
-function completenessSection(s) {
-  const comp = computeCompleteness(s);
-  const r = 60, circ = 2 * Math.PI * r;
-  const filled = (comp.global / 100) * circ;
+function documentationSection(s) {
+  const swRoad = s.sidewalk_roads || {};
+  const doc = swRoad.documentation || {};
   return html`
-    <div class="section">
-      <div class="section-title">${i18n.t('stats.completeness.title')}</div>
-      <div class="section-intro">${i18n.t('stats.completeness.intro')}</div>
-      <div class="completeness">
-        <div class="gauge">
-          <svg viewBox="0 0 140 140">
-            <circle class="gauge-bg" cx="70" cy="70" r="${r}"></circle>
-            <circle class="gauge-fg" cx="70" cy="70" r="${r}"
-                    stroke-dasharray="${filled} ${circ}"></circle>
-          </svg>
-          <div class="gauge-num">
-            <div class="v">${fdec(comp.global, ONE_DECIMAL)}</div>
-            <div class="u">${i18n.t('stats.completeness.outOf100')}</div>
-          </div>
+    <div class="section" id="documentation">
+      <div class="section-title">${i18n.t('stats.documentation.title')}</div>
+      <div class="documentation">
+        <div>
+          <div class="headline">${fpct(doc.documented_pct)}</div>
+          ${doc.total > 0 && html`<div class="headline-count">${i18n.t('stats.documentation.count', { documented: fmt(doc.documented), total: fmt(doc.total) })}</div>`}
+          <div class="headline-method">${i18n.t('stats.documentation.method')}</div>
         </div>
-        <div class="sub-scores">
-          ${comp.subs.map(sub => html`
-          <div class="sub-score">
+        <div class="indicators">
+          ${indicators(s).map(({ labelKey, hintKey, pct }) => html`
+          <div class="indicator">
             <div class="row-top">
-              <span class="label">${i18n.t(sub.labelKey)} <span style="color:#aaa;font-weight:400">${i18n.t(sub.hintKey)}</span></span>
-              <span class="v">${fpct(sub.pct)}</span>
+              <span class="label">${i18n.t(labelKey)} <span class="hint">${i18n.t(hintKey)}</span></span>
+              <span class="v">${fpct(pct)}</span>
             </div>
-            <div class="bar"><div class="bar-fill ${barClass(sub.pct)}" style="width:${sub.pct}%"></div></div>
+            <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
           </div>`)}
         </div>
       </div>
@@ -470,7 +439,7 @@ function simulationSection(s) {
 function render(s) {
   document.getElementById('main').innerHTML = html`${[
     defectsSection(s),
-    completenessSection(s),
+    documentationSection(s),
     crossingsSection(s),
     crossingTagsSection(s),
     networkSection(s),

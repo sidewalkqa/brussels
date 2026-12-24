@@ -261,19 +261,15 @@
       "oneSide": "Sidewalk found on one side only",
       "oneSideHint": "{{km}} km of roads to check"
     },
-    "completeness": {
-      "title": "Pedestrian network completeness",
-      "intro": "Average of the five indicators below.",
-      "outOf100": "out of 100"
+    "documentation": {
+      "title": "Sidewalks documented in OSM",
+      "count": "{{documented}} of {{total}} roads",
+      "method": "A road counts when both sides are tagged separate, yes or no."
     },
     "indicator": {
-      "sidewalkTags": {
-        "label": "Documented sidewalk tags",
-        "hint": "(separate, yes or no, on both sides)"
-      },
       "sidewalkSeparate": {
         "label": "Sidewalks mapped separately",
-        "hint": "all existing sidewalks mapped as separate (ideal form)"
+        "hint": "roads whose sidewalks are all tagged separate"
       },
       "crossingsConnected": {
         "label": "Connected crossings",

@@ -261,19 +261,15 @@
       "oneSide": "Trottoir aan slechts één kant gevonden",
       "oneSideHint": "{{km}} km wegen te controleren"
     },
-    "completeness": {
-      "title": "Volledigheid van het voetgangersnetwerk",
-      "intro": "Gemiddelde van de vijf indicatoren hieronder.",
-      "outOf100": "op 100"
+    "documentation": {
+      "title": "Trottoirs gedocumenteerd in OSM",
+      "count": "{{documented}} van {{total}} straten",
+      "method": "Een straat telt mee als beide kanten separate, yes of no als tag hebben."
     },
     "indicator": {
-      "sidewalkTags": {
-        "label": "Gedocumenteerde trottoirtags",
-        "hint": "(separate, yes of no, aan beide kanten)"
-      },
       "sidewalkSeparate": {
         "label": "Trottoirs apart gekarteerd",
-        "hint": "alle bestaande trottoirs als separate gekarteerd (ideale vorm)"
+        "hint": "straten waarvan alle trottoirs separate als tag hebben"
       },
       "crossingsConnected": {
         "label": "Verbonden oversteekplaatsen",

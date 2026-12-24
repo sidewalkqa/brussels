@@ -261,19 +261,15 @@
       "oneSide": "Trottoir retrouvé d'un seul côté",
       "oneSideHint": "{{km}} km de routes à vérifier"
     },
-    "completeness": {
-      "title": "Complétude du réseau piéton",
-      "intro": "Moyenne des cinq indicateurs ci-dessous.",
-      "outOf100": "sur 100"
+    "documentation": {
+      "title": "Trottoirs documentés dans OSM",
+      "count": "{{documented}} routes sur {{total}}",
+      "method": "Une route compte si ses deux côtés sont tagués separate, yes ou no."
     },
     "indicator": {
-      "sidewalkTags": {
-        "label": "Tags trottoir documentés",
-        "hint": "(separate, yes ou no, des deux côtés)"
-      },
       "sidewalkSeparate": {
         "label": "Trottoirs cartographiés séparément",
-        "hint": "tous les trottoirs existants cartographiés en separate (forme idéale)"
+        "hint": "routes dont tous les trottoirs sont tagués separate"
       },
       "crossingsConnected": {
         "label": "Traversées connectées",

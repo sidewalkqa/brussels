@@ -59,6 +59,7 @@ STATS_HTML_PATHS = frozenset(
         "sidewalk_gaps.roads_analysed",
         "sidewalk_gaps.skipped_no_sidewalk",
         "sidewalk_roads.by_status",
+        "sidewalk_roads.documentation.documented",
         "sidewalk_roads.documentation.documented_pct",
         "sidewalk_roads.documentation.partial_pct",
         "sidewalk_roads.documentation.total",

@@ -207,7 +207,7 @@ def _chart_texts(charts):
     return texts
 
 
-PAGES_UNDER_TEST = {"stats.html": "Complétude", "evolution.html": "Période d'analyse"}
+PAGES_UNDER_TEST = {"stats.html": "Trottoirs documentés", "evolution.html": "Période d'analyse"}
 
 
 @pytest.mark.parametrize("page", PAGES_UNDER_TEST)
@@ -308,12 +308,22 @@ def test_stats_page_leaves_out_the_defects_missing_from_the_data(server, browser
     page.close()
 
 
+def test_stats_page_puts_the_documented_share_before_the_other_indicators(server, browser):
+    page = _stats_page(browser, server, STATS)
+    assert page.locator("#documentation .headline").inner_text() == "50.0%"
+    assert "8,500" in page.locator(".headline-count").inner_text()
+    assert "17,000" in page.locator(".headline-count").inner_text()
+    assert page.locator("#documentation .indicator").count() == 4
+    page.close()
+
+
 def test_stats_page_works_with_the_data_published_before_the_documentation_block(server, browser):
     stats = json.loads(json.dumps(STATS))
     del stats["sidewalk_roads"]["documentation"]
     page = _stats_page(browser, server, stats)
-    assert page.locator(".sub-score").count() == 4
-    assert page.locator(".gauge-num .v").inner_text().replace(".", "").isdigit()
+    assert page.locator(".headline").inner_text() == "—"
+    assert page.locator(".headline-count").count() == 0
+    assert page.locator(".indicator").count() == 4
     page.close()
 
 
