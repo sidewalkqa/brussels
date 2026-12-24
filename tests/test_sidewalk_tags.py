@@ -1,6 +1,7 @@
 import pytest
 
 from sidewalk_tags import (
+    documentation,
     has_absent_side,
     normalize,
     resolve_sides,
@@ -139,3 +140,20 @@ def test_old_and_new_schemes_are_equivalent(old_scheme, new_scheme):
 )
 def test_has_absent_side(tags, expected):
     assert has_absent_side(*tags) is expected
+
+
+def test_documentation_counts_only_the_roads_known_on_both_sides():
+    counts = {"separate": 3, "yes_or_both": 2, "no_explicit": 1, "partial": 1, None: 1}
+    assert documentation(counts, 8) == {
+        "total": 8,
+        "documented": 6,
+        "documented_pct": 75.0,
+        "partial": 1,
+        "partial_pct": 12.5,
+        "untagged": 1,
+        "untagged_pct": 12.5,
+    }
+
+
+def test_documentation_without_roads():
+    assert set(documentation({}, 0).values()) == {0}

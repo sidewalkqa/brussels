@@ -6,7 +6,10 @@ import pytest
 from build_graph import build_graph
 from clean_osm import clean_osm
 from crossing_tag_stats import compute_crossing_tag_stats
+from detect_footway_connectivity import detect_footway_connectivity_candidates
+from detect_graph_islands import detect_graph_islands
 from detect_missing_crossings import detect_missing_crossings
+from detect_tactile_paving_issues import detect_tactile_paving_issues
 from export import compute_graph_stats, compute_network_stats, save_stats, undirected_edge_groups
 from export_sidewalk_roads import export_sidewalk_roads
 from front_contract import APP_STATS_PATHS, ROOT, STATS_HTML_PATHS, get_path, page_text
@@ -58,6 +61,20 @@ def _build_stats(tmp_path, monkeypatch, populated: bool) -> dict:
     gb = build_graph("clean.osm")
     groups = undirected_edge_groups(gb.edges.tuples, gb.edges.geoms, gb.edges.lengths)
 
+    graph_stats = compute_graph_stats(gb, groups)
+    _, graph_stats["components"] = detect_graph_islands(
+        gb.graph,
+        groups,
+        gb.edges.tuples,
+        gb.edges.geoms,
+        gb.edges.lengths,
+        gb.edges.highways,
+        gb.edges.osm_ids,
+        edge_levels=gb.edges.levels,
+        elevator_vertices=gb.elevator_vertices,
+        node_list=gb.node_list,
+    )
+
     save_stats(
         12 if populated else 0,
         9000.0 if populated else 0.0,
@@ -66,7 +83,7 @@ def _build_stats(tmp_path, monkeypatch, populated: bool) -> dict:
         3,
         2,
         1.5,
-        graph_stats=compute_graph_stats(gb, groups),
+        graph_stats=graph_stats,
         network_stats=compute_network_stats(
             groups,
             gb.edges.highways,
@@ -85,6 +102,8 @@ def _build_stats(tmp_path, monkeypatch, populated: bool) -> dict:
             cycleways_geojson_path="absent.geojson",
             tracks_geojson_path="absent.geojson",
         ),
+        footway_connectivity_stats=detect_footway_connectivity_candidates("footways.geojson", "roads.geojson"),
+        tactile_paving_stats=detect_tactile_paving_issues("highways.geojson", "footways.geojson", "absent.geojson"),
     )
     return json.loads((tmp_path / "stats.json").read_text())
 
@@ -139,6 +158,10 @@ def _render(page_html: str, stats_json: dict):
         page.route("**/page.html", lambda r: r.fulfill(body=page_html, content_type="text/html"))
         page.route("**/i18n.js", lambda r: r.fulfill(path=ROOT / "i18n.js", content_type="text/javascript"))
         page.route("**/stats.js", lambda r: r.fulfill(path=ROOT / "stats.js", content_type="text/javascript"))
+        page.route(
+            "**/map/quality-layers.js",
+            lambda r: r.fulfill(path=ROOT / "map/quality-layers.js", content_type="text/javascript"),
+        )
         page.route("**/html.js", lambda r: r.fulfill(path=ROOT / "html.js", content_type="text/javascript"))
         page.route("**/lang.js", lambda r: r.fulfill(path=ROOT / "lang.js", content_type="text/javascript"))
         page.route("**/*.svg", lambda r: r.fulfill(body="", content_type="image/svg+xml"))

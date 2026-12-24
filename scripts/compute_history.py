@@ -17,7 +17,9 @@ from sidewalk_tags import (
     CATEGORY_PARTIAL,
     CATEGORY_SEPARATE,
     CATEGORY_YES,
+    documentation,
     normalize,
+    share_pct,
     stats_category,
 )
 
@@ -197,10 +199,15 @@ def _build_record(date_iso: str, h: _BrusselsStatsHandler) -> dict:
     road_km = sum(v for k, v in km_by_hw.items() if k in _ROAD_TYPES_SIDEWALK_EXPECTED)
     cyc_km = km_by_hw.get("cycleway", 0.0)
 
-    def _safe_div(num: float, den: float) -> float:
-        return round(num / den * 100, 2) if den > 0 else 0.0
-
-    sw_doc = h.n_road_sidewalk_separate + h.n_road_sidewalk_yes_or_both + h.n_road_sidewalk_no_explicit
+    sidewalks = documentation(
+        {
+            CATEGORY_SEPARATE: h.n_road_sidewalk_separate,
+            CATEGORY_YES: h.n_road_sidewalk_yes_or_both,
+            CATEGORY_NO: h.n_road_sidewalk_no_explicit,
+            CATEGORY_PARTIAL: h.n_road_sidewalk_partial,
+        },
+        h.n_road_ways,
+    )
 
     return {
         "date": date_iso,
@@ -240,12 +247,12 @@ def _build_record(date_iso: str, h: _BrusselsStatsHandler) -> dict:
             }
             for hw, b in h.road_sidewalk_by_type.items()
         },
-        "crossing_tagged_pct": _safe_div(h.n_footway_crossing, h.n_crossing_nodes),
-        "sidewalk_documented_pct": _safe_div(sw_doc, h.n_road_ways),
-        "sidewalk_separate_pct": _safe_div(h.n_road_sidewalk_separate, h.n_road_ways),
-        "footway_surface_pct": _safe_div(h.n_footway_with_surface, h.n_footway_ways),
-        "footway_smoothness_pct": _safe_div(h.n_footway_with_smoothness, h.n_footway_ways),
-        "tactile_paving_pct": _safe_div(h.n_crossing_with_tactile, h.n_crossing_nodes),
+        "crossing_tagged_pct": share_pct(h.n_footway_crossing, h.n_crossing_nodes),
+        "sidewalk_documented_pct": sidewalks["documented_pct"],
+        "sidewalk_separate_pct": share_pct(h.n_road_sidewalk_separate, h.n_road_ways),
+        "footway_surface_pct": share_pct(h.n_footway_with_surface, h.n_footway_ways),
+        "footway_smoothness_pct": share_pct(h.n_footway_with_smoothness, h.n_footway_ways),
+        "tactile_paving_pct": share_pct(h.n_crossing_with_tactile, h.n_crossing_nodes),
     }
 
 

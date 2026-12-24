@@ -1,18 +1,22 @@
 import { i18n } from "./i18n.js";
 import { store } from "./store.js";
 import { pedestrianSource } from "./basemap-styles.js";
+import { applyLayerFocus, focusZoom, parseLayerFocus } from "./focus.js";
 import { bindPopups } from "./interactions.js";
 import { PEDESTRIAN_LAYERS } from "./layers.js";
 import { buildLegend } from "./legend.js";
 import { handleNavClick } from "./navigation.js";
+import { TYPE_FILTERS } from "./type-filters.js";
 
 const PMTILES_URL = new URL(i18n.dataUrl("pedestrian.pmtiles"), window.location.href).href;
 const EDIT_MIN_ZOOM = 16;
+const START_ZOOM = 12;
 
 export function initMap(style) {
+  const focus = parseLayerFocus(window.location.search, TYPE_FILTERS);
   const map = new maplibregl.Map({
     container: "map", style,
-    center: [4.3517, 50.8503], zoom: 12,
+    center: [4.3517, 50.8503], zoom: focusZoom(focus, PEDESTRIAN_LAYERS, START_ZOOM),
     attributionControl: false,
     hash: true
   });
@@ -53,6 +57,7 @@ export function initMap(style) {
     });
     map.on("click", handleNavClick);
 
+    applyLayerFocus(map, focus, TYPE_FILTERS);
     buildLegend(map);
     bindPopups(map);
   });

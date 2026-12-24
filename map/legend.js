@@ -1,10 +1,7 @@
 import { i18n } from "./i18n.js";
 import { ELEVATOR_COLOR, ELEVATOR_LAYER_IDS, HIGHWAY_LAYERS } from "./layers.js";
-import {
-  ISLAND_TYPES, KERB_ISSUE_TYPES, MISSING_CROSSING_TYPES, SIDEWALK_STATUSES,
-  activeIslandTypes, activeKerbIssueTypes, activeMissingTypes, activeSidewalkStatuses,
-  updateIslandsFilter, updateKerbIssuesFilter, updateMissingCrossingsFilter, updateSidewalkFilter,
-} from "./type-filters.js";
+import { QUALITY_LAYERS } from "./quality-layers.js";
+import { TYPE_FILTERS } from "./type-filters.js";
 
 let policy = null;
 const registry = [];
@@ -93,7 +90,7 @@ export function buildLegend(map) {
     return item;
   };
 
-  const makeKerbTypeItem = ({ type, label, color }) => {
+  const makeTypeItem = ({ layerId, filter: { active, update }, type: { value, label, color } }) => {
     const item = document.createElement("div");
     item.className = "legend-item";
     item.setAttribute("role", "button");
@@ -109,26 +106,26 @@ export function buildLegend(map) {
     item.append(swatch, lbl);
 
     const updateState = () => {
-      const isActive = activeKerbIssueTypes.has(type);
+      const isActive = active.has(value);
       item.classList.toggle("hidden", !isActive);
       item.setAttribute("aria-pressed", isActive);
     };
     updateState();
 
     const toggle = () => {
-      if (activeKerbIssueTypes.has(type)) activeKerbIssueTypes.delete(type);
-      else activeKerbIssueTypes.add(type);
+      if (active.has(value)) active.delete(value);
+      else active.add(value);
       updateState();
-      setVisibilityIfLayer(map, "kerb-issues", activeKerbIssueTypes.size > 0);
-      updateKerbIssuesFilter();
+      setVisibilityIfLayer(map, layerId, active.size > 0);
+      update();
     };
     item.onclick = toggle;
     item.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } };
-    register(item, ["kerb-issues"]);
+    register(item, [layerId]);
     return item;
   };
 
-  const makeSubFilter = ({ items, activeSet, dataKey, updateFn, parentSub, layerId, parentItem }) => {
+  const makeSubFilter = ({ filter: { items, active, update }, parentSub, layerId, parentItem }) => {
     const header = document.createElement("div");
     header.className = "legend-sub-header";
     header.innerHTML = html`<span>${i18n.t("legend.filterByType")}</span>`;
@@ -142,29 +139,29 @@ export function buildLegend(map) {
     const refresh = () => {
       const shown = isLayerVisible();
       parentSub.querySelectorAll(".legend-sub-item").forEach(el => {
-        const on = shown && activeSet.has(el.dataset[dataKey]);
+        const on = shown && active.has(el.dataset.type);
         el.classList.toggle("hidden", !on);
         el.setAttribute("aria-pressed", on);
       });
-      resetBtn.textContent = shown && activeSet.size === items.length
+      resetBtn.textContent = shown && active.size === items.length
         ? i18n.t("legend.deselectAll") : i18n.t("legend.selectAll");
     };
 
     const apply = () => {
-      const visible = activeSet.size > 0;
+      const visible = active.size > 0;
       if (visible !== isLayerVisible()) {
         map.setLayoutProperty(layerId, "visibility", visible ? "visible" : "none");
         parentItem.sync();
       }
-      updateFn();
+      update();
       refresh();
     };
 
     resetBtn.onclick = (e) => {
       e.stopPropagation();
-      const allOn = isLayerVisible() && activeSet.size === items.length;
-      activeSet.clear();
-      if (!allOn) items.forEach(it => activeSet.add(it.value));
+      const allOn = isLayerVisible() && active.size === items.length;
+      active.clear();
+      if (!allOn) items.forEach(it => active.add(it.value));
       apply();
     };
     header.appendChild(resetBtn);
@@ -173,7 +170,7 @@ export function buildLegend(map) {
     items.forEach(it => {
       const item = document.createElement("div");
       item.className = "legend-sub-item";
-      item.dataset[dataKey] = it.value;
+      item.dataset.type = it.value;
       item.setAttribute("role", "button");
       item.setAttribute("tabindex", "0");
 
@@ -189,9 +186,9 @@ export function buildLegend(map) {
 
       const toggle = (e) => {
         e.stopPropagation();
-        if (!isLayerVisible()) activeSet.clear();
-        if (activeSet.has(it.value)) activeSet.delete(it.value);
-        else activeSet.add(it.value);
+        if (!isLayerVisible()) active.clear();
+        if (active.has(it.value)) active.delete(it.value);
+        else active.add(it.value);
         apply();
       };
       item.onclick = toggle;
@@ -203,22 +200,22 @@ export function buildLegend(map) {
     return { refresh };
   };
 
-  const addFilteredLayer = ({ layerId, label, color, color2, swatchType, items, activeSet, dataKey, updateFn }) => {
+  const addFilteredLayer = ({ layerId, label, color, color2, swatchType, filter }) => {
     const sub = document.createElement("div");
     sub.className = "legend-sub";
-    let filter = null;
+    let subFilter = null;
     const parentItem = makeItem({
       layerId, label, color, color2, swatchType,
       onToggle: (isVisible, byUser) => {
         if (isVisible && byUser) {
-          items.forEach(it => activeSet.add(it.value));
-          updateFn();
+          filter.items.forEach(it => filter.active.add(it.value));
+          filter.update();
         }
-        if (filter) filter.refresh();
+        if (subFilter) subFilter.refresh();
       }
     });
     legendEl.appendChild(parentItem);
-    filter = makeSubFilter({ items, activeSet, dataKey, updateFn, parentSub: sub, layerId, parentItem });
+    subFilter = makeSubFilter({ filter, parentSub: sub, layerId, parentItem });
     legendEl.appendChild(sub);
     register(sub, [layerId]);
   };
@@ -229,46 +226,16 @@ export function buildLegend(map) {
   legendEl.appendChild(makeItem({ layerId: "flow-road",      label: i18n.t("layer.flow.road"), color: "#fdba74", color2: "#450a0a" }));
 
   addSection(i18n.t("legend.section.quality"));
-  legendEl.appendChild(makeItem({ layerId: "sidewalk-gaps", label: i18n.t("layer.sidewalkGaps"), color: "#f59e0b", dashed: true }));
-  legendEl.appendChild(makeItem({ layerId: "footway-crossing-candidates", label: i18n.t("layer.crossingCandidates"), color: "#7f1d1d", dashed: true }));
-  legendEl.appendChild(makeItem({ layerId: "tactile-paving-issues", label: i18n.t("layer.tactilePaving"), color: "#a855f7", swatchType: "dot" }));
-
-  KERB_ISSUE_TYPES.forEach(t => {
-    legendEl.appendChild(makeKerbTypeItem({ type: t.value, label: t.label, color: t.color }));
-  });
-
-  addFilteredLayer({
-    layerId:   "missing-crossings",
-    label:     i18n.t("layer.missingCrossings"),
-    color:     "#f97316",
-    swatchType: "dot",
-    items:     MISSING_CROSSING_TYPES,
-    activeSet: activeMissingTypes,
-    dataKey:   "type",
-    updateFn:  updateMissingCrossingsFilter,
-  });
-
-  addFilteredLayer({
-    layerId:   "graph-islands",
-    label:     i18n.t("layer.islands"),
-    color:     "#db2777",
-    color2:    "#0d9488",
-    items:     ISLAND_TYPES,
-    activeSet: activeIslandTypes,
-    dataKey:   "islandType",
-    updateFn:  updateIslandsFilter,
-  });
-
-  addFilteredLayer({
-    layerId:   "sidewalk-roads",
-    label:     i18n.t("layer.sidewalkTags"),
-    color:     "#9ca3af",
-    color2:    "#15803d",
-    items:     SIDEWALK_STATUSES,
-    activeSet: activeSidewalkStatuses,
-    dataKey:   "status",
-    updateFn:  updateSidewalkFilter,
-  });
+  for (const { id: layerId, labelKey, color, color2, swatchType, dashed, separateItems } of QUALITY_LAYERS) {
+    const filter = TYPE_FILTERS[layerId];
+    if (separateItems) {
+      filter.items.forEach(type => legendEl.appendChild(makeTypeItem({ layerId, filter, type })));
+    } else if (filter) {
+      addFilteredLayer({ layerId, label: i18n.t(labelKey), color, color2, swatchType, filter });
+    } else {
+      legendEl.appendChild(makeItem({ layerId, label: i18n.t(labelKey), color, swatchType, dashed }));
+    }
+  }
 
   addSection(i18n.t("legend.section.network"));
   HIGHWAY_LAYERS.forEach(l => legendEl.appendChild(makeItem({ layerId: `highway-${l.id}`, label: l.label, color: l.color, dashed: l.dash })));

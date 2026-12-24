@@ -224,23 +224,52 @@
       "cyclewayNoFoot": "Piste cyclable (sans foot=yes)"
     },
     "sidewalk": {
-      "documented": "documenté",
+      "documented": "autres, deux côtés",
       "partial": "partiel",
       "unknown": "inconnu"
     },
-    "completeness": {
-      "title": "Complétude du réseau piéton",
-      "intro": "Moyenne des cinq indicateurs ci-dessous.",
-      "outOf100": "sur 100"
+    "defects": {
+      "title": "À corriger dans OSM",
+      "intro": "Manques et incohérences relevés dans les données OSM de la nuit, pas l'état des rues. Chaque ligne ouvre la carte sur sa couche ; vérifiez sur l'imagerie ou sur place avant de modifier, certains signalements sont des faux positifs.",
+      "show": "Voir sur la carte",
+      "group": {
+        "crossings": "Traversées",
+        "kerbs": "Bordures et bandes podotactiles",
+        "network": "Connexions du réseau",
+        "sidewalks": "Trottoirs"
+      },
+      "missingWay": "Way de traversée manquant",
+      "missingWayHint": "nœud highway=crossing sans way à travers la route",
+      "missingTag": "Tag footway=crossing absent",
+      "missingTagHint": "le way à travers la route existe, pas le tag",
+      "wrongTag": "Traversée taguée footway=sidewalk",
+      "wrongTagHint": "tag à corriger sur le way à travers la route",
+      "crossingCandidate": "Traversée possible sans footway=crossing",
+      "crossingCandidateHint": "chemin piéton qui relie deux trottoirs à travers une route",
+      "kerbMissing": "Bordure absente",
+      "kerbMissingHint": "extrémité de traversée sans nœud barrier=kerb",
+      "kerbUntagged": "Bordure sans tactile_paving",
+      "kerbUntaggedHint": "nœud barrier=kerb à compléter",
+      "tactilePaving": "Bande podotactile incohérente",
+      "tactilePavingHint": "la traversée et ses bordures se contredisent",
+      "unjoined": "Jonction manquante",
+      "unjoinedHint": "chemin qui s'arrête à 2 m ou moins du réseau",
+      "isolated": "Îlot isolé",
+      "isolatedHint": "chemins sans lien avec le reste du réseau",
+      "level": "Discontinuité de niveau",
+      "levelHint": "escalier dont le level ne correspond pas au way raccordé",
+      "oneSide": "Trottoir retrouvé d'un seul côté",
+      "oneSideHint": "{{km}} km de routes à vérifier"
+    },
+    "documentation": {
+      "title": "Trottoirs documentés dans OSM",
+      "count": "{{documented}} routes sur {{total}}",
+      "method": "Une route compte si ses deux côtés sont tagués separate, yes ou no."
     },
     "indicator": {
-      "sidewalkTags": {
-        "label": "Tags trottoir documentés",
-        "hint": "(separate + yes + deux côtés + ½ un seul côté)"
-      },
       "sidewalkSeparate": {
         "label": "Trottoirs cartographiés séparément",
-        "hint": "tous les trottoirs existants cartographiés en separate (forme idéale)"
+        "hint": "routes dont tous les trottoirs sont tagués separate"
       },
       "crossingsConnected": {
         "label": "Traversées connectées",
@@ -311,11 +340,11 @@
       "title": "Tags sidewalk",
       "segments": "Segments routiers",
       "documented": "Documentés",
-      "documentedSub": "separate + yes + deux côtés",
+      "documentedSub": "separate, yes ou no, des deux côtés",
       "partial": "Partiels",
       "untagged": "Sans tag",
-      "chartCount": "Segments par statut",
-      "chartKm": "km par statut",
+      "chartCount": "Segments par statut (15 m et plus)",
+      "chartKm": "km par statut (segments de 15 m et plus)",
       "segmentsAxis": "segments"
     },
     "spatial": {
@@ -396,7 +425,7 @@
     "quality": {
       "title": "Qualité de la cartographie piétonne",
       "swTitle": "Trottoirs : ratio des routes documentées",
-      "swSubtitle": "% de routes (résidentielles → primaires) avec un tag sidewalk explicite (separate, yes, both, no), et part restant non documentée.",
+      "swSubtitle": "% de routes (résidentielles → primaires) dont les deux côtés ont un tag sidewalk explicite (separate, yes, both, no), et part restante. Une route renseignée d'un seul côté compte comme non documentée.",
       "xingTitle": "Traversées : nœuds et ways",
       "xingSubtitle": "Une traversée est correctement cartographiée quand elle a à la fois un nœud highway=crossing et un way footway=crossing. L'écart entre les deux courbes donne le nombre de traversées à compléter.",
       "accTitle": "Accessibilité : tags annexes",
@@ -436,7 +465,7 @@
       "pedestrian": "Piéton",
       "roads": "Routes",
       "cycleway": "Pistes cyclables",
-      "documentedAnyTag": "Documenté (tout tag)",
+      "documented": "Documenté (separate, yes, no)",
       "notDocumented": "Non documenté",
       "crossingNodes": "Nœuds highway=crossing",
       "crossingWays": "Ways footway=crossing",

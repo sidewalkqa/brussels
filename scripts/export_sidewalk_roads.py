@@ -6,8 +6,9 @@ from collections import Counter
 import geopandas as gpd
 from pyproj import Transformer
 
+from analysis_boundary import touches_area
 from config import EDIT_CANDIDATE_HIGHWAYS, ROAD_TYPES_SIDEWALK_EXPECTED
-from sidewalk_tags import CATEGORY_SEPARATE, stats_category
+from sidewalk_tags import CATEGORY_SEPARATE, documentation, stats_category
 from tag_values import clean_tag, safe_int
 
 _ROAD_TYPES = ROAD_TYPES_SIDEWALK_EXPECTED - {"service"}
@@ -69,6 +70,7 @@ def write_edit_candidates(rows: list[dict], path: str = EDIT_CANDIDATES_FILE) ->
 
 def export_sidewalk_roads(
     raw_geojson_path: str = "sidewalk_roads_raw.geojson",
+    boundary=None,
 ) -> dict:
     print("Exporting sidewalk tag status on roads (QA layer)...")
     print(f"  Reading raw roads from: {raw_geojson_path}")
@@ -83,19 +85,24 @@ def export_sidewalk_roads(
 
     print(f"  Road ways after filtering: {len(gdf_proj)}")
 
+    in_region = touches_area(gdf_proj.geometry.extract_unique_points(), boundary)
+    categories: Counter[str | None] = Counter()
     rows: list[dict] = []
     length_by_status: dict[str, float] = {}
     n_separate_all_sides = 0
     separate_all_sides_m = 0.0
     street_documented: dict[str, bool] = {}
 
-    for _, row in gdf_proj.iterrows():
+    for (_, row), counted_in_region in zip(gdf_proj.iterrows(), in_region):
         sw = clean_tag(row.get("sidewalk"))
         sw_l = clean_tag(row.get("sidewalk:left"))
         sw_r = clean_tag(row.get("sidewalk:right"))
         sw_b = clean_tag(row.get("sidewalk:both"))
 
         status = _classify_edge_sidewalk(sw, sw_l, sw_r, sw_b)
+        category = stats_category(sw, sw_l, sw_r, sw_b)
+        if counted_in_region:
+            categories[category] += 1
 
         road_length = row.geometry.length
         short = road_length < _MIN_LENGTH
@@ -116,7 +123,6 @@ def export_sidewalk_roads(
 
         length_by_status[status] = length_by_status.get(status, 0.0) + road_length
 
-        category = stats_category(sw, sw_l, sw_r, sw_b)
         if category == CATEGORY_SEPARATE:
             n_separate_all_sides += 1
             separate_all_sides_m += road_length
@@ -161,6 +167,7 @@ def export_sidewalk_roads(
             "pct": round(n_separate_all_sides / total_ways * 100, 1) if total_ways > 0 else 0,
             "km": round(separate_all_sides_m / 1000, 2),
         },
+        "documentation": documentation(categories, categories.total()),
         "streets_total": len(street_documented),
         "streets_with_sidewalk_tags": sum(street_documented.values()),
     }

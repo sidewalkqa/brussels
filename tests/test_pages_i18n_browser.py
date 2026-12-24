@@ -13,7 +13,13 @@ from test_stats_json_contract import _BAD_TEXT, _CHART_STUB
 STATUSES = ("separate", "yes", "documented", "partial", "unknown")
 
 STATS = {
-    "graph": {"nodes": 120000, "edges": 150000},
+    "graph": {
+        "nodes": 120000,
+        "edges": 150000,
+        "components": {"islands_unjoined": 20, "islands_isolated": 253, "level_discontinuities": 0},
+    },
+    "footway_connectivity_candidates": {"flagged": 12},
+    "tactile_paving_issues": {"flagged": 583, "kerb_missing_points": 6948, "kerb_untagged_points": 1918},
     "network": {
         "total_km": 4321.5,
         "km_by_category": {"pedestrian": 2100.2, "road": 1800.4, "cycleway_foot_yes": 50.1, "cycleway_no_foot": 20.3},
@@ -75,6 +81,15 @@ STATS = {
         "km_by_status": dict(zip(STATUSES, (400.5, 300.2, 200.1, 150.3, 450.7))),
         "pct_by_status": dict(zip(STATUSES, (26.7, 20.0, 13.3, 10.0, 30.0))),
         "separate_all_sides": {"pct": 35.5},
+        "documentation": {
+            "total": 17000,
+            "documented": 8500,
+            "documented_pct": 50.0,
+            "partial": 850,
+            "partial_pct": 5.0,
+            "untagged": 7650,
+            "untagged_pct": 45.0,
+        },
     },
 }
 
@@ -192,7 +207,7 @@ def _chart_texts(charts):
     return texts
 
 
-PAGES_UNDER_TEST = {"stats.html": "Complétude", "evolution.html": "Période d'analyse"}
+PAGES_UNDER_TEST = {"stats.html": "Trottoirs documentés", "evolution.html": "Période d'analyse"}
 
 
 @pytest.mark.parametrize("page", PAGES_UNDER_TEST)
@@ -221,9 +236,95 @@ def test_stats_numbers_follow_the_page_locale(server, browser):
     en_text = _render(browser, server + "stats.html")[0]
     assert re.search(r"4\s321,5", fr_text)
     assert "4,321.5" in en_text
-    assert re.search(r"10,0\s%", fr_text)
-    assert "10.0%" in en_text
+    assert re.search(r"45,0\s%", fr_text)
+    assert "45.0%" in en_text
     assert "1 exclue (sidewalk=no documenté)" in fr_text
+
+
+def _stats_page(browser, server, stats):
+    page = browser.new_page()
+    page.route("**/chart.umd.js", lambda r: r.fulfill(body=_CHART_STUB, content_type="text/javascript"))
+    page.route("**/stats.json", lambda r: r.fulfill(body=json.dumps(stats), content_type="application/json"))
+    page.goto(server + "stats.html")
+    page.wait_for_function(WAIT_FOR_PAGE, timeout=10000)
+    return page
+
+
+def _defects(page):
+    return page.evaluate(
+        """() => Object.fromEntries([...document.querySelectorAll('.defect')].map((row) => [
+      row.dataset.target,
+      [Number(row.querySelector('.defect-count').textContent.replace(/\\D/g, '')), row.getAttribute('href')],
+    ]))"""
+    )
+
+
+def _linked(counts: dict[str, int]) -> dict[str, list]:
+    return {target: [count, f"./?layer={target}"] for target, count in counts.items()}
+
+
+def test_stats_page_opens_with_the_defects_and_links_each_one_to_its_layer(server, browser):
+    page = _stats_page(browser, server, STATS)
+    assert page.evaluate("document.querySelector('#main > .section').id") == "defects"
+    assert _defects(page) == {
+        **_linked(
+            {
+                "missing-crossings:missing_way": 300,
+                "missing-crossings:missing_tag": 200,
+                "missing-crossings:wrong_tag": 50,
+                "footway-crossing-candidates": 12,
+                "kerb-issues:kerb_missing": 6948,
+                "kerb-issues:kerb_untagged": 1918,
+                "tactile-paving-issues": 583,
+                "graph-islands:unjoined": 20,
+                "graph-islands:isolated": 253,
+                "sidewalk-gaps": 2000,
+            }
+        ),
+        "graph-islands:level": [0, None],
+    }
+    page.close()
+
+
+def test_every_defect_of_the_shared_config_has_a_count(server, browser):
+    page = _stats_page(browser, server, STATS)
+    configured = page.evaluate(
+        """async () => (await import(new URL('./map/quality-layers.js', location.href).href)).DEFECT_GROUPS
+      .flatMap(({ defects }) => defects.map(({ target }) => target))"""
+    )
+    assert list(_defects(page)) == configured
+    page.close()
+
+
+def test_stats_page_leaves_out_the_defects_missing_from_the_data(server, browser):
+    kept = {k: v for k, v in STATS.items() if k not in ("tactile_paving_issues", "footway_connectivity_candidates")}
+    page = _stats_page(browser, server, {**kept, "graph": {"nodes": 1, "edges": 1}})
+    assert set(_defects(page)) == {
+        "missing-crossings:missing_way",
+        "missing-crossings:missing_tag",
+        "missing-crossings:wrong_tag",
+        "sidewalk-gaps",
+    }
+    page.close()
+
+
+def test_stats_page_puts_the_documented_share_before_the_other_indicators(server, browser):
+    page = _stats_page(browser, server, STATS)
+    assert page.locator("#documentation .headline").inner_text() == "50.0%"
+    assert "8,500" in page.locator(".headline-count").inner_text()
+    assert "17,000" in page.locator(".headline-count").inner_text()
+    assert page.locator("#documentation .indicator").count() == 4
+    page.close()
+
+
+def test_stats_page_works_with_the_data_published_before_the_documentation_block(server, browser):
+    stats = json.loads(json.dumps(STATS))
+    del stats["sidewalk_roads"]["documentation"]
+    page = _stats_page(browser, server, stats)
+    assert page.locator(".headline").inner_text() == "—"
+    assert page.locator(".headline-count").count() == 0
+    assert page.locator(".indicator").count() == 4
+    page.close()
 
 
 def test_evolution_dates_and_plurals_follow_the_page_locale(server, browser):

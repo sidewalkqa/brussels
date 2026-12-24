@@ -224,23 +224,52 @@
       "cyclewayNoFoot": "Cycleway (no foot)"
     },
     "sidewalk": {
-      "documented": "documented",
+      "documented": "other, both sides",
       "partial": "partial",
       "unknown": "unknown"
     },
-    "completeness": {
-      "title": "Pedestrian network completeness",
-      "intro": "Average of the five indicators below.",
-      "outOf100": "out of 100"
+    "defects": {
+      "title": "To fix in OSM",
+      "intro": "Gaps and inconsistencies found in last night's OSM data, not the state of the streets. Each line opens the map on its layer; check on imagery or on site before editing, some reports are false positives.",
+      "show": "Show on the map",
+      "group": {
+        "crossings": "Crossings",
+        "kerbs": "Kerbs and tactile paving",
+        "network": "Network connections",
+        "sidewalks": "Sidewalks"
+      },
+      "missingWay": "Crossing way missing",
+      "missingWayHint": "highway=crossing node with no way across the road",
+      "missingTag": "footway=crossing tag missing",
+      "missingTagHint": "the way across the road exists, the tag does not",
+      "wrongTag": "Crossing tagged footway=sidewalk",
+      "wrongTagHint": "tag to correct on the way across the road",
+      "crossingCandidate": "Possible crossing without footway=crossing",
+      "crossingCandidateHint": "footpath linking two sidewalks across a road",
+      "kerbMissing": "Kerb missing",
+      "kerbMissingHint": "end of a crossing with no barrier=kerb node",
+      "kerbUntagged": "Kerb without tactile_paving",
+      "kerbUntaggedHint": "barrier=kerb node to complete",
+      "tactilePaving": "Inconsistent tactile paving",
+      "tactilePavingHint": "the crossing and its kerbs disagree",
+      "unjoined": "Missing junction",
+      "unjoinedHint": "path ending 2 m or less from the network",
+      "isolated": "Isolated island",
+      "isolatedHint": "paths with no link to the rest of the network",
+      "level": "Level discontinuity",
+      "levelHint": "steps whose level does not match the connected way",
+      "oneSide": "Sidewalk found on one side only",
+      "oneSideHint": "{{km}} km of roads to check"
+    },
+    "documentation": {
+      "title": "Sidewalks documented in OSM",
+      "count": "{{documented}} of {{total}} roads",
+      "method": "A road counts when both sides are tagged separate, yes or no."
     },
     "indicator": {
-      "sidewalkTags": {
-        "label": "Documented sidewalk tags",
-        "hint": "(separate + yes + documented + ½ partial)"
-      },
       "sidewalkSeparate": {
         "label": "Sidewalks mapped separately",
-        "hint": "all existing sidewalks mapped as separate (ideal form)"
+        "hint": "roads whose sidewalks are all tagged separate"
       },
       "crossingsConnected": {
         "label": "Connected crossings",
@@ -311,11 +340,11 @@
       "title": "Sidewalk tags",
       "segments": "Road segments",
       "documented": "Documented",
-      "documentedSub": "separate + yes + documented",
+      "documentedSub": "separate, yes or no, on both sides",
       "partial": "Partial",
       "untagged": "Untagged",
-      "chartCount": "Segments by status",
-      "chartKm": "km by status",
+      "chartCount": "Segments by status (15 m and longer)",
+      "chartKm": "km by status (segments of 15 m and longer)",
       "segmentsAxis": "segments"
     },
     "spatial": {
@@ -396,7 +425,7 @@
     "quality": {
       "title": "Pedestrian mapping quality",
       "swTitle": "Sidewalks: share of documented roads",
-      "swSubtitle": "% of roads (residential → primary) with an explicit sidewalk tag (separate, yes, both, no), and the share still undocumented.",
+      "swSubtitle": "% of roads (residential → primary) with an explicit sidewalk tag for both sides (separate, yes, both, no), and the remaining share. A road tagged on one side only counts as undocumented.",
       "xingTitle": "Crossings: nodes and ways",
       "xingSubtitle": "A crossing is correctly mapped when it has both a highway=crossing node and a footway=crossing way. The gap between the two curves is the number of crossings left to complete.",
       "accTitle": "Accessibility: additional tags",
@@ -436,7 +465,7 @@
       "pedestrian": "Pedestrian",
       "roads": "Roads",
       "cycleway": "Cycleway",
-      "documentedAnyTag": "Documented (any tag)",
+      "documented": "Documented (separate, yes, no)",
       "notDocumented": "Not documented",
       "crossingNodes": "highway=crossing nodes",
       "crossingWays": "footway=crossing ways",

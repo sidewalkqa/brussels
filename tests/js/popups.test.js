@@ -9,6 +9,7 @@ const en = i18nFor("en");
 const palette = {
   flowColors: { pedestrian: "#16a34a", road: "#ef4444" },
   sidewalkStatuses: [{ value: "separate", color: "#22c55e" }, { value: "partial", color: "#f5700b" }],
+  targetColor: target => `[${target}]`,
   highwayLayers: [{ id: "footway", color: "#22c55e" }, { id: "steps", color: "#166534" }],
   elevatorColor: "#4338ca",
   elevatorLayerIds: ["highway-elevator", "highway-elevator-line"],
@@ -100,7 +101,7 @@ test("missing crossing popup dispatches wrong_tag to its own formatter", () => {
   const html = clickFormat("missing-crossings")({ type: "wrong_tag", osm_id: 5, way_osm_id: 7, footway_value: "sidewalk", name: "Rue A" });
   assert.match(html, /Traversée taguée footway=sidewalk/);
   assert.match(html, /load_object\?objects=n5,w7/);
-  assert.equal(html, String(P.formatWrongTagCrossing({ type: "wrong_tag", osm_id: 5, way_osm_id: 7, footway_value: "sidewalk", name: "Rue A" }, fr)));
+  assert.equal(html, String(P.formatWrongTagCrossing({ type: "wrong_tag", osm_id: 5, way_osm_id: 7, footway_value: "sidewalk", name: "Rue A" }, fr, "[missing-crossings:wrong_tag]")));
 });
 
 test("nearest footway=crossing distance is shown for missing tags only", () => {

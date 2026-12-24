@@ -114,7 +114,7 @@ def main() -> None:
         )
 
     with step("export_sidewalk_roads"):
-        sidewalk_road_stats = export_sidewalk_roads("sidewalk_roads_raw.geojson")
+        sidewalk_road_stats = export_sidewalk_roads("sidewalk_roads_raw.geojson", boundary=boundary)
 
     with step("detect_missing_crossings"):
         missing_crossing_stats = detect_missing_crossings(

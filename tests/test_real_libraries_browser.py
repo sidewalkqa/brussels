@@ -98,9 +98,19 @@ def open_page(browser, site, path):
     return page, problems
 
 
+def map_ready(page):
+    ready = page.evaluate("""async () => {
+      const { store } = await import('./map/store.js');
+      const limit = Date.now() + 30000;
+      while (!store.mapReady && Date.now() < limit) await new Promise((next) => setTimeout(next, 50));
+      return store.mapReady;
+    }""")
+    assert ready is True
+
+
 def test_the_public_map_runs_on_the_pinned_maplibre_and_draws_through_its_worker(browser, site):
     page, problems = open_page(browser, site, "index.html")
-    page.wait_for_function("async () => (await import('./map/store.js')).store.mapReady === true", timeout=30000)
+    map_ready(page)
     assert page.evaluate("maplibregl.getVersion()") == pinned("maplibre-gl")
     page.wait_for_function(
         """async () => {
@@ -126,6 +136,80 @@ def test_the_public_map_runs_on_the_pinned_maplibre_and_draws_through_its_worker
     assert drawn["source"] > 0
     assert drawn["rendered"] > 0
     assert page.evaluate("window.__mapErrors") == []
+    assert problems == []
+    page.close()
+
+
+READ_FOCUS = """async () => {
+  const m = (await import('./map/store.js')).store.map;
+  const { TYPE_FILTERS } = await import('./map/type-filters.js');
+  const { FOCUS_LAYERS, UNFOCUSED_LAYERS } = await import('./map/focus.js');
+  const shown = [...FOCUS_LAYERS, ...UNFOCUSED_LAYERS].filter((id) => m.getLayoutProperty(id, 'visibility') !== 'none');
+  const id = shown[0];
+  const palette = m.getPaintProperty(id, `${m.getLayer(id).type}-color`);
+  const types = TYPE_FILTERS[id] ? [...TYPE_FILTERS[id].active] : [];
+  const pressed = [...document.querySelectorAll('#legend-content [aria-pressed="true"] :is(.legend-label, .legend-sub-label)')]
+    .map((el) => el.textContent);
+  return {
+    shown,
+    types,
+    filter: m.getFilter(id) || null,
+    zoom: m.getZoom(),
+    minzoom: m.getLayer(id).minzoom,
+    color: Array.isArray(palette) ? palette[palette.indexOf(types[0]) + 1] : palette,
+    pressed,
+  };
+}"""
+
+
+def test_every_defect_of_the_stats_page_opens_the_map_on_its_layer_alone(browser, site):
+    page, problems = open_page(browser, site, "stats.html")
+    page.wait_for_selector("a.defect")
+    links = page.evaluate(
+        """() => [...document.querySelectorAll('a.defect')].map((a) => ({
+      url: a.href,
+      target: a.dataset.target,
+      dot: a.querySelector('.defect-dot').getAttribute('style').split(':')[1],
+    }))"""
+    )
+    assert len(links) == 10
+    assert problems == []
+    page.close()
+    for link in links:
+        layer, _, wanted = link["target"].partition(":")
+        page, problems = open_page(browser, site, link["url"].removeprefix(site))
+        map_ready(page)
+        state = page.evaluate(READ_FOCUS)
+        assert state["shown"] == [layer], link
+        assert state["types"] == ([wanted] if wanted else []), link
+        if wanted:
+            assert state["filter"] == ["in", ["get", "type"], ["literal", [wanted]]], link
+        assert state["zoom"] >= state["minzoom"], link
+        assert state["color"] == link["dot"], link
+        assert len(state["pressed"]) == (2 if wanted and layer != "kerb-issues" else 1), (link, state["pressed"])
+        assert page.evaluate("window.__mapErrors") == []
+        assert problems == []
+        page.close()
+
+
+def test_a_shared_position_wins_over_the_start_zoom_and_the_layer_stays_in_the_address(browser, site):
+    page, problems = open_page(browser, site, "index.html?layer=kerb-issues:kerb_missing#11/50.85/4.35")
+    map_ready(page)
+    assert page.evaluate(READ_FOCUS)["zoom"] == 11
+    page.evaluate("async () => (await import('./map/store.js')).store.map.jumpTo({ zoom: 15 })")
+    page.wait_for_function("() => location.hash.startsWith('#15/')", timeout=5000)
+    assert urlparse(page.url).query == "layer=kerb-issues:kerb_missing"
+    assert problems == []
+    page.close()
+
+
+@pytest.mark.parametrize("path", ["index.html", "index.html?layer=nope"])
+def test_the_map_opens_on_the_flows_without_a_known_layer(browser, site, path):
+    page, problems = open_page(browser, site, path)
+    map_ready(page)
+    state = page.evaluate(READ_FOCUS)
+    assert state["shown"] == ["flow-ped", "flow-cycleway", "flow-road"]
+    assert state["zoom"] == 12
     assert problems == []
     page.close()
 

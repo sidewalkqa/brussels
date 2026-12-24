@@ -608,7 +608,7 @@ function renderCharts(data, labels, zoomed = false) {
     data: {
       labels,
       datasets: [
-        { label: i18n.t('evolution.series.documentedAnyTag'), data: series('sidewalk_documented_pct'), borderColor: C.cyan,  backgroundColor: C.cyan  + '22', fill: false, ...pointStyles(data, C.cyan) },
+        { label: i18n.t('evolution.series.documented'), data: series('sidewalk_documented_pct'), borderColor: C.cyan,  backgroundColor: C.cyan  + '22', fill: false, ...pointStyles(data, C.cyan) },
         { label: 'Sidewalk:both=separate', data: series('sidewalk_separate_pct'), borderColor: C.green, backgroundColor: C.green + '22', fill: false, ...pointStyles(data, C.green) },
         { label: i18n.t('evolution.series.notDocumented'), data: notDocumented, borderColor: C.grayLine, backgroundColor: C.grayLine + '22', borderDash: [4, 3], fill: false, ...pointStyles(data, C.grayLine) },
       ],

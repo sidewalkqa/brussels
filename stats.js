@@ -1,3 +1,5 @@
+import { DEFECT_GROUPS, targetColor } from "./map/quality-layers.js";
+
 const i18n = I18N.fromDocument();
 Chart.defaults.color = '#6b7077';
 Chart.defaults.borderColor = '#d4d6d9';
@@ -73,195 +75,215 @@ fetch(i18n.dataUrl('stats.json'))
   .catch(e => { document.getElementById('loading').textContent = i18n.t('common.error', { message: String(e) }); });
 
 
-function computeCompleteness(s) {
+function share(part, total) {
+  return total > 0 ? clamp(part / total * 100, 0, 100) : null;
+}
+
+function indicators(s) {
   const swRoad = s.sidewalk_roads || {};
-  const swPct  = swRoad.pct_by_status || {};
   const gaps   = s.sidewalk_gaps || {};
   const mc     = s.missing_crossings || {};
 
-  const sidewalkDocPct = clamp(
-    (swPct.separate || 0) + (swPct.yes || 0) + (swPct.documented || 0) + (swPct.partial || 0) * 0.5,
-    0, 100,
-  );
-
-  const sidewalkSepPct = clamp((swRoad.separate_all_sides || {}).pct || 0, 0, 100);
-
-  const nNodes = mc.crossing_nodes_found || 0;
-  const nMissingWay = mc.missing_crossing_way || 0;
-  const crossingConnPct = nNodes > 0
-    ? clamp((1 - nMissingWay / nNodes) * 100, 0, 100)
-    : 100;
-
-  const nMissingTag = mc.missing_crossing_tag || 0;
-  const nWrongTag = mc.wrong_crossing_tag || 0;
-  const crossingTagPct = nNodes > 0
-    ? clamp((1 - (nMissingWay + nMissingTag + nWrongTag) / nNodes) * 100, 0, 100)
-    : 100;
-
+  const nodes = mc.crossing_nodes_found || 0;
+  const connected = nodes - (mc.missing_crossing_way || 0);
+  const tagged = connected - (mc.missing_crossing_tag || 0) - (mc.wrong_crossing_tag || 0);
   const bothKm = gaps.both_length_km || 0;
   const gapKm  = gaps.gap_length_km || 0;
-  const continuityPct = (bothKm + gapKm) > 0
-    ? clamp(bothKm / (bothKm + gapKm) * 100, 0, 100)
-    : 0;
 
-  const global = (sidewalkDocPct + sidewalkSepPct + crossingConnPct + crossingTagPct + continuityPct) / 5;
+  return [
+    { labelKey: 'stats.indicator.crossingsConnected.label', hintKey: 'stats.indicator.crossingsConnected.hint', pct: share(connected, nodes) },
+    { labelKey: 'stats.indicator.crossingsTagged.label',    hintKey: 'stats.indicator.crossingsTagged.hint',    pct: share(tagged, nodes) },
+    { labelKey: 'stats.indicator.sidewalkSeparate.label',   hintKey: 'stats.indicator.sidewalkSeparate.hint',   pct: (swRoad.separate_all_sides || {}).pct },
+    { labelKey: 'stats.indicator.continuity.label',         hintKey: 'stats.indicator.continuity.hint',         pct: share(bothKm, bothKm + gapKm) },
+  ].filter(({ pct }) => pct != null);
+}
 
+function defectCounts(s) {
+  const mc = s.missing_crossings || {};
+  const fc = s.footway_connectivity_candidates || {};
+  const gaps = s.sidewalk_gaps || {};
+  const tp = s.tactile_paving_issues || {};
+  const graph = s.graph || {};
+  const islands = graph.components || {};
   return {
-    global: Math.round(global * 10) / 10,
-    subs: [
-      { labelKey: 'stats.indicator.sidewalkTags.label',       hintKey: 'stats.indicator.sidewalkTags.hint',       pct: sidewalkDocPct },
-      { labelKey: 'stats.indicator.sidewalkSeparate.label',   hintKey: 'stats.indicator.sidewalkSeparate.hint',   pct: sidewalkSepPct },
-      { labelKey: 'stats.indicator.crossingsConnected.label', hintKey: 'stats.indicator.crossingsConnected.hint', pct: crossingConnPct },
-      { labelKey: 'stats.indicator.crossingsTagged.label',    hintKey: 'stats.indicator.crossingsTagged.hint',    pct: crossingTagPct },
-      { labelKey: 'stats.indicator.continuity.label',         hintKey: 'stats.indicator.continuity.hint',         pct: continuityPct },
-    ],
+    'missing-crossings:missing_way': mc.missing_crossing_way,
+    'missing-crossings:missing_tag': mc.missing_crossing_tag,
+    'missing-crossings:wrong_tag': mc.wrong_crossing_tag,
+    'footway-crossing-candidates': fc.flagged,
+    'kerb-issues:kerb_missing': tp.kerb_missing_points,
+    'kerb-issues:kerb_untagged': tp.kerb_untagged_points,
+    'tactile-paving-issues': tp.flagged,
+    'graph-islands:unjoined': islands.islands_unjoined,
+    'graph-islands:isolated': islands.islands_isolated,
+    'graph-islands:level': islands.level_discontinuities,
+    'sidewalk-gaps': gaps.one_side_gap,
   };
+}
+
+function defectRow({ target, labelKey, hintKey }, count, hintValues) {
+  const content = html`
+    <span class="defect-dot" style="background:${targetColor(target)}"></span>
+    <span class="defect-text"><span class="defect-label">${i18n.t(labelKey)}</span><span class="defect-hint">${i18n.t(hintKey, hintValues)}</span></span>
+    <span class="defect-count">${fmt(count)}</span>`;
+  // Un compte à 0 reste affiché sans lien : rien à voir sur la carte. Un compte absent (null) est retiré par defectsSection.
+  if (!(count > 0)) return html`<li><div class="defect" data-target="${target}">${content}</div></li>`;
+  return html`<li><a class="defect" data-target="${target}" href="./?layer=${target}" title="${i18n.t('stats.defects.show')}">${content}<span class="defect-go" aria-hidden="true">→</span></a></li>`;
+}
+
+function defectsSection(s) {
+  const gaps = s.sidewalk_gaps || {};
+  const counts = defectCounts(s);
+  const hintValues = { km: fkm(gaps.gap_length_km) };
+  const groups = DEFECT_GROUPS
+    .map(({ titleKey, defects }) => ({ titleKey, defects: defects.filter(({ target }) => counts[target] != null) }))
+    .filter(({ defects }) => defects.length > 0);
+  return groups.length > 0 && html`
+    <div class="section" id="defects">
+      <div class="section-title">${i18n.t('stats.defects.title')}</div>
+      <div class="section-intro">${i18n.t('stats.defects.intro')}</div>
+      <div class="defects">
+        ${groups.map(({ titleKey, defects }) => html`
+        <div class="defect-group">
+          <h3>${i18n.t(titleKey)}</h3>
+          <ul>${defects.map(defect => defectRow(defect, counts[defect.target], hintValues))}</ul>
+        </div>`)}
+      </div>
+    </div>`;
 }
 
 function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
 
-function barClass(pct) {
-  if (pct >= 75) return 'good';
-  if (pct >= 50) return '';
-  if (pct >= 25) return 'warn';
-  return 'bad';
-}
-
-
-function render(s) {
-  const el = document.getElementById('main');
-  el.innerHTML = '';
-
-  const net = s.network || {};
-  const graph = s.graph || {};
+function documentationSection(s) {
   const swRoad = s.sidewalk_roads || {};
-  const gaps = s.sidewalk_gaps || {};
-  const routing = s.routing || {};
-  const od = s.od_sampling || {};
-  const mc = s.missing_crossings || {};
-  const catD = net.km_by_category || {};
-
-  const comp = computeCompleteness(s);
-  const r = 60, circ = 2 * Math.PI * r;
-  const filled = (comp.global / 100) * circ;
-  el.innerHTML += html`
-    <div class="section">
-      <div class="section-title">${i18n.t('stats.completeness.title')}</div>
-      <div class="section-intro">${i18n.t('stats.completeness.intro')}</div>
-      <div class="completeness">
-        <div class="gauge">
-          <svg viewBox="0 0 140 140">
-            <circle class="gauge-bg" cx="70" cy="70" r="${r}"></circle>
-            <circle class="gauge-fg" cx="70" cy="70" r="${r}"
-                    stroke-dasharray="${filled} ${circ}"></circle>
-          </svg>
-          <div class="gauge-num">
-            <div class="v">${fdec(comp.global, ONE_DECIMAL)}</div>
-            <div class="u">${i18n.t('stats.completeness.outOf100')}</div>
-          </div>
+  const doc = swRoad.documentation || {};
+  return html`
+    <div class="section" id="documentation">
+      <div class="section-title">${i18n.t('stats.documentation.title')}</div>
+      <div class="documentation">
+        <div>
+          <div class="headline">${fpct(doc.documented_pct)}</div>
+          ${doc.total > 0 && html`<div class="headline-count">${i18n.t('stats.documentation.count', { documented: fmt(doc.documented), total: fmt(doc.total) })}</div>`}
+          <div class="headline-method">${i18n.t('stats.documentation.method')}</div>
         </div>
-        <div class="sub-scores" id="sub-scores"></div>
-      </div>
-    </div>`;
-
-  if (mc.crossing_nodes_found != null) {
-    const total = mc.crossing_nodes_found || 0;
-    const taggedOk = total - (mc.missing_crossing_way || 0) - (mc.missing_crossing_tag || 0) - (mc.wrong_crossing_tag || 0);
-    el.innerHTML += html`
-      <div class="section">
-        <div class="section-title">${i18n.t('stats.crossings.title')}</div>
-        <div class="section-intro">${i18n.t('stats.crossings.intro')}</div>
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossings.nodes')}</div>
-            <div class="kpi-val">${fmt(total)}</div>
-            <div class="kpi-sub">${i18n.t('stats.crossings.nodesSub')}</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossings.ok')}</div>
-            <div class="kpi-val">${fmt(taggedOk)}</div>
-            <div class="kpi-sub">${fpct(total > 0 ? taggedOk / total * 100 : 0)}</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossings.missingWay')}</div>
-            <div class="kpi-val" style="color:#f97316">${fmt(mc.missing_crossing_way || 0)}</div>
-            <div class="kpi-sub">${i18n.t('stats.crossings.missingWaySub')}</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossings.missingTag')}</div>
-            <div class="kpi-val" style="color:#eab308">${fmt(mc.missing_crossing_tag || 0)}</div>
-            <div class="kpi-sub">${i18n.t('stats.crossings.missingTagSub')}</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossings.wrongTag')}</div>
-            <div class="kpi-val" style="color:#dc2626">${fmt(mc.wrong_crossing_tag || 0)}</div>
-            <div class="kpi-sub">${i18n.t('stats.crossings.wrongTagSub')}</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossings.continuous')}</div>
-            <div class="kpi-val">${fmt(mc.crossing_continuous || 0)}</div>
-            <div class="kpi-sub">crossing:continuous=yes</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossings.excluded')}</div>
-            <div class="kpi-val"><span class="small">${fmt(mc.on_excluded_way || 0)}</span></div>
-            <div class="kpi-sub">service / cycleway / track</div>
-          </div>
-        </div>
-        <div class="charts">
-          <div class="chart-card">
-            <h3>${i18n.t('stats.crossings.chart')}</h3>
-            <div class="chart-wrap"><canvas id="c-mc"></canvas></div>
-          </div>
-        </div>
-      </div>`;
-  }
-
-  const ct = s.crossing_tags || {};
-  if (ct.nodes != null) {
-    const ctStatus = ct.status || {};
-    el.innerHTML += html`
-      <div class="section">
-        <div class="section-title">${i18n.t('stats.crossingTags.title')}</div>
-        <div class="section-intro">${i18n.t('stats.crossingTags.intro')}</div>
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossingTags.nodes')}</div>
-            <div class="kpi-val">${fmt(ct.nodes)}</div>
-            <div class="kpi-sub">highway=crossing</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossingTags.complete')}</div>
-            <div class="kpi-val">${fpct(ct.complete_pct)}</div>
-            <div class="kpi-sub">${i18n.t('stats.crossingTags.ofNodes', { tagged: fmt(ctStatus.complete), total: fmt(ct.nodes) })}</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossingTags.withTag', { tag: 'crossing:markings=*' })}</div>
-            <div class="kpi-val">${fpct(ct.with_markings_pct)}</div>
-            <div class="kpi-sub">${i18n.t('stats.crossingTags.ofNodes', { tagged: fmt(ct.with_markings), total: fmt(ct.nodes) })}</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossingTags.withTag', { tag: 'crossing:signals=*' })}</div>
-            <div class="kpi-val">${fpct(ct.with_signals_pct)}</div>
-            <div class="kpi-sub">${i18n.t('stats.crossingTags.ofNodes', { tagged: fmt(ct.with_signals), total: fmt(ct.nodes) })}</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-label">${i18n.t('stats.crossingTags.toComplete')}</div>
-            <div class="kpi-val">${fmt((ctStatus.legacy || 0) + (ctStatus.partial || 0) + (ctStatus.missing || 0))}</div>
-            <div class="kpi-sub">${i18n.t('stats.crossingTags.toCompleteSub')}</div>
-          </div>
-        </div>
-        <div class="charts">
-          ${XING_CHARTS.map(t => html`
-          <div class="chart-card">
-            <h3>${t.title()}</h3>
-            <div class="chart-wrap"><canvas id="c-xing-${t.key}"></canvas></div>
+        <div class="indicators">
+          ${indicators(s).map(({ labelKey, hintKey, pct }) => html`
+          <div class="indicator">
+            <div class="row-top">
+              <span class="label">${i18n.t(labelKey)} <span class="hint">${i18n.t(hintKey)}</span></span>
+              <span class="v">${fpct(pct)}</span>
+            </div>
+            <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
           </div>`)}
         </div>
-      </div>`;
-  }
+      </div>
+    </div>`;
+}
 
-  el.innerHTML += html`
+function crossingsSection(s) {
+  const mc = s.missing_crossings || {};
+  if (mc.crossing_nodes_found == null) return null;
+  const total = mc.crossing_nodes_found;
+  const taggedOk = total - (mc.missing_crossing_way || 0) - (mc.missing_crossing_tag || 0) - (mc.wrong_crossing_tag || 0);
+  return html`
+    <div class="section">
+      <div class="section-title">${i18n.t('stats.crossings.title')}</div>
+      <div class="section-intro">${i18n.t('stats.crossings.intro')}</div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossings.nodes')}</div>
+          <div class="kpi-val">${fmt(total)}</div>
+          <div class="kpi-sub">${i18n.t('stats.crossings.nodesSub')}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossings.ok')}</div>
+          <div class="kpi-val">${fmt(taggedOk)}</div>
+          <div class="kpi-sub">${fpct(total > 0 ? taggedOk / total * 100 : 0)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossings.missingWay')}</div>
+          <div class="kpi-val" style="color:${targetColor('missing-crossings:missing_way')}">${fmt(mc.missing_crossing_way || 0)}</div>
+          <div class="kpi-sub">${i18n.t('stats.crossings.missingWaySub')}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossings.missingTag')}</div>
+          <div class="kpi-val" style="color:${targetColor('missing-crossings:missing_tag')}">${fmt(mc.missing_crossing_tag || 0)}</div>
+          <div class="kpi-sub">${i18n.t('stats.crossings.missingTagSub')}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossings.wrongTag')}</div>
+          <div class="kpi-val" style="color:${targetColor('missing-crossings:wrong_tag')}">${fmt(mc.wrong_crossing_tag || 0)}</div>
+          <div class="kpi-sub">${i18n.t('stats.crossings.wrongTagSub')}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossings.continuous')}</div>
+          <div class="kpi-val">${fmt(mc.crossing_continuous || 0)}</div>
+          <div class="kpi-sub">crossing:continuous=yes</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossings.excluded')}</div>
+          <div class="kpi-val"><span class="small">${fmt(mc.on_excluded_way || 0)}</span></div>
+          <div class="kpi-sub">service / cycleway / track</div>
+        </div>
+      </div>
+      <div class="charts">
+        <div class="chart-card">
+          <h3>${i18n.t('stats.crossings.chart')}</h3>
+          <div class="chart-wrap"><canvas id="c-mc"></canvas></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function crossingTagsSection(s) {
+  const ct = s.crossing_tags || {};
+  if (ct.nodes == null) return null;
+  const ctStatus = ct.status || {};
+  return html`
+    <div class="section">
+      <div class="section-title">${i18n.t('stats.crossingTags.title')}</div>
+      <div class="section-intro">${i18n.t('stats.crossingTags.intro')}</div>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossingTags.nodes')}</div>
+          <div class="kpi-val">${fmt(ct.nodes)}</div>
+          <div class="kpi-sub">highway=crossing</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossingTags.complete')}</div>
+          <div class="kpi-val">${fpct(ct.complete_pct)}</div>
+          <div class="kpi-sub">${i18n.t('stats.crossingTags.ofNodes', { tagged: fmt(ctStatus.complete), total: fmt(ct.nodes) })}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossingTags.withTag', { tag: 'crossing:markings=*' })}</div>
+          <div class="kpi-val">${fpct(ct.with_markings_pct)}</div>
+          <div class="kpi-sub">${i18n.t('stats.crossingTags.ofNodes', { tagged: fmt(ct.with_markings), total: fmt(ct.nodes) })}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossingTags.withTag', { tag: 'crossing:signals=*' })}</div>
+          <div class="kpi-val">${fpct(ct.with_signals_pct)}</div>
+          <div class="kpi-sub">${i18n.t('stats.crossingTags.ofNodes', { tagged: fmt(ct.with_signals), total: fmt(ct.nodes) })}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossingTags.toComplete')}</div>
+          <div class="kpi-val">${fmt((ctStatus.legacy || 0) + (ctStatus.partial || 0) + (ctStatus.missing || 0))}</div>
+          <div class="kpi-sub">${i18n.t('stats.crossingTags.toCompleteSub')}</div>
+        </div>
+      </div>
+      <div class="charts">
+        ${XING_CHARTS.map(t => html`
+        <div class="chart-card">
+          <h3>${t.title()}</h3>
+          <div class="chart-wrap"><canvas id="c-xing-${t.key}"></canvas></div>
+        </div>`)}
+      </div>
+    </div>`;
+}
+
+function networkSection(s) {
+  const net = s.network || {};
+  const graph = s.graph || {};
+  const catD = net.km_by_category || {};
+  return html`
     <div class="section">
       <div class="section-title">${i18n.t('stats.network.title')}</div>
       <div class="kpi-grid">
@@ -307,30 +329,31 @@ function render(s) {
         </div>
       </div>
     </div>`;
+}
 
-  const pctS = swRoad.pct_by_status || {};
-  const docPct = (pctS.separate || 0) + (pctS.yes || 0) + (pctS.documented || 0);
-
-  el.innerHTML += html`
+function sidewalkTagsSection(s) {
+  const swRoad = s.sidewalk_roads || {};
+  const doc = swRoad.documentation || {};
+  return html`
     <div class="section">
       <div class="section-title">${i18n.t('stats.sidewalkTags.title')}</div>
       <div class="kpi-grid">
         <div class="kpi">
           <div class="kpi-label">${i18n.t('stats.sidewalkTags.segments')}</div>
-          <div class="kpi-val">${fmt(swRoad.total_road_ways)}</div>
+          <div class="kpi-val">${fmt(doc.total)}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">${i18n.t('stats.sidewalkTags.documented')}</div>
-          <div class="kpi-val">${fpct(docPct)}</div>
+          <div class="kpi-val">${fpct(doc.documented_pct)}</div>
           <div class="kpi-sub">${i18n.t('stats.sidewalkTags.documentedSub')}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">${i18n.t('stats.sidewalkTags.partial')}</div>
-          <div class="kpi-val">${fpct(pctS.partial)}</div>
+          <div class="kpi-val">${fpct(doc.partial_pct)}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">${i18n.t('stats.sidewalkTags.untagged')}</div>
-          <div class="kpi-val">${fpct(pctS.unknown)}</div>
+          <div class="kpi-val">${fpct(doc.untagged_pct)}</div>
         </div>
       </div>
       <div class="charts">
@@ -344,8 +367,11 @@ function render(s) {
         </div>
       </div>
     </div>`;
+}
 
-  el.innerHTML += html`
+function spatialSection(s) {
+  const gaps = s.sidewalk_gaps || {};
+  return html`
     <div class="section">
       <div class="section-title">${i18n.t('stats.spatial.title')}</div>
       <div class="kpi-grid">
@@ -381,8 +407,12 @@ function render(s) {
         </div>
       </div>
     </div>`;
+}
 
-  el.innerHTML += html`
+function simulationSection(s) {
+  const routing = s.routing || {};
+  const od = s.od_sampling || {};
+  return html`
     <div class="section">
       <div class="section-title">${i18n.t('stats.simulation.title')}</div>
       <div class="kpi-grid">
@@ -404,20 +434,19 @@ function render(s) {
         </div>
       </div>
     </div>`;
+}
 
-  const subEl = document.getElementById('sub-scores');
-  for (const sub of comp.subs) {
-    subEl.insertAdjacentHTML('beforeend', html`
-      <div class="sub-score">
-        <div class="row-top">
-          <span class="label">${i18n.t(sub.labelKey)} <span style="color:#aaa;font-weight:400">${i18n.t(sub.hintKey)}</span></span>
-          <span class="v">${fpct(sub.pct)}</span>
-        </div>
-        <div class="bar"><div class="bar-fill ${barClass(sub.pct)}" style="width:${sub.pct}%"></div></div>
-      </div>
-    `);
-  }
-
+function render(s) {
+  document.getElementById('main').innerHTML = html`${[
+    defectsSection(s),
+    documentationSection(s),
+    crossingsSection(s),
+    crossingTagsSection(s),
+    networkSection(s),
+    sidewalkTagsSection(s),
+    spatialSection(s),
+    simulationSection(s),
+  ]}`;
   requestAnimationFrame(() => renderCharts(s));
 }
 
@@ -451,7 +480,7 @@ function renderCharts(s) {
           labels: [i18n.t('stats.crossings.ok'), i18n.t('stats.crossings.missingWay'), i18n.t('stats.crossings.missingTag'), i18n.t('stats.crossings.wrongTag')],
           datasets: [{
             data: [tagOk, mc.missing_crossing_way || 0, mc.missing_crossing_tag || 0, mc.wrong_crossing_tag || 0],
-            backgroundColor: [C.green, '#f97316', C.yellow, '#dc2626'],
+            backgroundColor: [C.green, ...['missing_way', 'missing_tag', 'wrong_tag'].map(type => targetColor(`missing-crossings:${type}`))],
             borderWidth: 0,
           }],
         },
