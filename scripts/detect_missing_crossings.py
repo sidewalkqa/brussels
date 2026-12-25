@@ -205,6 +205,7 @@ _STAT_KEYS = (
     "crossing_nodes_found",
     "no_eligible_road",
     "on_excluded_way",
+    "crossing_connected",
     "crossing_continuous",
     "crossing_fully_mapped",
     "connected_pedestrian_only",
@@ -297,6 +298,7 @@ def detect_missing_crossings(
     rows: list[dict] = []
     n_no_road = 0
     n_excluded = 0
+    n_connected = 0
     n_continuous = 0
     n_fully_ok = 0
     n_pedestrian_only = 0
@@ -334,6 +336,7 @@ def detect_missing_crossings(
             if not continuous and best_dist <= CROSSING_WRONG_TAG_SNAP_M:
                 wrong = _find_wrong_tag_way(node_pt, wt_tree, wt_geoms, wt_ids, wt_values)
             if wrong is not None:
+                n_connected += 1
                 n_wrong_tag += 1
                 rows.append(
                     _flag_row(
@@ -357,6 +360,7 @@ def detect_missing_crossings(
                 node_pt.buffer(CROSSING_WAY_SEARCH_RADIUS_M), cw_tree, cw_geoms
             )
             if tier1:
+                n_connected += 1
                 n_fully_ok += 1
                 continue
 
@@ -370,10 +374,12 @@ def detect_missing_crossings(
             crossing_type = "missing_tag" if tier2 else "missing_way"
 
             if crossing_type == "missing_tag" and not connected_footway:
+                n_connected += 1
                 n_pedestrian_only += 1
                 continue
 
             if crossing_type == "missing_tag" and bool(node_row.get("continuous")):
+                n_connected += 1
                 n_continuous += 1
                 continue
 
@@ -382,6 +388,7 @@ def detect_missing_crossings(
                 n_no_road += 1
                 continue
             perp, road_bearing = road_at
+            n_connected += tier2
 
             left_zone, right_zone = _sidewalk_zones(node_pt, perp)
             has_left = _has_parallel_sidewalk(left_zone, road_bearing, sw_tree, sw_geoms)
@@ -427,6 +434,7 @@ def detect_missing_crossings(
     print(f"  Nodes analysed:                          {n_total}")
     print(f"  Skipped, no eligible road:              {n_no_road}")
     print(f"  Skipped, on service / cycleway / track: {n_excluded}")
+    print(f"  Connected to a footway or pedestrian way: {n_connected}")
     print(f"  Skipped, crossing:continuous=yes:       {n_continuous}")
     print(f"  Skipped, crossing fully mapped (t1):    {n_fully_ok}")
     print(f"  Skipped, connected only to pedestrian:  {n_pedestrian_only}")
@@ -440,6 +448,7 @@ def detect_missing_crossings(
         crossing_nodes_found=n_total,
         no_eligible_road=n_no_road,
         on_excluded_way=n_excluded,
+        crossing_connected=n_connected,
         crossing_continuous=n_continuous,
         crossing_fully_mapped=n_fully_ok,
         connected_pedestrian_only=n_pedestrian_only,

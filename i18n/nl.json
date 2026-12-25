@@ -273,11 +273,11 @@
       },
       "crossingsConnected": {
         "label": "Verbonden oversteekplaatsen",
-        "hint": "highway=crossing verbonden met een voetpad"
+        "hint": "highway=crossing verbonden met een voetpad, zonder service, cycleway en track"
       },
       "crossingsTagged": {
-        "label": "Volledig getagde oversteekplaatsen",
-        "hint": "footway=crossing aanwezig op de verbonden way"
+        "label": "Oversteekplaatsen met footway=crossing",
+        "hint": "zonder service, cycleway, track en doorlopende oversteekplaatsen"
       },
       "continuity": {
         "label": "Continuïteit van de trottoirs",
@@ -287,8 +287,8 @@
     "crossings": {
       "title": "Oversteekplaatsen",
       "intro": "Toestand van de highway=crossing-knopen op het analyseerbare netwerk.",
-      "nodes": "Oversteekknopen",
-      "nodesSub": "geanalyseerd",
+      "nodes": "Geanalyseerde knopen",
+      "nodesSub": "van {{total}} highway=crossing-knopen",
       "ok": "Way en tag correct",
       "missingWay": "Way ontbreekt",
       "missingWaySub": "te karteren",
@@ -296,6 +296,8 @@
       "missingTagSub": "footway=crossing ontbreekt",
       "wrongTag": "Verkeerde tag",
       "wrongTagSub": "getagd als footway=sidewalk",
+      "noSidewalk": "Trottoirs niet gevonden",
+      "noSidewalkSub": "geen footway=crossing en geen trottoir gekarteerd aan elke kant",
       "continuous": "Doorlopend",
       "excluded": "Op een uitgesloten way",
       "chart": "Toestand van de oversteekplaatsen"
@@ -372,9 +374,15 @@
     "emptyHistory": "Lege geschiedenis. Start de workflow \"Compute History\".",
     "intro_one": "{{snapshots}} opnames over {{count}} jaar van het Brusselse voetgangersnetwerk in OpenStreetMap.",
     "intro_other": "{{snapshots}} opnames over {{count}} jaar van het Brusselse voetgangersnetwerk in OpenStreetMap.",
+    "scope": "Deze cijfers meten wat in OSM is ingevuld, niet de toestand van de trottoirs.",
+    "headline": {
+      "sidewalks": "Straten met gedocumenteerde trottoirs",
+      "tactilePaving": "Oversteekplaatsen met tactile_paving ingevuld",
+      "crossings": "Ways footway=crossing / oversteekknopen",
+      "pedNetwork": "Eigen voetgangersnetwerk"
+    },
     "meta": {
       "range": "Van {{from}} tot {{to}}",
-      "pedKm": "{{now}} km voetgangersnetwerk vandaag ({{first}} km bij de eerste opname)",
       "daily": "* = laatste dagelijkse extractie ({{date}})",
       "area": "Gebied: Brussels Hoofdstedelijk Gewest (OSM-relatie 54094)"
     },
@@ -396,14 +404,12 @@
       "range": "Evolutie van {{from}} tot {{to}}",
       "since": "{{delta}} sinds {{date}}",
       "points": "{{value}} ptn",
-      "pedNetwork": "Voetgangersnetwerk",
       "footwaySidewalk": "footway=sidewalk",
       "crossingNodes": "Oversteekknopen",
       "crossingWays": "Ways footway=crossing",
-      "sidewalksDocumented": "Gedocumenteerde trottoirs",
       "sidewalksSeparate": "Aparte trottoirs",
-      "crossingTagged": "Correct getagde oversteekplaatsen",
-      "tactilePaving": "Geleidetegels"
+      "over12Months": "{{delta}} over 12 maanden",
+      "moreTitle": "Andere cijfers"
     },
     "compare": {
       "title": "Sinds de laatste maandelijkse opname",
@@ -420,15 +426,16 @@
       "allTitle": "Volledig netwerk per categorie",
       "allSubtitle": "Voetganger, rijweg, fietspad. „Rijweg” omvat de straten van residential tot primary waar voetgangers op de rijweg stappen.",
       "hwTitle": "Detail per highway-type",
-      "hwSubtitle": "De zes meest voorkomende types in km."
+      "hwSubtitle": "De zes meest voorkomende types in km.",
+      "moreTitle": "Lengte per categorie en type"
     },
     "quality": {
-      "title": "Kwaliteit van de voetgangerskartering",
-      "swTitle": "Trottoirs: aandeel gedocumenteerde straten",
+      "title": "Documentatie in OSM",
+      "swTitle": "Straten met gedocumenteerde trottoirs",
       "swSubtitle": "% straten (residential → primary) met een expliciete sidewalk-tag voor beide kanten (separate, yes, both, no), en het resterende aandeel. Een straat met een tag aan één kant telt als niet gedocumenteerd.",
       "xingTitle": "Oversteekplaatsen: knopen en ways",
-      "xingSubtitle": "Een oversteekplaats is correct gekarteerd wanneer ze zowel een knoop highway=crossing als een way footway=crossing heeft. Het verschil tussen beide curves geeft het aantal nog te vervolledigen oversteekplaatsen.",
-      "accTitle": "Toegankelijkheid: aanvullende tags",
+      "xingSubtitle": "Aantal knopen highway=crossing en ways footway=crossing. Het verschil is geen aantal fouten: een oversteekplaats op een service, cycleway of track heeft niet altijd een way. De te verbeteren oversteekplaatsen staan op de statistiekenpagina.",
+      "accTitle": "Surface, smoothness en tactile_paving ingevuld",
       "accSubtitle": "% voetpaden met surface=*, % voetpaden met smoothness=*, % oversteekplaatsen met tactile_paving=*."
     },
     "crossingTags": {

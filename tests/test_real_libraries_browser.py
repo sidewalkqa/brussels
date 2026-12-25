@@ -218,7 +218,8 @@ def test_the_map_opens_on_the_flows_without_a_known_layer(browser, site, path):
 def test_the_chart_pages_draw_with_the_pinned_chart_js(browser, site, path):
     page, problems = open_page(browser, site, path)
     page.wait_for_function("() => window.Chart && Object.keys(Chart.instances).length > 0", timeout=20000)
-    page.wait_for_timeout(500)
+    page.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")
+    page.wait_for_timeout(1500)
     assert page.evaluate("Chart.version") == pinned("chart.js")
     charts = page.evaluate("""() => Object.values(Chart.instances).map((chart) => {
       const canvas = chart.canvas;

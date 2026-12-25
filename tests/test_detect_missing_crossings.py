@@ -192,6 +192,14 @@ def _expected(**counts):
         "wrong_crossing_tag": 0,
     }
     stats.update(counts)
+    stats.setdefault(
+        "crossing_connected",
+        stats["crossing_fully_mapped"]
+        + stats["crossing_continuous"]
+        + stats["connected_pedestrian_only"]
+        + stats["missing_crossing_tag"]
+        + stats["wrong_crossing_tag"],
+    )
     stats["missing_crossings_detected"] = (
         stats["missing_crossing_way"] + stats["missing_crossing_tag"] + stats["wrong_crossing_tag"]
     )
@@ -267,6 +275,11 @@ def test_sidewalk_on_one_side_only_is_skipped(tmp_path, monkeypatch):
     stats, feats = _run_scenario(tmp_path, monkeypatch, None, sidewalk_offsets=(20,))
     assert stats == _expected(sidewalk_missing_or_skewed=1)
     assert feats == []
+
+
+def test_a_connected_crossing_without_both_sidewalks_still_counts_as_connected(tmp_path, monkeypatch):
+    stats, _ = _run_scenario(tmp_path, monkeypatch, {"highway": "footway", "@id": 99}, sidewalk_offsets=(20,))
+    assert stats == _expected(sidewalk_missing_or_skewed=1, crossing_connected=1)
 
 
 def test_node_far_from_eligible_road_is_skipped(tmp_path, monkeypatch):

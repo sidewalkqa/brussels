@@ -273,11 +273,11 @@
       },
       "crossingsConnected": {
         "label": "Connected crossings",
-        "hint": "highway=crossing with a connected footway"
+        "hint": "highway=crossing with a connected footway, excluding service, cycleway and track"
       },
       "crossingsTagged": {
-        "label": "Fully tagged crossings",
-        "hint": "footway=crossing present on the connected way"
+        "label": "Crossings with footway=crossing",
+        "hint": "excluding service, cycleway, track and continuous crossings"
       },
       "continuity": {
         "label": "Sidewalk continuity",
@@ -287,8 +287,8 @@
     "crossings": {
       "title": "Pedestrian crossings",
       "intro": "Status of the highway=crossing nodes found on the analysable network.",
-      "nodes": "Crossing nodes",
-      "nodesSub": "analysed",
+      "nodes": "Nodes analysed",
+      "nodesSub": "of {{total}} highway=crossing nodes",
       "ok": "Way + tag OK",
       "missingWay": "Missing way",
       "missingWaySub": "to be mapped",
@@ -296,6 +296,8 @@
       "missingTagSub": "footway=crossing missing",
       "wrongTag": "Wrong tag",
       "wrongTagSub": "tagged footway=sidewalk",
+      "noSidewalk": "Sidewalks not found",
+      "noSidewalkSub": "no footway=crossing, and no sidewalk mapped on each side",
       "continuous": "Continuous",
       "excluded": "On an excluded way",
       "chart": "Crossing status"
@@ -372,9 +374,15 @@
     "emptyHistory": "Empty history. Run the \"Compute History\" workflow.",
     "intro_one": "{{snapshots}} snapshots covering {{count}} year of the Brussels pedestrian network in OpenStreetMap.",
     "intro_other": "{{snapshots}} snapshots covering {{count}} years of the Brussels pedestrian network in OpenStreetMap.",
+    "scope": "These figures measure what is recorded in OSM, not the condition of the sidewalks.",
+    "headline": {
+      "sidewalks": "Roads with documented sidewalks",
+      "tactilePaving": "Crossings with tactile_paving recorded",
+      "crossings": "footway=crossing ways / crossing nodes",
+      "pedNetwork": "Dedicated pedestrian network"
+    },
     "meta": {
       "range": "From {{from}} to {{to}}",
-      "pedKm": "{{now}} km of pedestrian ways now ({{first}} km at the first snapshot)",
       "daily": "* = latest daily extract ({{date}})",
       "area": "Area: Brussels-Capital Region (OSM relation 54094)"
     },
@@ -396,14 +404,12 @@
       "range": "Change from {{from}} to {{to}}",
       "since": "{{delta}} since {{date}}",
       "points": "{{value}} pts",
-      "pedNetwork": "Pedestrian network",
       "footwaySidewalk": "footway=sidewalk",
       "crossingNodes": "Crossing nodes",
       "crossingWays": "footway=crossing ways",
-      "sidewalksDocumented": "Documented sidewalks",
       "sidewalksSeparate": "Separate sidewalks",
-      "crossingTagged": "Tagged crossing ratio",
-      "tactilePaving": "Tactile paving"
+      "over12Months": "{{delta}} over 12 months",
+      "moreTitle": "Other figures"
     },
     "compare": {
       "title": "Since the last monthly snapshot",
@@ -420,15 +426,16 @@
       "allTitle": "Overall network by category",
       "allSubtitle": "Pedestrian, road, cycleway. “Road” covers ways from residential to primary where pedestrians walk on the carriageway.",
       "hwTitle": "Detail by highway type",
-      "hwSubtitle": "The six most common types by km."
+      "hwSubtitle": "The six most common types by km.",
+      "moreTitle": "Length by category and type"
     },
     "quality": {
-      "title": "Pedestrian mapping quality",
-      "swTitle": "Sidewalks: share of documented roads",
+      "title": "Documentation in OSM",
+      "swTitle": "Roads with documented sidewalks",
       "swSubtitle": "% of roads (residential → primary) with an explicit sidewalk tag for both sides (separate, yes, both, no), and the remaining share. A road tagged on one side only counts as undocumented.",
       "xingTitle": "Crossings: nodes and ways",
-      "xingSubtitle": "A crossing is correctly mapped when it has both a highway=crossing node and a footway=crossing way. The gap between the two curves is the number of crossings left to complete.",
-      "accTitle": "Accessibility: additional tags",
+      "xingSubtitle": "Number of highway=crossing nodes and footway=crossing ways. The gap is not an error count: a crossing on a service road, cycleway or track does not always have a way. Crossings to fix are on the statistics page.",
+      "accTitle": "Surface, smoothness and tactile_paving recorded",
       "accSubtitle": "% of footways with surface, % of footways with smoothness, % of crossings with tactile_paving."
     },
     "crossingTags": {

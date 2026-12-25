@@ -2,6 +2,8 @@ import fnmatch
 import json
 import re
 
+import pytest
+
 import build_site
 from config import PED_HIGHWAY_TYPES
 from front_contract import (
@@ -71,6 +73,15 @@ def test_highways_slim_keeps_properties_read_by_app_js():
 
 def test_evolution_history_reads_match_contract():
     assert history_reads(read_text("evolution.js")) == HISTORY_PATHS
+
+
+@pytest.mark.parametrize("name", ["stats.js", "evolution.js"])
+def test_every_chart_has_its_canvas(name):
+    src = read_text(name)
+    canvases = re.findall(r'<canvas id="([\w-]+)"', src)
+    drawn = re.findall(r"(?:makeChart|getElementById)\('(c-[\w-]+)'", src)
+    assert len(canvases) == len(set(canvases))
+    assert sorted(canvases) == sorted(drawn)
 
 
 def test_evolution_pedestrian_types_match_config():

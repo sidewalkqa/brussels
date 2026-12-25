@@ -55,10 +55,15 @@ fetch(i18n.dataUrl('history.json') + '?t=' + Date.now(), { cache: 'no-store' })
   });
 
 
-function render(data) {
-  const el = document.getElementById('main');
-  el.innerHTML = '';
+function detailsSection(title, body) {
+  return html`
+    <details class="section">
+      <summary class="section-title">${title}</summary>
+      ${body}
+    </details>`;
+}
 
+function render(data) {
   const first = data[0];
   const last  = data[data.length - 1];
 
@@ -70,23 +75,23 @@ function render(data) {
   const months = data.length;
   const yearsCovered = Number(((new Date(last.date) - new Date(first.date)) / (1000 * 60 * 60 * 24 * 365.25)).toFixed(1));
 
-  el.innerHTML += html`
+  const sixMonthsAgo = monthsBefore(last.date, 6);
+  const defaultStart = sixMonthsAgo > first.date ? sixMonthsAgo : first.date;
+
+  document.getElementById('main').innerHTML = html`
     <div class="intro">
       ${i18n.t('evolution.intro', { snapshots: months, count: yearsCovered })}
+      ${i18n.t('evolution.scope')}
       <div class="meta">
         ${i18n.t('evolution.meta.range', { from: fdate(first.date), to: fdate(last.date) })}
-        · ${i18n.t('evolution.meta.pedKm', { now: fkm(last.ped_km), first: fkm(first.ped_km) })}
         ${dailyEntry ? `· ${i18n.t('evolution.meta.daily', { date: fdate(dailyEntry.date) })}` : ''}
         · ${i18n.t('evolution.meta.area')}
       </div>
-    </div>`;
-
-  const defaultStart = (() => {
-    const sixMonthsAgo = monthsBefore(last.date, 6);
-    return sixMonthsAgo > first.date ? sixMonthsAgo : first.date;
-  })();
-
-  el.innerHTML += html`
+    </div>
+    <div class="section">
+      <div class="section-title" id="deltas-title">${i18n.t('evolution.deltas.title')}</div>
+      <div class="headline-grid" id="headline"></div>
+    </div>
     <div class="section">
       <div class="section-title">${i18n.t('evolution.period.title')}</div>
       <div class="period-controls">
@@ -99,133 +104,93 @@ function render(data) {
           ${i18n.t('evolution.period.hint')}
         </div>
       </div>
-    </div>`;
-
-  el.innerHTML += html`
-    <div class="section">
-      <div class="section-title" id="deltas-title">${i18n.t('evolution.deltas.title')}</div>
-      <div class="delta-grid" id="deltas"></div>
-    </div>`;
-
-  if (showComparison) {
-    el.innerHTML += html`
-      <div class="section" id="compare-section">
-        <div class="section-title">${i18n.t('evolution.compare.title')}</div>
-        <div class="chart-card">
-          <h3>${i18n.t('evolution.compare.hwTitle')}</h3>
-          <div class="subtitle">
-            ${i18n.t('evolution.compare.hwSubtitle', { snapshot: fdate(lastSnapshot.date), today: fdate(dailyEntry.date) })}
-          </div>
-          <div class="chart-wrap"><canvas id="c-compare-hw"></canvas></div>
-        </div>
-        <div class="chart-card">
-          <h3>${i18n.t('evolution.compare.fwTitle')}</h3>
-          <div class="subtitle">
-            ${i18n.t('evolution.compare.fwSubtitle')}
-          </div>
-          <div class="chart-wrap"><canvas id="c-compare-fw"></canvas></div>
-        </div>
-        <div class="delta-grid" id="compare-deltas"></div>
-      </div>`;
-  }
-
-  el.innerHTML += html`
-    <div class="section">
-      <div class="section-title">${i18n.t('evolution.network.title')}</div>
-
-      <div class="chart-card">
-        <h3>${i18n.t('evolution.network.pedTitle')}</h3>
-        <div class="subtitle">footway + pedestrian + path + living_street + steps + elevator</div>
-        <div class="chart-wrap"><canvas id="c-ped-km"></canvas></div>
-      </div>
-
-      <div class="chart-card">
-        <h3>${i18n.t('evolution.network.allTitle')}</h3>
-        <div class="subtitle">${i18n.t('evolution.network.allSubtitle')}</div>
-        <div class="chart-wrap"><canvas id="c-all-km"></canvas></div>
-      </div>
-
-      <div class="chart-card">
-        <h3>${i18n.t('evolution.network.hwTitle')}</h3>
-        <div class="subtitle">${i18n.t('evolution.network.hwSubtitle')}</div>
-        <div class="chart-wrap"><canvas id="c-hw-km"></canvas></div>
-      </div>
-    </div>`;
-
-  el.innerHTML += html`
+    </div>
     <div class="section">
       <div class="section-title">${i18n.t('evolution.quality.title')}</div>
-
       <div class="chart-card">
         <h3>${i18n.t('evolution.quality.swTitle')}</h3>
         <div class="subtitle">${i18n.t('evolution.quality.swSubtitle')}</div>
         <div class="chart-wrap"><canvas id="c-sw-pct"></canvas></div>
       </div>
-
       <div class="chart-card">
         <h3>${i18n.t('evolution.quality.xingTitle')}</h3>
         <div class="subtitle">${i18n.t('evolution.quality.xingSubtitle')}</div>
         <div class="chart-wrap"><canvas id="c-xing"></canvas></div>
       </div>
-
       <div class="chart-card">
         <h3>${i18n.t('evolution.quality.accTitle')}</h3>
         <div class="subtitle">${i18n.t('evolution.quality.accSubtitle')}</div>
         <div class="chart-wrap"><canvas id="c-acc"></canvas></div>
       </div>
-    </div>`;
-
-  el.innerHTML += html`
+    </div>
     <div class="section">
-      <div class="section-title">${i18n.t('evolution.crossingTags.title')}</div>
-
+      <div class="section-title">${i18n.t('evolution.network.title')}</div>
+      <div class="chart-card">
+        <h3>${i18n.t('evolution.network.pedTitle')}</h3>
+        <div class="subtitle">footway + pedestrian + path + living_street + steps + elevator</div>
+        <div class="chart-wrap"><canvas id="c-ped-km"></canvas></div>
+      </div>
+    </div>
+    ${detailsSection(i18n.t('evolution.network.moreTitle'), html`
+      <div class="chart-card">
+        <h3>${i18n.t('evolution.network.allTitle')}</h3>
+        <div class="subtitle">${i18n.t('evolution.network.allSubtitle')}</div>
+        <div class="chart-wrap"><canvas id="c-all-km"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>${i18n.t('evolution.network.hwTitle')}</h3>
+        <div class="subtitle">${i18n.t('evolution.network.hwSubtitle')}</div>
+        <div class="chart-wrap"><canvas id="c-hw-km"></canvas></div>
+      </div>`)}
+    ${showComparison && detailsSection(i18n.t('evolution.compare.title'), html`
+      <div class="chart-card">
+        <h3>${i18n.t('evolution.compare.hwTitle')}</h3>
+        <div class="subtitle">
+          ${i18n.t('evolution.compare.hwSubtitle', { snapshot: fdate(lastSnapshot.date), today: fdate(dailyEntry.date) })}
+        </div>
+        <div class="chart-wrap"><canvas id="c-compare-hw"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>${i18n.t('evolution.compare.fwTitle')}</h3>
+        <div class="subtitle">
+          ${i18n.t('evolution.compare.fwSubtitle')}
+        </div>
+        <div class="chart-wrap"><canvas id="c-compare-fw"></canvas></div>
+      </div>
+      <div class="delta-grid" id="compare-deltas"></div>`)}
+    ${detailsSection(i18n.t('evolution.crossingTags.title'), html`
       <div class="chart-card">
         <h3>${i18n.t('evolution.crossingTags.pctTitle')}</h3>
         <div class="subtitle">${i18n.t('evolution.crossingTags.pctSubtitle')}</div>
         <div class="chart-wrap" id="xing-tags-chartwrap"><canvas id="c-xing-tags"></canvas></div>
         <p id="xing-tags-note" style="display:none; color:var(--text-muted); font-size:11px; padding: 8px 0 0;"></p>
       </div>
-
       <div class="chart-card">
         <h3 id="xing-values-title">${i18n.t('evolution.crossingTags.valuesTitleUndated')}</h3>
         <div class="subtitle">${i18n.t('evolution.crossingTags.valuesSubtitle')}</div>
         <div class="chart-wrap" id="xing-values-chartwrap"><canvas id="c-xing-values"></canvas></div>
         <p id="xing-values-note" style="display:none; color:var(--text-muted); font-size:11px; padding: 8px 0 0;"></p>
-      </div>
-    </div>`;
-
-  el.innerHTML += html`
-    <div class="section">
-      <div class="section-title">${i18n.t('evolution.footways.title')}</div>
-
+      </div>`)}
+    ${detailsSection(i18n.t('evolution.footways.title'), html`
       <div class="chart-card">
         <h3>${i18n.t('evolution.footways.mixTitle')}</h3>
-        <div class="subtitle">
-          ${i18n.t('evolution.footways.mixSubtitle')}
-        </div>
+        <div class="subtitle">${i18n.t('evolution.footways.mixSubtitle')}</div>
         <div class="chart-wrap"><canvas id="c-fw-mix"></canvas></div>
-      </div>
-    </div>`;
-
-  el.innerHTML += html`
-    <div class="section">
-      <div class="section-title">${i18n.t('evolution.sidewalks.title')}</div>
-
+      </div>`)}
+    ${detailsSection(i18n.t('evolution.sidewalks.title'), html`
       <div class="chart-card">
         <h3>${i18n.t('evolution.sidewalks.mixTitle')}</h3>
         <div class="subtitle">${i18n.t('evolution.sidewalks.mixSubtitle')}</div>
         <div class="chart-wrap"><canvas id="c-sw-mix"></canvas></div>
       </div>
-
       <div class="chart-card">
         <h3>${i18n.t('evolution.sidewalks.byTypeTitle')}</h3>
-        <div class="subtitle" id="sw-by-type-subtitle">
-          ${i18n.t('evolution.sidewalks.byTypeSubtitle')}
-        </div>
+        <div class="subtitle" id="sw-by-type-subtitle">${i18n.t('evolution.sidewalks.byTypeSubtitle')}</div>
         <div class="chart-wrap" id="sw-by-type-chartwrap"><canvas id="c-sw-by-type"></canvas></div>
         <p id="sw-by-type-note" style="display:none; color:var(--text-muted); font-size:11px; padding: 8px 0 0;"></p>
-      </div>
-    </div>`;
+      </div>`)}
+    ${detailsSection(i18n.t('evolution.deltas.moreTitle'), html`
+      <div class="delta-grid" id="deltas"></div>`)}`;
 
   requestAnimationFrame(() => {
     if (showComparison) renderComparison(lastSnapshot, dailyEntry);
@@ -279,7 +244,7 @@ function renderComparison(lastSnapshot, dailyEntry) {
         {
           label: i18n.t('evolution.compare.today', { date: fdate(dailyEntry.date) }),
           data: allTypes.map(t => kmB[t] || 0),
-          backgroundColor: C.green,
+          backgroundColor: C.cyan,
           borderRadius: 3,
         },
       ],
@@ -352,27 +317,12 @@ function renderComparison(lastSnapshot, dailyEntry) {
     },
   });
 
-  const grid = document.getElementById('compare-deltas');
-  grid.innerHTML = '';
-  for (const t of allTypes) {
-    const before = kmA[t] || 0;
-    const after  = kmB[t] || 0;
-    const delta = after - before;
-
-    let cls = 'neutral';
-    if (delta > 0.05) cls = 'pos';
-    else if (delta < -0.05) cls = 'neg';
-
-    const showDelta = fsigned(delta) + ' km';
-
-    grid.insertAdjacentHTML('beforeend', html`
-      <div class="delta ${cls}">
-        <div class="delta-label">${t}</div>
-        <div class="delta-val">${fkm(after)} km</div>
-        <div class="delta-sub">${i18n.t('evolution.deltas.since', { delta: showDelta, date: fdate(lastSnapshot.date) })}</div>
-      </div>
-    `);
-  }
+  document.getElementById('compare-deltas').innerHTML = html`${allTypes.map(t => deltaCard({
+    label: t,
+    value: kmB[t] || 0,
+    unit: 'km',
+    changes: [{ textKey: 'evolution.deltas.since', delta: (kmB[t] || 0) - (kmA[t] || 0), date: lastSnapshot.date }],
+  }))}`;
 }
 
 function setupPeriodControls(data) {
@@ -433,7 +383,7 @@ function applyPeriod(data, minDate, maxDate) {
       : i18n.t('evolution.period.zoomInfo', { count: filtered.length });
   }
 
-  renderDeltas(filtered[0], filtered[filtered.length - 1]);
+  renderDeltas(data, filtered[0], filtered[filtered.length - 1]);
   renderCharts(filtered, labels, !isFullRange);
   renderSidewalkByType(filtered[filtered.length - 1]);
   renderCrossingValues(filtered[filtered.length - 1]);
@@ -448,52 +398,69 @@ function makeChart(id, config) {
   chartInstances[id] = new Chart(ctx, config);
 }
 
-function renderDeltas(first, last) {
-  const titleEl = document.getElementById('deltas-title');
-  if (titleEl) {
-    titleEl.textContent = first.date === last.date
-      ? i18n.t('evolution.deltas.at', { date: fdate(first.date) })
-      : i18n.t('evolution.deltas.range', { from: fdate(first.date), to: fdate(last.date) });
-  }
+const HEADLINES = [
+  { labelKey: 'evolution.headline.sidewalks',     key: 'sidewalk_documented_pct', unit: '%', documentation: true },
+  { labelKey: 'evolution.headline.tactilePaving', key: 'tactile_paving_pct',      unit: '%', documentation: true },
+  { labelKey: 'evolution.headline.crossings',     key: 'crossing_tagged_pct',     unit: '%', documentation: true },
+  { labelKey: 'evolution.headline.pedNetwork',    key: 'ped_km',                  unit: 'km' },
+];
 
-  const target = document.getElementById('deltas');
-  target.innerHTML = '';
+const OTHER_DELTAS = [
+  { labelKey: 'evolution.deltas.footwaySidewalk',   key: 'footway_sidewalk',      unit: '' },
+  { labelKey: 'evolution.deltas.crossingNodes',     key: 'crossing_nodes',        unit: '' },
+  { labelKey: 'evolution.deltas.crossingWays',      key: 'footway_crossing',      unit: '' },
+  { labelKey: 'evolution.deltas.sidewalksSeparate', key: 'sidewalk_separate_pct', unit: '%' },
+];
 
-  const items = [
-    { labelKey: 'evolution.deltas.pedNetwork',          key: 'ped_km',                  unit: 'km' },
-    { labelKey: 'evolution.deltas.footwaySidewalk',     key: 'footway_sidewalk',        unit: '' },
-    { labelKey: 'evolution.deltas.crossingNodes',       key: 'crossing_nodes',          unit: '' },
-    { labelKey: 'evolution.deltas.crossingWays',        key: 'footway_crossing',        unit: '' },
-    { labelKey: 'evolution.deltas.sidewalksDocumented', key: 'sidewalk_documented_pct', unit: '%' },
-    { labelKey: 'evolution.deltas.sidewalksSeparate',   key: 'sidewalk_separate_pct',   unit: '%' },
-    { labelKey: 'evolution.deltas.crossingTagged',      key: 'crossing_tagged_pct',     unit: '%' },
-    { labelKey: 'evolution.deltas.tactilePaving',       key: 'tactile_paving_pct',      unit: '%' },
-  ];
+const YEAR_TOLERANCE_DAYS = 45;
 
-  for (const { labelKey, key, unit } of items) {
-    const before = first[key];
-    const after  = last[key];
-    if (before == null || after == null) continue;
-    const delta = after - before;
-    let cls = 'neutral';
-    if (delta > 0) cls = 'pos';
-    else if (delta < 0) cls = 'neg';
+const roundDelta = delta => Math.round(delta * 10) / 10;
+const withUnit = (text, unit) => unit ? `${text} ${unit}` : text;
+const showValue = (value, unit) => unit === '%' ? fpct(value) : withUnit(fkm(value), unit);
+const showDelta = (delta, unit) => unit === '%'
+  ? i18n.t('evolution.deltas.points', { value: i18n.number(delta, { ...ONE_DECIMAL, signDisplay: 'exceptZero' }) })
+  : withUnit(fsigned(delta), unit);
 
-    const showAfter = unit === '%'
-      ? fpct(after)
-      : fkm(after) + (unit ? ' ' + unit : '');
-    const showDelta = unit === '%'
-      ? i18n.t('evolution.deltas.points', { value: i18n.number(delta, { ...ONE_DECIMAL, signDisplay: 'exceptZero' }) })
-      : fsigned(delta) + (unit ? ' ' + unit : '');
+function deltaCard({ label, value, unit, documentation = false, changes }) {
+  return html`
+    <div class="delta">
+      <div class="delta-label">${label}</div>
+      <div class="delta-val">${showValue(value, unit)}</div>
+      ${changes.map(({ textKey, delta, date }) => {
+        const rounded = roundDelta(delta);
+        return html`<div class="delta-sub${documentation && rounded > 0 ? ' up' : ''}">${i18n.t(textKey, { delta: showDelta(rounded, unit), date: fdate(date) })}</div>`;
+      })}
+    </div>`;
+}
 
-    target.insertAdjacentHTML('beforeend', html`
-      <div class="delta ${cls}">
-        <div class="delta-label">${i18n.t(labelKey)}</div>
-        <div class="delta-val">${showAfter}</div>
-        <div class="delta-sub">${i18n.t('evolution.deltas.since', { delta: showDelta, date: fdate(first.date) })}</div>
-      </div>
-    `);
-  }
+function yearBefore(data, entry) {
+  const target = Date.parse(monthsBefore(entry.date, 12));
+  const days = d => Math.abs(Date.parse(d.date) - target) / (1000 * 60 * 60 * 24);
+  const nearest = data.reduce((best, d) => days(d) < days(best) ? d : best);
+  return days(nearest) <= YEAR_TOLERANCE_DAYS ? nearest : null;
+}
+
+function deltaCards(items, last, references) {
+  return html`${items.filter(({ key }) => last[key] != null).map(({ labelKey, key, unit, documentation }) => deltaCard({
+    label: i18n.t(labelKey),
+    value: last[key],
+    unit,
+    documentation,
+    changes: references
+      .filter(({ from }) => from && from.date !== last.date && from[key] != null)
+      .map(({ textKey, from }) => ({ textKey, delta: last[key] - from[key], date: from.date })),
+  }))}`;
+}
+
+function renderDeltas(data, first, last) {
+  document.getElementById('deltas-title').textContent = first.date === last.date
+    ? i18n.t('evolution.deltas.at', { date: fdate(first.date) })
+    : i18n.t('evolution.deltas.range', { from: fdate(first.date), to: fdate(last.date) });
+
+  const period = { textKey: 'evolution.deltas.since', from: first };
+  const year = { textKey: 'evolution.deltas.over12Months', from: yearBefore(data, last) };
+  document.getElementById('headline').innerHTML = html`${deltaCards(HEADLINES, last, [period, year])}`;
+  document.getElementById('deltas').innerHTML = html`${deltaCards(OTHER_DELTAS, last, [period])}`;
 }
 
 function pointStyles(data, color) {
@@ -557,7 +524,7 @@ function renderCharts(data, labels, zoomed = false) {
     data: {
       labels,
       datasets: [{
-        label: i18n.t('evolution.deltas.pedNetwork'),
+        label: i18n.t('evolution.headline.pedNetwork'),
         data: series('ped_km'),
         borderColor: C.green,
         backgroundColor: C.green + '22',
@@ -708,7 +675,7 @@ function renderCharts(data, labels, zoomed = false) {
         { label: 'separate',        data: swSepArr,  backgroundColor: C.green,  borderColor: C.green,  fill: true },
         { label: 'yes / both',       data: swYesArr,  backgroundColor: C.cyan,   borderColor: C.cyan,   fill: true },
         { label: i18n.t('layer.sidewalk.partial'), data: swPartArr, backgroundColor: C.orange, borderColor: C.orange, fill: true },
-        { label: i18n.t('evolution.series.noExplicit'), data: swNoArr,   backgroundColor: C.red,    borderColor: C.red,    fill: true },
+        { label: i18n.t('evolution.series.noExplicit'), data: swNoArr,   backgroundColor: C.purple, borderColor: C.purple,   fill: true },
         { label: i18n.t('evolution.series.noTag'), data: swNoneArr, backgroundColor: '#bbb',   borderColor: '#aaa',  fill: true },
       ],
     },
@@ -777,7 +744,7 @@ function renderSidewalkByType(point) {
         { label: 'separate',        data: sepPct,   backgroundColor: C.green,  stack: 'sw' },
         { label: 'yes / both',       data: yesPct,   backgroundColor: C.cyan,   stack: 'sw' },
         { label: i18n.t('layer.sidewalk.partial'), data: partPct,  backgroundColor: C.orange, stack: 'sw' },
-        { label: i18n.t('evolution.series.noExplicit'), data: noPct,    backgroundColor: C.red,    stack: 'sw' },
+        { label: i18n.t('evolution.series.noExplicit'), data: noPct,    backgroundColor: C.purple,  stack: 'sw' },
         { label: i18n.t('evolution.series.noTag'), data: noTagPct, backgroundColor: '#bbb',   stack: 'sw' },
       ],
     },
