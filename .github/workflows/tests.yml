@@ -10,6 +10,7 @@ on:
       - "*.js"
       - "map/**"
       - "edit/**"
+      - "pages/**"
       - "*.css"
       - "package.json"
       - "package-lock.json"
@@ -31,6 +32,7 @@ on:
       - "*.js"
       - "map/**"
       - "edit/**"
+      - "pages/**"
       - "*.css"
       - "package.json"
       - "package-lock.json"
@@ -115,7 +117,7 @@ jobs:
           --temp-directory coverage-js/raw
           --reports-dir coverage-js
           --reporter=lcovonly --reporter=text-summary
-          --include 'edit/**' --include 'map/**' --include '*.js'
+          --include 'edit/**' --include 'map/**' --include 'pages/**' --include '*.js'
           --exclude 'tests/**' --exclude 'vendor/**' --exclude 'node_modules/**' --exclude 'eslint.config.mjs'
           --all --src .
 
