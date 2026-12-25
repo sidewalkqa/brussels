@@ -16,6 +16,7 @@ on:
       - "html.js"
       - "map/**"
       - "edit/**"
+      - "pages/**"
       - "package.json"
       - "package-lock.json"
       - "nav.js"
