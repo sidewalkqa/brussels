@@ -79,20 +79,27 @@ function share(part, total) {
   return total > 0 ? clamp(part / total * 100, 0, 100) : null;
 }
 
+function crossingCounts(s) {
+  const mc = s.missing_crossings || {};
+  const analysed = (mc.crossing_nodes_found || 0) - (mc.no_eligible_road || 0) - (mc.on_excluded_way || 0);
+  return {
+    analysed,
+    connected: mc.crossing_connected,
+    expected: analysed - (mc.crossing_continuous || 0) - (mc.connected_pedestrian_only || 0),
+    tagged: mc.crossing_fully_mapped || 0,
+  };
+}
+
 function indicators(s) {
   const swRoad = s.sidewalk_roads || {};
   const gaps   = s.sidewalk_gaps || {};
-  const mc     = s.missing_crossings || {};
-
-  const nodes = mc.crossing_nodes_found || 0;
-  const connected = nodes - (mc.missing_crossing_way || 0);
-  const tagged = connected - (mc.missing_crossing_tag || 0) - (mc.wrong_crossing_tag || 0);
+  const { analysed, connected, expected, tagged } = crossingCounts(s);
   const bothKm = gaps.both_length_km || 0;
   const gapKm  = gaps.gap_length_km || 0;
 
   return [
-    { labelKey: 'stats.indicator.crossingsConnected.label', hintKey: 'stats.indicator.crossingsConnected.hint', pct: share(connected, nodes) },
-    { labelKey: 'stats.indicator.crossingsTagged.label',    hintKey: 'stats.indicator.crossingsTagged.hint',    pct: share(tagged, nodes) },
+    { labelKey: 'stats.indicator.crossingsConnected.label', hintKey: 'stats.indicator.crossingsConnected.hint', pct: connected == null ? null : share(connected, analysed) },
+    { labelKey: 'stats.indicator.crossingsTagged.label',    hintKey: 'stats.indicator.crossingsTagged.hint',    pct: share(tagged, expected) },
     { labelKey: 'stats.indicator.sidewalkSeparate.label',   hintKey: 'stats.indicator.sidewalkSeparate.hint',   pct: (swRoad.separate_all_sides || {}).pct },
     { labelKey: 'stats.indicator.continuity.label',         hintKey: 'stats.indicator.continuity.hint',         pct: share(bothKm, bothKm + gapKm) },
   ].filter(({ pct }) => pct != null);
@@ -182,8 +189,7 @@ function documentationSection(s) {
 function crossingsSection(s) {
   const mc = s.missing_crossings || {};
   if (mc.crossing_nodes_found == null) return null;
-  const total = mc.crossing_nodes_found;
-  const taggedOk = total - (mc.missing_crossing_way || 0) - (mc.missing_crossing_tag || 0) - (mc.wrong_crossing_tag || 0);
+  const { analysed, expected, tagged } = crossingCounts(s);
   return html`
     <div class="section">
       <div class="section-title">${i18n.t('stats.crossings.title')}</div>
@@ -191,13 +197,13 @@ function crossingsSection(s) {
       <div class="kpi-grid">
         <div class="kpi">
           <div class="kpi-label">${i18n.t('stats.crossings.nodes')}</div>
-          <div class="kpi-val">${fmt(total)}</div>
-          <div class="kpi-sub">${i18n.t('stats.crossings.nodesSub')}</div>
+          <div class="kpi-val">${fmt(analysed)}</div>
+          <div class="kpi-sub">${i18n.t('stats.crossings.nodesSub', { total: fmt(mc.crossing_nodes_found) })}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">${i18n.t('stats.crossings.ok')}</div>
-          <div class="kpi-val">${fmt(taggedOk)}</div>
-          <div class="kpi-sub">${fpct(total > 0 ? taggedOk / total * 100 : 0)}</div>
+          <div class="kpi-val">${fmt(tagged)}</div>
+          <div class="kpi-sub">${fpct(share(tagged, expected))}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">${i18n.t('stats.crossings.missingWay')}</div>
@@ -213,6 +219,11 @@ function crossingsSection(s) {
           <div class="kpi-label">${i18n.t('stats.crossings.wrongTag')}</div>
           <div class="kpi-val" style="color:${targetColor('missing-crossings:wrong_tag')}">${fmt(mc.wrong_crossing_tag || 0)}</div>
           <div class="kpi-sub">${i18n.t('stats.crossings.wrongTagSub')}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">${i18n.t('stats.crossings.noSidewalk')}</div>
+          <div class="kpi-val">${fmt(mc.sidewalk_missing_or_skewed || 0)}</div>
+          <div class="kpi-sub">${i18n.t('stats.crossings.noSidewalkSub')}</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">${i18n.t('stats.crossings.continuous')}</div>
@@ -470,17 +481,15 @@ function renderCharts(s) {
   });
 
   if (mc.crossing_nodes_found != null) {
-    const total = mc.crossing_nodes_found || 0;
-    const tagOk = total - (mc.missing_crossing_way || 0) - (mc.missing_crossing_tag || 0) - (mc.wrong_crossing_tag || 0);
     const ctx = document.getElementById('c-mc');
     if (ctx) {
       new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: [i18n.t('stats.crossings.ok'), i18n.t('stats.crossings.missingWay'), i18n.t('stats.crossings.missingTag'), i18n.t('stats.crossings.wrongTag')],
+          labels: [i18n.t('stats.crossings.ok'), i18n.t('stats.crossings.missingWay'), i18n.t('stats.crossings.missingTag'), i18n.t('stats.crossings.wrongTag'), i18n.t('stats.crossings.noSidewalk')],
           datasets: [{
-            data: [tagOk, mc.missing_crossing_way || 0, mc.missing_crossing_tag || 0, mc.wrong_crossing_tag || 0],
-            backgroundColor: [C.green, ...['missing_way', 'missing_tag', 'wrong_tag'].map(type => targetColor(`missing-crossings:${type}`))],
+            data: [crossingCounts(s).tagged, mc.missing_crossing_way || 0, mc.missing_crossing_tag || 0, mc.wrong_crossing_tag || 0, mc.sidewalk_missing_or_skewed || 0],
+            backgroundColor: [C.green, ...['missing_way', 'missing_tag', 'wrong_tag'].map(type => targetColor(`missing-crossings:${type}`)), '#bbb'],
             borderWidth: 0,
           }],
         },

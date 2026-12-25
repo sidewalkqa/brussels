@@ -273,11 +273,11 @@
       },
       "crossingsConnected": {
         "label": "Traversées connectées",
-        "hint": "highway=crossing relié à un chemin piéton"
+        "hint": "highway=crossing relié à un chemin piéton, hors service, cycleway et track"
       },
       "crossingsTagged": {
-        "label": "Traversées entièrement taguées",
-        "hint": "footway=crossing présent sur le way connecté"
+        "label": "Traversées avec footway=crossing",
+        "hint": "hors service, cycleway, track et traversées continues"
       },
       "continuity": {
         "label": "Continuité des trottoirs",
@@ -287,8 +287,8 @@
     "crossings": {
       "title": "Traversées piétonnes",
       "intro": "État des nœuds highway=crossing repérés sur le réseau analysable.",
-      "nodes": "Nœuds de traversée",
-      "nodesSub": "analysés",
+      "nodes": "Nœuds analysés",
+      "nodesSub": "sur {{total}} nœuds highway=crossing",
       "ok": "Way et tag corrects",
       "missingWay": "Way manquant",
       "missingWaySub": "à cartographier",
@@ -296,6 +296,8 @@
       "missingTagSub": "footway=crossing absent",
       "wrongTag": "Tag erroné",
       "wrongTagSub": "taguée footway=sidewalk",
+      "noSidewalk": "Trottoirs non retrouvés",
+      "noSidewalkSub": "pas de footway=crossing, ni de trottoir cartographié de chaque côté",
       "continuous": "Continus",
       "excluded": "Sur un way exclu",
       "chart": "État des traversées"
@@ -372,9 +374,15 @@
     "emptyHistory": "Historique vide. Lancez le workflow \"Compute History\".",
     "intro_one": "{{snapshots}} relevés couvrant {{count}} an du réseau piéton bruxellois dans OpenStreetMap.",
     "intro_other": "{{snapshots}} relevés couvrant {{count}} ans du réseau piéton bruxellois dans OpenStreetMap.",
+    "scope": "Ces chiffres mesurent ce qui est renseigné dans OSM, pas l'état des trottoirs.",
+    "headline": {
+      "sidewalks": "Routes avec trottoirs documentés",
+      "tactilePaving": "Traversées avec tactile_paving renseigné",
+      "crossings": "Ways footway=crossing / nœuds de traversée",
+      "pedNetwork": "Réseau piéton dédié"
+    },
     "meta": {
       "range": "Du {{from}} au {{to}}",
-      "pedKm": "{{now}} km piéton actuellement ({{first}} km au premier relevé)",
       "daily": "* = dernière extraction quotidienne ({{date}})",
       "area": "Zone : Région de Bruxelles-Capitale (relation OSM 54094)"
     },
@@ -396,14 +404,12 @@
       "range": "Évolution du {{from}} au {{to}}",
       "since": "{{delta}} depuis le {{date}}",
       "points": "{{value}} pts",
-      "pedNetwork": "Réseau piéton",
       "footwaySidewalk": "footway=sidewalk",
       "crossingNodes": "Nœuds de traversée",
       "crossingWays": "Ways footway=crossing",
-      "sidewalksDocumented": "Trottoirs documentés",
       "sidewalksSeparate": "Trottoirs séparés",
-      "crossingTagged": "Traversées correctement taguées",
-      "tactilePaving": "Bandes podotactiles"
+      "over12Months": "{{delta}} sur 12 mois",
+      "moreTitle": "Autres chiffres"
     },
     "compare": {
       "title": "Depuis le dernier relevé mensuel",
@@ -420,15 +426,16 @@
       "allTitle": "Réseau global par catégorie",
       "allSubtitle": "Piéton, route, piste cyclable. « Route » regroupe les voies de residential à primary où les piétons marchent sur la chaussée.",
       "hwTitle": "Détail par type highway",
-      "hwSubtitle": "Six types les plus présents en km."
+      "hwSubtitle": "Six types les plus présents en km.",
+      "moreTitle": "Longueur par catégorie et par type"
     },
     "quality": {
-      "title": "Qualité de la cartographie piétonne",
-      "swTitle": "Trottoirs : ratio des routes documentées",
+      "title": "Documentation dans OSM",
+      "swTitle": "Routes avec trottoirs documentés",
       "swSubtitle": "% de routes (résidentielles → primaires) dont les deux côtés ont un tag sidewalk explicite (separate, yes, both, no), et part restante. Une route renseignée d'un seul côté compte comme non documentée.",
       "xingTitle": "Traversées : nœuds et ways",
-      "xingSubtitle": "Une traversée est correctement cartographiée quand elle a à la fois un nœud highway=crossing et un way footway=crossing. L'écart entre les deux courbes donne le nombre de traversées à compléter.",
-      "accTitle": "Accessibilité : tags annexes",
+      "xingSubtitle": "Nombre de nœuds highway=crossing et de ways footway=crossing. L'écart n'est pas un nombre d'erreurs : une traversée de service, cycleway ou track n'a pas toujours de way. Les traversées à corriger sont sur la page statistiques.",
+      "accTitle": "Surface, smoothness et tactile_paving renseignés",
       "accSubtitle": "% de chemins piétons avec surface=*, % de chemins piétons avec smoothness=*, % de traversées avec tactile_paving=*."
     },
     "crossingTags": {

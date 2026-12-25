@@ -31,7 +31,12 @@ STATS = {
         "missing_crossing_tag": 200,
         "wrong_crossing_tag": 50,
         "crossing_continuous": 120,
-        "on_excluded_way": 80,
+        "on_excluded_way": 700,
+        "no_eligible_road": 300,
+        "crossing_connected": 7200,
+        "crossing_fully_mapped": 6000,
+        "connected_pedestrian_only": 380,
+        "sidewalk_missing_or_skewed": 950,
     },
     "crossing_tags": {
         "nodes": 9000,
@@ -192,6 +197,7 @@ def _render(browser, url):
     page.route("**/chart.umd.js", lambda r: r.fulfill(body=_CHART_STUB, content_type="text/javascript"))
     page.goto(url)
     page.wait_for_function(WAIT_FOR_PAGE, timeout=10000)
+    page.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")
     page.wait_for_timeout(200)
     text = page.inner_text("body")
     charts = page.evaluate("window.__charts")
@@ -317,6 +323,27 @@ def test_stats_page_puts_the_documented_share_before_the_other_indicators(server
     page.close()
 
 
+def _indicators(page):
+    return page.evaluate(
+        "() => [...document.querySelectorAll('.indicator .v')].map((el) => parseFloat(el.textContent))"
+    )
+
+
+def test_crossing_rates_only_count_the_crossings_they_apply_to(server, browser):
+    page = _stats_page(browser, server, STATS)
+    assert _indicators(page)[:2] == [90.0, 80.0]
+    page.close()
+
+
+def test_connected_crossings_are_left_out_until_the_data_has_them(server, browser):
+    stats = json.loads(json.dumps(STATS))
+    del stats["missing_crossings"]["crossing_connected"]
+    page = _stats_page(browser, server, stats)
+    assert len(_indicators(page)) == 3
+    assert _indicators(page)[0] == 80.0
+    page.close()
+
+
 def test_stats_page_works_with_the_data_published_before_the_documentation_block(server, browser):
     stats = json.loads(json.dumps(STATS))
     del stats["sidewalk_roads"]["documentation"]
@@ -335,3 +362,57 @@ def test_evolution_dates_and_plurals_follow_the_page_locale(server, browser):
     assert "1 Aug 2026" in en_text
     assert re.search(r"1\s(?:er\s)?août\s2026", fr_text)
     assert "4 points shown (zoom active)" in en_text or "Full period · 4 points" in en_text
+
+
+def _evolution(browser, server, history):
+    page = browser.new_page()
+    page.route("**/chart.umd.js", lambda r: r.fulfill(body=_CHART_STUB, content_type="text/javascript"))
+    page.route("**/history.json*", lambda r: r.fulfill(body=json.dumps(history), content_type="application/json"))
+    page.goto(server + "evolution.html")
+    page.wait_for_selector("#headline .delta")
+    return page
+
+
+def _changes(page, selector):
+    return page.evaluate(
+        """(selector) => [...document.querySelectorAll(selector)].map((card) =>
+      [...card.querySelectorAll('.delta-sub')].map((line) => [
+        parseFloat(line.textContent.replace(',', '')),
+        line.classList.contains('up'),
+      ]))""",
+        selector,
+    )
+
+
+def _moved(date, kind, **changes):
+    return {**_entry(date, kind, 0), **changes}
+
+
+def test_evolution_opens_with_four_figures_over_the_period_and_twelve_months(server, browser):
+    history = [
+        _moved("2025-11-01", "monthly", sidewalk_documented_pct=40.0, tactile_paving_pct=42.0, ped_km=1900.0),
+        _moved("2026-09-01", "monthly", sidewalk_documented_pct=48.0, tactile_paving_pct=41.0, ped_km=2000.0),
+        _moved("2026-11-07", "daily", sidewalk_documented_pct=50.0, tactile_paving_pct=40.0, ped_km=2010.0),
+    ]
+    page = _evolution(browser, server, history)
+    assert _changes(page, "#headline .delta") == [
+        [[2.0, True], [10.0, True]],
+        [[-1.0, False], [-2.0, False]],
+        [[0.0, False], [0.0, False]],
+        [[10.0, False], [110.0, False]],
+    ]
+    assert page.locator("details[open]").count() == 0
+    assert page.locator("details #deltas .delta").count() == 4
+    page.close()
+
+
+def test_evolution_leaves_out_the_twelve_months_without_a_snapshot_close_to_that_date(server, browser):
+    page = _evolution(browser, server, HISTORY)
+    assert [len(card) for card in _changes(page, "#headline .delta")] == [1, 1, 1, 1]
+    page.close()
+
+
+def test_evolution_with_a_single_snapshot_shows_the_values_alone(server, browser):
+    page = _evolution(browser, server, HISTORY[:1])
+    assert _changes(page, "#headline .delta") == [[], [], [], []]
+    page.close()
