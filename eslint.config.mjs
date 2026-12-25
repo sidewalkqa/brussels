@@ -53,6 +53,14 @@ export default [
     },
   },
   {
+    files: ["stats.js", "evolution.js", "pages/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: "module",
+      globals: { ...globals.browser, ...PAGE_RUNTIME },
+    },
+  },
+  {
     files: ["edit/**/*.js"],
     languageOptions: {
       ecmaVersion: 2023,
@@ -61,7 +69,7 @@ export default [
     },
   },
   {
-    files: ["*.js", "map/**/*.js", "edit/**/*.js"],
+    files: ["*.js", "map/**/*.js", "edit/**/*.js", "pages/**/*.js"],
     rules: {
       "no-restricted-syntax": ["error", ...UNSAFE_HTML],
       "no-empty": ["error", { allowEmptyCatch: true }],
@@ -70,8 +78,7 @@ export default [
       "prefer-const": "error",
     },
   },
-  { files: ["stats.js", "evolution.js"], languageOptions: { globals: CHART_SCRIPTS } },
-  { files: ["stats.js"], languageOptions: { sourceType: "module" } },
+  { files: ["pages/*charts.js"], languageOptions: { globals: CHART_SCRIPTS } },
   {
     files: ["tests/js/**/*.js"],
     languageOptions: { ecmaVersion: 2023, sourceType: "commonjs", globals: globals.node },

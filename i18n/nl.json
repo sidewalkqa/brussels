@@ -121,6 +121,12 @@
       "partial": "gedocumenteerd aan één kant",
       "unknown": "geen tag"
     },
+    "crossingStatus": {
+      "complete": "volledig (markings + signals)",
+      "legacy": "crossing=* om te zetten",
+      "partial": "alleen markings of signals",
+      "missing": "geen tag"
+    },
     "missingCrossing": {
       "missingWay": "Way niet gekarteerd",
       "missingTag": "Tag footway=crossing ontbreekt",
@@ -316,13 +322,7 @@
       "legacyChart": "Oude tag crossing=* (verouderd)",
       "noLegacyTag": "zonder crossing=*",
       "other": "andere waarde",
-      "absent": "niet ingevuld",
-      "status": {
-        "complete": "volledig (markings + signals)",
-        "legacy": "crossing=* om te zetten",
-        "partial": "alleen markings of signals",
-        "missing": "geen tag"
-      }
+      "absent": "niet ingevuld"
     },
     "network": {
       "title": "Netwerk",
@@ -443,16 +443,9 @@
       "pctTitle": "Oversteekplaatsen: ingevulde tags",
       "pctSubtitle": "% van de highway=crossing-knopen die volledig zijn (crossing:markings=* en crossing:signals=*), en het aandeel van elk van die twee tags. crossing=* is verouderd en telt niet mee.",
       "valuesTitle": "Toestand van de tags op {{date}}",
-      "valuesTitleUndated": "Toestand van de tags",
       "valuesSubtitle": "Verdeling van de highway=crossing-knopen volgens de tags die ze dragen, voor het meest recente punt van de gekozen periode.",
       "noData": "Toestand van de tags nog niet beschikbaar voor {{date}}. Ze verschijnt zodra de geschiedenis opnieuw berekend is.",
-      "noHistory": "Nog geen gegevens over deze tags in de geschiedenis. Ze verschijnen zodra de geschiedenis opnieuw berekend is.",
-      "status": {
-        "complete": "volledig (markings + signals)",
-        "legacy": "crossing=* om te zetten",
-        "partial": "alleen markings of signals",
-        "missing": "geen tag"
-      }
+      "noHistory": "Nog geen gegevens over deze tags in de geschiedenis. Ze verschijnen zodra de geschiedenis opnieuw berekend is."
     },
     "footways": {
       "title": "Samenstelling van de voetpaden",
@@ -465,8 +458,7 @@
       "mixSubtitle": "separate / yes / partial / no / geen tag. Wanneer straten van „yes” naar „separate” gaan, zijn hun trottoirs als aparte ways getekend.",
       "byTypeTitle": "Detail per straattype",
       "byTypeSubtitle": "Zelfde samenstelling (separate / yes / partial / no / geen tag), opgesplitst per straattype, voor het meest recente punt van de gekozen periode.",
-      "noData": "Detail per straattype nog niet beschikbaar voor {{date}}. Het verschijnt na de volgende extractie.",
-      "noDataUndated": "Detail per straattype nog niet beschikbaar."
+      "noData": "Detail per straattype nog niet beschikbaar voor {{date}}. Het verschijnt na de volgende extractie."
     },
     "series": {
       "pedestrian": "Voetganger",

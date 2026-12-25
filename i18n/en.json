@@ -121,6 +121,12 @@
       "partial": "partial (1 side)",
       "unknown": "no tag"
     },
+    "crossingStatus": {
+      "complete": "complete (markings + signals)",
+      "legacy": "crossing=* to migrate",
+      "partial": "markings or signals only",
+      "missing": "no tag"
+    },
     "missingCrossing": {
       "missingWay": "Way not mapped",
       "missingTag": "footway=crossing tag missing",
@@ -316,13 +322,7 @@
       "legacyChart": "Old crossing=* tag (deprecated)",
       "noLegacyTag": "no crossing=*",
       "other": "other value",
-      "absent": "not filled in",
-      "status": {
-        "complete": "complete (markings + signals)",
-        "legacy": "crossing=* to migrate",
-        "partial": "markings or signals only",
-        "missing": "no tag"
-      }
+      "absent": "not filled in"
     },
     "network": {
       "title": "Network",
@@ -443,16 +443,9 @@
       "pctTitle": "Crossings: tags filled in",
       "pctSubtitle": "% of highway=crossing nodes that are complete (crossing:markings=* and crossing:signals=*), and the share of each of these two tags. crossing=* is deprecated and not counted.",
       "valuesTitle": "Tag status on {{date}}",
-      "valuesTitleUndated": "Tag status",
       "valuesSubtitle": "Breakdown of highway=crossing nodes by the tags they carry, for the latest point of the selected period.",
       "noData": "Tag status not yet available for {{date}}. It will appear once the history has been recomputed.",
-      "noHistory": "No data on these tags in the history yet. It will appear once the history has been recomputed.",
-      "status": {
-        "complete": "complete (markings + signals)",
-        "legacy": "crossing=* to migrate",
-        "partial": "markings or signals only",
-        "missing": "no tag"
-      }
+      "noHistory": "No data on these tags in the history yet. It will appear once the history has been recomputed."
     },
     "footways": {
       "title": "Footway composition",
@@ -465,8 +458,7 @@
       "mixSubtitle": "separate / yes / partial / no / no tag. When roads move from “yes” to “separate”, their sidewalks have been drawn as separate ways.",
       "byTypeTitle": "Detail by road type",
       "byTypeSubtitle": "Same composition (separate / yes / partial / no / no tag), broken down by road type, for the latest point of the selected period.",
-      "noData": "Detail by road type not yet available for {{date}}. It will appear after the next extraction.",
-      "noDataUndated": "Detail by road type not yet available."
+      "noData": "Detail by road type not yet available for {{date}}. It will appear after the next extraction."
     },
     "series": {
       "pedestrian": "Pedestrian",

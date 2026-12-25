@@ -31,7 +31,7 @@ STATIC = (
     "stats.js",
     "evolution.js",
 )
-STATIC_DIRS = ("map", "edit")
+STATIC_DIRS = ("map", "edit", "pages")
 PACKAGE_JSON = ROOT / "package.json"
 NODE_MODULES = ROOT / "node_modules"
 VENDOR_DIR = "vendor"

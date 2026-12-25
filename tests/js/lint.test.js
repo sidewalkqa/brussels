@@ -48,8 +48,9 @@ test("the html tag and empty strings are accepted", options, async () => {
 
 test("scripts see the globals of the scripts loaded before them", options, async () => {
   assert.deepEqual(await rules("buildRoute(); makePopupLayers(); setFilterIfLayer(); I18N.fromDocument();"), []);
-  assert.deepEqual(await rules("Chart.defaults.color = '#000';", "stats.js"), []);
+  assert.deepEqual(await rules("Chart.defaults.color = '#000';", "pages/charts.js"), []);
   assert.deepEqual(await rules("Chart.defaults.color = '#000';", "map/main.js"), ["no-undef"]);
+  assert.deepEqual(await rules("Chart.defaults.color = '#000';", "stats.js"), ["no-undef"]);
   assert.deepEqual(await rules("i18n.t('x');"), ["no-undef"]);
   assert.deepEqual(await rules("notDefinedAnywhere();"), ["no-undef"]);
 });

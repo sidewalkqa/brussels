@@ -101,6 +101,7 @@ HISTORY_PATHS = frozenset(
         "km_by_highway",
         "ped_km",
         "road_km",
+        "road_sidewalk_by_type",
         "road_sidewalk_no_explicit",
         "road_sidewalk_partial",
         "road_sidewalk_separate",
@@ -192,6 +193,12 @@ def page_text(name: str) -> str:
 
 def front_js() -> str:
     return "\n".join(read_text(name) for name in FRONT_JS)
+
+
+def page_js(page: str) -> str:
+    modules = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "pages").glob(f"{page}-*.js"))
+    assert modules
+    return "\n".join(read_text(name) for name in (f"{page}.js", *modules))
 
 
 def local_scripts(html: str) -> set:

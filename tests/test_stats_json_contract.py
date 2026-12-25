@@ -1,5 +1,7 @@
 import json
 import math
+import re
+from urllib.parse import urlparse
 
 import pytest
 
@@ -159,8 +161,8 @@ def _render(page_html: str, stats_json: dict):
         page.route("**/i18n.js", lambda r: r.fulfill(path=ROOT / "i18n.js", content_type="text/javascript"))
         page.route("**/stats.js", lambda r: r.fulfill(path=ROOT / "stats.js", content_type="text/javascript"))
         page.route(
-            "**/map/quality-layers.js",
-            lambda r: r.fulfill(path=ROOT / "map/quality-layers.js", content_type="text/javascript"),
+            re.compile(r"/(?:map|pages)/[\w-]+\.js$"),
+            lambda r: r.fulfill(path=ROOT / urlparse(r.request.url).path.lstrip("/"), content_type="text/javascript"),
         )
         page.route("**/html.js", lambda r: r.fulfill(path=ROOT / "html.js", content_type="text/javascript"))
         page.route("**/lang.js", lambda r: r.fulfill(path=ROOT / "lang.js", content_type="text/javascript"))

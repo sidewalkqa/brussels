@@ -12,6 +12,7 @@ from front_contract import (
     HISTORY_PATHS,
     LAYER_PROPS,
     PAGES,
+    ROOT,
     STATS_HTML_PATHS,
     app_stats_block,
     built_layers,
@@ -23,6 +24,7 @@ from front_contract import (
     layer_props,
     layer_sources,
     local_scripts,
+    page_js,
     page_text,
     push_trigger_paths,
     quality_layers,
@@ -33,7 +35,7 @@ from front_contract import (
 
 
 def test_stats_html_reads_match_contract():
-    assert stats_reads(read_text("stats.js")) == STATS_HTML_PATHS
+    assert stats_reads(page_js("stats")) == STATS_HTML_PATHS
 
 
 def test_app_js_stats_reads_match_contract():
@@ -56,9 +58,11 @@ def test_quality_layers_and_drawn_layers_are_the_same():
 def test_quality_colours_are_written_once():
     colours = set(re.findall(r'color2?: "(#\w{6})"', read_text("map/quality-layers.js")))
     shared = {"#22c55e", "#15803d", "#f97316", "#dc2626"}
-    for name in ("stats.js", "popups.js", "map/layers.js", "map/legend.js", "map/type-filters.js", "map/focus.js"):
+    pages = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "pages").glob("*.js"))
+    layers = ("popups.js", "map/layers.js", "map/legend.js", "map/type-filters.js", "map/focus.js")
+    for name in ("stats.js", "evolution.js", *pages, *layers):
         repeated = (colours - shared) & set(re.findall(r"#\w{6}\b", read_text(name)))
-        assert repeated <= ({"#eab308"} if name == "stats.js" else set()), (name, repeated)
+        assert repeated <= ({"#eab308", "#9ca3af"} if name == "pages/charts.js" else set()), (name, repeated)
 
 
 def test_every_layer_read_by_app_js_is_built():
@@ -72,20 +76,20 @@ def test_highways_slim_keeps_properties_read_by_app_js():
 
 
 def test_evolution_history_reads_match_contract():
-    assert history_reads(read_text("evolution.js")) == HISTORY_PATHS
+    assert history_reads(page_js("evolution")) == HISTORY_PATHS
 
 
-@pytest.mark.parametrize("name", ["stats.js", "evolution.js"])
-def test_every_chart_has_its_canvas(name):
-    src = read_text(name)
-    canvases = re.findall(r'<canvas id="([\w-]+)"', src)
-    drawn = re.findall(r"(?:makeChart|getElementById)\('(c-[\w-]+)'", src)
+@pytest.mark.parametrize("page", ["stats", "evolution"])
+def test_every_chart_has_its_canvas(page):
+    src = page_js(page)
+    canvases = re.findall(r"chartCard\(\{\s*id: '(c-[\w-]+)'", src)
+    drawn = re.findall(r"\bdraw\w+\('(c-[\w-]+)'", src)
     assert len(canvases) == len(set(canvases))
     assert sorted(canvases) == sorted(drawn)
 
 
 def test_evolution_pedestrian_types_match_config():
-    assert evolution_ped_types(read_text("evolution.js")) == PED_HIGHWAY_TYPES
+    assert evolution_ped_types(page_js("evolution")) == PED_HIGHWAY_TYPES
 
 
 def test_every_local_script_is_deployed_and_triggers_a_site_deploy():
@@ -107,6 +111,13 @@ def test_every_site_source_triggers_a_site_deploy():
     sources = {"build_site.py", "check_i18n.py", "templates/**", "i18n/**", *deployed_files()}
     for source in sources:
         assert any(source == pattern or fnmatch.fnmatch(source, pattern) for pattern in triggers), source
+
+
+def test_every_script_folder_triggers_the_tests_and_is_measured():
+    workflow = read_text(".github/workflows/tests.yml")
+    for folder in build_site.STATIC_DIRS:
+        assert workflow.count(f'- "{folder}/**"') == 2, folder
+        assert f"--include '{folder}/**'" in workflow, folder
 
 
 def test_data_pipeline_is_not_triggered_by_site_sources():

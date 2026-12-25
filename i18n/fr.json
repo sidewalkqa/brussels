@@ -121,6 +121,12 @@
       "partial": "documenté d'un seul côté",
       "unknown": "aucun tag"
     },
+    "crossingStatus": {
+      "complete": "complète (markings + signals)",
+      "legacy": "crossing=* à migrer",
+      "partial": "markings ou signals seul",
+      "missing": "aucun tag"
+    },
     "missingCrossing": {
       "missingWay": "Way non cartographié",
       "missingTag": "Tag footway=crossing absent",
@@ -316,13 +322,7 @@
       "legacyChart": "Ancien tag crossing=* (déprécié)",
       "noLegacyTag": "sans crossing=*",
       "other": "autre valeur",
-      "absent": "non renseigné",
-      "status": {
-        "complete": "complète (markings + signals)",
-        "legacy": "crossing=* à migrer",
-        "partial": "markings ou signals seul",
-        "missing": "aucun tag"
-      }
+      "absent": "non renseigné"
     },
     "network": {
       "title": "Réseau",
@@ -443,16 +443,9 @@
       "pctTitle": "Traversées : tags renseignés",
       "pctSubtitle": "% de nœuds highway=crossing complets (crossing:markings=* et crossing:signals=*), et part de chacun de ces deux tags. crossing=* est déprécié et n'entre pas dans le calcul.",
       "valuesTitle": "État des tags au {{date}}",
-      "valuesTitleUndated": "État des tags",
       "valuesSubtitle": "Répartition des nœuds highway=crossing selon les tags présents, pour le dernier point de la période choisie.",
       "noData": "État des tags pas encore disponible pour le {{date}}. Il apparaîtra quand l'historique aura été recalculé.",
-      "noHistory": "Pas encore de données sur ces tags dans l'historique. Elles apparaîtront quand l'historique aura été recalculé.",
-      "status": {
-        "complete": "complète (markings + signals)",
-        "legacy": "crossing=* à migrer",
-        "partial": "markings ou signals seul",
-        "missing": "aucun tag"
-      }
+      "noHistory": "Pas encore de données sur ces tags dans l'historique. Elles apparaîtront quand l'historique aura été recalculé."
     },
     "footways": {
       "title": "Composition des chemins piétons",
@@ -465,8 +458,7 @@
       "mixSubtitle": "separate / yes / partial / no / sans tag. Quand des routes passent de « yes » à « separate », leurs trottoirs ont été dessinés comme ways séparés.",
       "byTypeTitle": "Détail par type de route",
       "byTypeSubtitle": "Même composition (separate / yes / partial / no / sans tag), ventilée par type de route, pour le point le plus récent de la période sélectionnée.",
-      "noData": "Détail par type de route pas encore disponible pour le {{date}}. Il apparaîtra après la prochaine extraction.",
-      "noDataUndated": "Détail par type de route pas encore disponible."
+      "noData": "Détail par type de route pas encore disponible pour le {{date}}. Il apparaîtra après la prochaine extraction."
     },
     "series": {
       "pedestrian": "Piéton",
