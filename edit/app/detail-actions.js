@@ -23,6 +23,7 @@ export function installDetailActions(ctx) {
 
   ctx.el.detail.addEventListener("click", (e) => {
     const button = e.target.closest("[data-edit-action]");
+    if (button?.dataset.editAction === "retry-way" && state.detail.kind === "error") ctx.selectWay(state.detail.wayId);
     if (!button || state.detail.kind !== "way" || !state.detail.editable) return;
     actions.get(button.dataset.editAction)?.(button.dataset);
   });

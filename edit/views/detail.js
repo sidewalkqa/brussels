@@ -155,7 +155,10 @@ export function detailView(state, i18n, webUrl, settings = {}) {
   if (!state || state.kind === "none") return html``;
   if (state.kind === "loading") return html`<p>${t("edit.detail.loading")}</p>`;
   if (state.kind === "gone") return html`<p class="edit-note">${t("edit.detail.gone", { way: `w${state.wayId}` })}</p>`;
-  if (state.kind === "error") return html`<p class="edit-note">${t("edit.detail.error", { message: state.message || "" })}</p>`;
+  if (state.kind === "error") {
+    return html`<p class="edit-note">${t("edit.detail.error", { message: state.message || "" })}</p>
+      <button type="button" class="btn" data-edit-action="retry-way">${t("edit.detail.retry")}</button>`;
+  }
   const way = state.way;
   const tags = Object.entries(way.tags || {}).sort(([a], [b]) => a.localeCompare(b));
   return html`

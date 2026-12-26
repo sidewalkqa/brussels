@@ -32,6 +32,7 @@ export function installSelection(ctx) {
 
   function deselect() {
     selectionRun += 1;
+    reader.dropWaiting();
     ctx.clearPendingKeys();
     state.detail = { kind: "none" };
     ctx.showSelection(null);
@@ -113,7 +114,7 @@ export function installSelection(ctx) {
       ctx.showSelection(null);
       markHandled(id);
     } else {
-      state.detail = { kind: "error", message: errorMessage(err, i18n.t) };
+      state.detail = { kind: "error", wayId: id, message: errorMessage(err, i18n.t) };
     }
   }
 
@@ -126,9 +127,12 @@ export function installSelection(ctx) {
     if (!fresh && state.detail.kind === "loading" && state.detail.wayId === id) return;
     if (!fresh && isShown(id)) return reframeSelected();
     const run = ++selectionRun;
+    if (fresh) reader.clear();
+    reader.dropWaiting(id);
+    ctx.dropWaitingContext();
     showLoading(id);
     try {
-      const reading = await reader.read(id, fresh);
+      const reading = await reader.read(id);
       if (run !== selectionRun) return;
       showWay(reading, id);
     } catch (err) {

@@ -543,7 +543,8 @@
       "lastEdit": "Last edit",
       "editable": "Still matches the whitelist: editable.",
       "alreadyFixed": "No longer matches the whitelist: already fixed since.",
-      "gone": "{{way}} no longer exists on OSM (deleted or merged)."
+      "gone": "{{way}} no longer exists on OSM (deleted or merged).",
+      "retry": "Try again"
     },
     "land": {
       "title": "OpenStreetMap login",
@@ -654,6 +655,7 @@
     },
     "error": {
       "network": "no network connection, or the OSM server cannot be reached. Nothing was lost: try again once connected.",
+      "timeout": "the OSM server is not answering. Try again; your queue is kept.",
       "auth": "your OSM session has expired or the authorisation was revoked. Log in again; your queue is kept.",
       "forbidden": "OSM refused the request: the account may be blocked or must accept new terms on openstreetmap.org.",
       "rateLimit": "OSM limits how many edits a recent account can send per hour. Wait a little before sending the rest; your queue is kept.",

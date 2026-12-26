@@ -2,7 +2,7 @@ import { i18n } from "../map/i18n.js";
 import { store } from "../map/store.js";
 import { installWriteGuard, isAllowedUid } from "./access.js";
 import { createApiGuard } from "./api-guard.js";
-import { blockApi, createApiMeter, installApiChain } from "./api-meter.js";
+import { blockApi, classifyApiCall, createApiMeter, installApiChain } from "./api-meter.js";
 import { limitConcurrency } from "./api-queue.js";
 import { guardEnvironment, ownsSession, tabId } from "./auth.js";
 import { createClient } from "./client.js";
@@ -32,6 +32,8 @@ import { installReviewProgress } from "./app/review-progress.js";
 import { installSelection } from "./app/selection.js";
 import { installUpload } from "./app/upload.js";
 
+const BROWSING_CALLS = new Set(["map", "wayFull"]);
+
 const env = envFromDocument(document);
 const storage = window.localStorage;
 const meter = env.apiMeter ? createApiMeter({ storage, env: env.name, apiUrl: env.apiUrl }) : null;
@@ -48,7 +50,12 @@ installApiChain(window, {
   guard,
   authorized: () => ownsSession({ storage, env: env.name }),
   userAgent: USER_AGENT,
-  limit: (fetchImpl, options) => limitConcurrency(fetchImpl, { ...options, max: env.maxConcurrentApi }),
+  limit: (fetchImpl, options) => limitConcurrency(fetchImpl, {
+    ...options,
+    max: env.maxConcurrentApi,
+    urgent: (url, method) => !BROWSING_CALLS.has(classifyApiCall(url, method)),
+    silenceMs: (_, method) => method === "GET" ? env.readTimeoutMs : 0,
+  }),
 });
 if (!env.editEnabled) blockApi(window, env.apiUrl);
 const osm = createClient(window.OSM);

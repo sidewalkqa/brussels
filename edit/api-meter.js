@@ -24,6 +24,8 @@ export function classifyApiCall(url, method = "GET") {
   return "other";
 }
 
+const failureStatus = err => ({ AbortError: 0, ApiTimeoutError: "timeout" })[err && err.name] ?? "network";
+
 function emptyTotals(since) {
   return { since, total: 0, byKind: {}, byStatus: {}, failures: 0, peakPerMinute: 0, peakInFlight: 0, peakWaiting: 0 };
 }
@@ -63,7 +65,7 @@ export function createApiMeter({ storage, env, apiUrl, now = () => Date.now() })
   };
   const finish = status => {
     inFlight = Math.max(0, inFlight - 1);
-    if (status === "network" || status >= 400) {
+    if (typeof status === "string" || status >= 400) {
       const label = String(status);
       totals = { ...totals, failures: totals.failures + 1, byStatus: { ...totals.byStatus, [label]: (totals.byStatus[label] || 0) + 1 } };
       save();
@@ -82,7 +84,7 @@ export function createApiMeter({ storage, env, apiUrl, now = () => Date.now() })
           finish(response.status);
           return response;
         } catch (err) {
-          finish(err && err.name === "AbortError" ? 0 : "network");
+          finish(failureStatus(err));
           throw err;
         }
       };

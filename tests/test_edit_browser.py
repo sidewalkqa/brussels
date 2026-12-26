@@ -1391,6 +1391,19 @@ def test_a_slow_answer_for_an_earlier_click_never_replaces_the_latest_street(ses
     assert "w101" not in s.page.inner_text("#edit-detail")
 
 
+def test_going_back_and_forth_while_the_api_is_slow_asks_for_each_street_once(session, fake):
+    three_streets(fake)
+    s = session()
+    wait_candidates(s.page, 3)
+    hold_way_reads(s.page, 101, 1500)
+    s.page.evaluate("BPNEdit.resetApiStats()")
+    for way_id, dy in ((101, 0), (102, -0.0004), (101, 0), (102, -0.0004), (101, 0)):
+        click_way(s.page, CENTER[0], CENTER[1] + dy + 0.00001, way_id, expect_form=False)
+    wait_selected(s.page, 101)
+    time.sleep(0.5)
+    assert s.page.evaluate("BPNEdit.apiStats().byKind.wayFull") == 2
+
+
 def selection_queued(page):
     return map_eval(
         page, "const f = m.querySourceFeatures('edit-selection')[0]; return f ? f.properties.queued : null;"

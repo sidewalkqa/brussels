@@ -543,7 +543,8 @@
       "lastEdit": "Dernière modification",
       "editable": "Aucun tag sidewalk : éditable.",
       "alreadyFixed": "Ce way a déjà un tag sidewalk ou n'est plus une rue résidentielle : rien à faire.",
-      "gone": "{{way}} n'existe plus sur OSM (supprimé ou fusionné)."
+      "gone": "{{way}} n'existe plus sur OSM (supprimé ou fusionné).",
+      "retry": "Réessayer"
     },
     "land": {
       "title": "Connexion OpenStreetMap",
@@ -654,6 +655,7 @@
     },
     "error": {
       "network": "pas de connexion réseau, ou le serveur OSM est injoignable. Rien n'est perdu : réessayez une fois connecté.",
+      "timeout": "le serveur OSM ne répond pas. Réessayez ; votre file est conservée.",
       "auth": "votre session OSM a expiré ou l'autorisation a été révoquée. Reconnectez-vous ; votre file est conservée.",
       "forbidden": "OSM a refusé la demande : le compte est peut-être bloqué ou doit accepter de nouvelles conditions sur openstreetmap.org.",
       "rateLimit": "OSM limite le nombre de modifications qu'un compte récent peut envoyer par heure. Patientez un peu avant d'envoyer la suite ; votre file est conservée.",

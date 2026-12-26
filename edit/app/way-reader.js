@@ -1,21 +1,35 @@
+import { createSharedReads } from "../shared-reads.js";
+
 const MAX_READINGS = 200;
 
 export function createWayReader(ctx) {
   const { env, osm } = ctx;
   const readings = new Map();
+  const shared = createSharedReads();
   const isFresh = at => Date.now() - at < env.wayReuseMs;
 
-  async function read(id, fresh) {
-    const known = readings.get(id);
-    if (!fresh && known && isFresh(known.at)) return known;
-    const reading = { elements: await osm.getFeature("way", id, true), at: Date.now() };
+  function keep(id, reading) {
     readings.delete(id);
     readings.set(id, reading);
     if (readings.size > MAX_READINGS) readings.delete(readings.keys().next().value);
-    return reading;
   }
 
-  return { read, isFresh, forget: id => readings.delete(id), clear: () => readings.clear() };
+  async function read(id) {
+    const known = readings.get(id);
+    if (known && isFresh(known.at)) return known;
+    return shared.read(id, async (ticket) => {
+      const reading = { elements: await osm.getFeature("way", id, true, { ticket }), at: Date.now() };
+      if (!ticket.outdated) keep(id, reading);
+      return reading;
+    });
+  }
+
+  function clear() {
+    readings.clear();
+    shared.forgetSent();
+  }
+
+  return { read, isFresh, clear, forget: id => readings.delete(id), dropWaiting: wanted => shared.dropWaiting(id => id === wanted) };
 }
 
 export function wayWithCoords(elements, id) {

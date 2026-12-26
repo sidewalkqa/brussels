@@ -543,7 +543,8 @@
       "lastEdit": "Laatste wijziging",
       "editable": "Voldoet nog aan de witte lijst: bewerkbaar.",
       "alreadyFixed": "Voldoet niet meer aan de witte lijst: intussen al verbeterd.",
-      "gone": "{{way}} bestaat niet meer op OSM (verwijderd of samengevoegd)."
+      "gone": "{{way}} bestaat niet meer op OSM (verwijderd of samengevoegd).",
+      "retry": "Opnieuw proberen"
     },
     "land": {
       "title": "Aanmelden bij OpenStreetMap",
@@ -654,6 +655,7 @@
     },
     "error": {
       "network": "geen netwerkverbinding, of de OSM-server is onbereikbaar. Er gaat niets verloren: probeer opnieuw zodra je verbonden bent.",
+      "timeout": "de OSM-server antwoordt niet. Probeer het opnieuw; uw wachtrij blijft bewaard.",
       "auth": "je OSM-sessie is verlopen of de toestemming werd ingetrokken. Meld je opnieuw aan; je wachtrij blijft bewaard.",
       "forbidden": "OSM weigerde het verzoek: het account is mogelijk geblokkeerd of moet nieuwe voorwaarden aanvaarden op openstreetmap.org.",
       "rateLimit": "OSM beperkt hoeveel wijzigingen een recent account per uur kan verzenden. Wacht even voor je de rest verzendt; je wachtrij blijft bewaard.",
