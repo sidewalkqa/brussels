@@ -84,7 +84,7 @@ _ROADS = [
     (100, {"highway": "residential", "name": "Rue A", "sidewalk:both": "separate"}),
     (100, {"highway": "residential", "name": "Rue A", "sidewalk:left": "separate", "sidewalk:right": "no"}),
     (200, {"highway": "tertiary", "name": "Rue B", "sidewalk": "no"}),
-    (50, {"highway": "residential", "name": "Rue B", "sidewalk": "left"}),
+    (50, {"highway": "residential", "name": "rue b", "sidewalk": "left"}),
     (80, {"highway": "secondary", "name": "Rue C"}),
     (60, {"highway": "residential", "name": "Rue D", "sidewalk": "none"}),
     (100, {"highway": "residential", "sidewalk": "yes"}),
@@ -155,7 +155,7 @@ def test_written_layer(exported):
         "yes",
         "yes",
     ]
-    assert list(gdf["name"]) == ["rue a", "rue a", "rue b", "rue b", "rue c", "rue d", "", "rue f"]
+    assert list(gdf["name"]) == ["Rue A", "Rue A", "Rue B", "rue b", "Rue C", "Rue D", "", "Rue F"]
     assert list(gdf["short"]) == [False] * 7 + [True]
 
 

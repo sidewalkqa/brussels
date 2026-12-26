@@ -7,18 +7,11 @@ import geopandas as gpd
 import shapely
 
 from analysis_boundary import load_analysis_boundary
+from tag_values import clean_text
 
 METRIC_CRS = "EPSG:31370"
 SIMPLIFY_M = 5.0
 DECIMALS = 6
-
-
-def _text(value) -> str:
-    if value is None:
-        return ""
-    if isinstance(value, float) and value != value:
-        return ""
-    return str(value).strip()
 
 
 def _round_coords(geom):
@@ -32,7 +25,7 @@ def municipalities(src_path: str, boundary_path: str | None) -> gpd.GeoDataFrame
     for col in ("boundary", "admin_level", "name", "name:fr", "name:nl"):
         if col not in gdf.columns:
             gdf[col] = None
-    keep = (gdf["boundary"].map(_text) == "administrative") & (gdf["admin_level"].map(_text) == "8")
+    keep = (gdf["boundary"].map(clean_text) == "administrative") & (gdf["admin_level"].map(clean_text) == "8")
     gdf = gdf[keep & gdf.geometry.notna()]
     gdf = gdf[gdf.geometry.geom_type.isin(["Polygon", "MultiPolygon"])]
     if gdf.empty:
@@ -55,9 +48,9 @@ def export_communes(src_path: str, boundary_path: str | None, out_path: str) -> 
             {
                 "type": "Feature",
                 "properties": {
-                    "name": _text(row["name"]),
-                    "name_fr": _text(row["name:fr"]),
-                    "name_nl": _text(row["name:nl"]),
+                    "name": clean_text(row["name"]),
+                    "name_fr": clean_text(row["name:fr"]),
+                    "name_nl": clean_text(row["name:nl"]),
                 },
                 "geometry": shapely.geometry.mapping(geom),
             }

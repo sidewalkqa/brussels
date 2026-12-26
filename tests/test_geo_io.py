@@ -9,7 +9,7 @@ import geo_io
 from detect_missing_crossings import _has_parallel_sidewalk
 from geo_io import crossing_roads, indexed, read_lines, report_skipped_geometries, skip_geometry, tag
 from sidewalk_gap import _parallel_coverage
-from tag_values import clean_tag, safe_int
+from tag_values import clean_tag, clean_text, safe_int
 
 
 def _write(path, features):
@@ -42,6 +42,7 @@ def _no_leftover_counts():
 
 def test_clean_tag_and_safe_int_accept_whatever_geopandas_hands_over():
     assert [clean_tag(v) for v in (None, float("nan"), " Yes ", 3.5)] == ["", "", "yes", "3.5"]
+    assert [clean_text(v) for v in (None, float("nan"), " Rue d'Été ", 3.5)] == ["", "", "Rue d'Été", "3.5"]
     assert [safe_int(v) for v in (None, float("nan"), "12", 7.0, "abc")] == [0, 0, 12, 7, 0]
 
 

@@ -17,7 +17,7 @@ from config import (
 )
 from geo_io import GEOMETRY_ERRORS, skip_geometry
 from sidewalk_tags import has_absent_side
-from tag_values import clean_tag
+from tag_values import clean_tag, clean_text
 from timing import step
 
 _GAP_ROAD_TYPES = ROAD_TYPES_SIDEWALK_EXPECTED - {"service"}
@@ -289,7 +289,7 @@ def detect_sidewalk_gaps(
                     candidate_rows.append(
                         {
                             "geometry": geom,
-                            "name": clean_tag(road.get("name")) or "",
+                            "name": clean_text(road.get("name")),
                         }
                     )
             elif not has_left and not has_right:
@@ -301,7 +301,7 @@ def detect_sidewalk_gaps(
                 rows.append(
                     {
                         "geometry": geom,
-                        "name": clean_tag(road.get("name")) or "",
+                        "name": clean_text(road.get("name")),
                     }
                 )
 

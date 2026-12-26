@@ -30,6 +30,7 @@ from geo_io import (
     read_lines,
     skip_geometry,
     tag,
+    text,
     write_layer,
 )
 from tag_values import clean_tag
@@ -254,7 +255,7 @@ def _load_network(footways_path: str, roads_path: str, excluded_paths: list[tupl
 
     return _Network(
         roads=SpatialIndex(road_geoms),
-        road_names=list(tag(roads_gdf, "name")),
+        road_names=list(text(roads_gdf, "name")),
         excluded=excluded,
         crossings=crossings,
         footways=all_footways,

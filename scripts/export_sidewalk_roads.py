@@ -9,7 +9,7 @@ from pyproj import Transformer
 from analysis_boundary import touches_area
 from config import EDIT_CANDIDATE_HIGHWAYS, ROAD_TYPES_SIDEWALK_EXPECTED
 from sidewalk_tags import CATEGORY_SEPARATE, documentation, stats_category
-from tag_values import clean_tag, safe_int
+from tag_values import clean_tag, clean_text, safe_int
 
 _ROAD_TYPES = ROAD_TYPES_SIDEWALK_EXPECTED - {"service"}
 
@@ -106,7 +106,7 @@ def export_sidewalk_roads(
 
         road_length = row.geometry.length
         short = road_length < _MIN_LENGTH
-        name = clean_tag(row.get("name")) or ""
+        name = clean_text(row.get("name"))
         rows.append(
             {
                 "geometry": row.geometry,
@@ -127,8 +127,9 @@ def export_sidewalk_roads(
             n_separate_all_sides += 1
             separate_all_sides_m += road_length
 
-        if name:
-            street_documented[name] = street_documented.get(name, False) or category is not None
+        street = name.lower()
+        if street:
+            street_documented[street] = street_documented.get(street, False) or category is not None
 
     fb = {"geometry": None, "sw": "", "name": "", "osm_id": 0, "highway": "", "length_m": 0.0, "short": False}
     if rows:

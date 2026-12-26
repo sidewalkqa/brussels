@@ -12,7 +12,7 @@ from config import (
     FOOTWAY_CONN_TIP_MARGIN_M,
 )
 from geo_io import crossing_roads, indexed, read_lines, tag
-from tag_values import clean_tag
+from tag_values import clean_text
 from timing import step
 
 _MIN_CAND_LEN_M = 1.0
@@ -189,7 +189,7 @@ def detect_footway_connectivity_candidates(
                 continue
 
             n_flagged += 1
-            road_name = clean_tag(roads_gdf.iloc[best_ri]["name"]) if has_name_col else ""
+            road_name = clean_text(roads_gdf.iloc[best_ri]["name"]) if has_name_col else ""
             try:
                 osm_id = int(cand.get("@id") or 0)
             except (TypeError, ValueError):

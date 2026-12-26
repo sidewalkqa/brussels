@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 
 import geopandas as gpd
 import pandas as pd
@@ -10,7 +10,7 @@ from shapely.geometry import Point
 from shapely.strtree import STRtree
 
 from config import ROAD_TYPES_SIDEWALK_EXPECTED
-from tag_values import clean_tag, safe_int
+from tag_values import clean_tag, clean_text, safe_int
 
 LAMBERT = "EPSG:31370"
 WGS84 = "EPSG:4326"
@@ -46,10 +46,18 @@ def of_type(gdf: gpd.GeoDataFrame, geom_type: str) -> gpd.GeoDataFrame:
     return gdf[gdf.geometry.geom_type == geom_type].copy()
 
 
-def tag(gdf: gpd.GeoDataFrame, column: str) -> pd.Series:
+def _cleaned(gdf: gpd.GeoDataFrame, column: str, clean: Callable[[object], str]) -> pd.Series:
     if column not in gdf.columns:
         return pd.Series("", index=gdf.index)
-    return gdf[column].apply(clean_tag)
+    return gdf[column].apply(clean)
+
+
+def tag(gdf: gpd.GeoDataFrame, column: str) -> pd.Series:
+    return _cleaned(gdf, column, clean_tag)
+
+
+def text(gdf: gpd.GeoDataFrame, column: str) -> pd.Series:
+    return _cleaned(gdf, column, clean_text)
 
 
 def osm_ids(gdf: gpd.GeoDataFrame) -> pd.Series:
