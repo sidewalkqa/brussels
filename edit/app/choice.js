@@ -6,7 +6,7 @@ export function installChoice(ctx) {
 
   function editBlocked() {
     const d = state.detail;
-    return d.kind !== "way" || !d.editable || Boolean(editLock(d));
+    return d.kind !== "way" || !d.editable || ctx.isSending(d.way.id) || Boolean(editLock(d));
   }
 
   function queueChoice() {
@@ -41,6 +41,7 @@ export function installChoice(ctx) {
   }
 
   function clearChoice() {
+    if (ctx.isSending(state.detail.way.id)) return;
     unqueue({ mode: state.detail.choice.mode, both: "", left: "", right: "" });
     ctx.renderDetail();
   }

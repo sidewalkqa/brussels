@@ -586,7 +586,8 @@
       "lookTime_other": "Prenez le temps de regarder la rue : encore {{count}} secondes.",
       "tooFast": "Vous éditez trop vite : privilégiez la qualité plutôt que la quantité.",
       "paceCooldown_one": "Vous éditez encore trop vite. Pause de {{count}} seconde avant de reprendre : privilégiez la qualité plutôt que la quantité.",
-      "paceCooldown_other": "Vous éditez encore trop vite. Pause de {{count}} secondes avant de reprendre : privilégiez la qualité plutôt que la quantité."
+      "paceCooldown_other": "Vous éditez encore trop vite. Pause de {{count}} secondes avant de reprendre : privilégiez la qualité plutôt que la quantité.",
+      "sending": "Cette rue est en cours d'envoi : elle ne peut pas être modifiée pour l'instant."
     },
     "value": {
       "separate": "separate (cartographié à part)",
@@ -603,7 +604,8 @@
       "zones_one": "{{count}} changeset sur {{max}} au plus par envoi.",
       "zones_other": "{{count}} changesets sur {{max}} au plus par envoi.",
       "full": "Limite atteinte : seules les rues proches des zones déjà en file peuvent encore être ajoutées.",
-      "notSaved": "La file n'a pas pu être enregistrée dans ce navigateur (stockage plein ou navigation privée) : elle sera perdue si l'onglet est fermé ou rechargé. Envoyez-la avant."
+      "notSaved": "La file n'a pas pu être enregistrée dans ce navigateur (stockage plein ou navigation privée) : elle sera perdue si l'onglet est fermé ou rechargé. Envoyez-la avant.",
+      "sending": "en cours d'envoi"
     },
     "upload": {
       "source": "Sources (obligatoire)",
@@ -640,7 +642,8 @@
       "comment": "Commentaire du changeset {{n}}",
       "nodeMoved": "un nœud a été déplacé de {{distance}} m depuis la mise en file : vérifiez l'historique du way dans iD ou JOSM, retiré de la file.",
       "nodeUnverified": "un nœud de la rue n'a pas pu être relu sur OSM : impossible de vérifier qu'il n'a pas bougé, retiré de la file. Vérifiez le way dans iD ou JOSM avant de le remettre en file.",
-      "invalid": "intention invalide (clés ou valeurs inattendues), retiré de la file sans rien envoyer : refaites ce choix."
+      "invalid": "intention invalide (clés ou valeurs inattendues), retiré de la file sans rien envoyer : refaites ce choix.",
+      "outdated": "Une rue de la file a changé pendant la préparation : préparez l'envoi à nouveau."
     },
     "result": {
       "sent_one": "{{count}} changeset envoyé :",
@@ -727,6 +730,18 @@
       "error": "Impossible de lire les alentours de la rue : {{message}}",
       "retry": "Relire les alentours",
       "shown": "Alentours lus en direct sur OSM : trottoirs, chemins et escaliers en pointillés cyan, pistes cyclables en bleu."
+    },
+    "sending": {
+      "preparing": "Préparation de l'envoi :",
+      "title": "Envoi en cours :",
+      "titleMany": "Envoi du changeset {{current}} sur {{total}} :",
+      "step": {
+        "check": "vérification des rues sur OSM…",
+        "create": "création du changeset…",
+        "upload": "envoi des modifications…",
+        "close": "fermeture du changeset…"
+      },
+      "continue": "Vous pouvez continuer sur d'autres rues : elles attendront le prochain envoi."
     }
   }
 }

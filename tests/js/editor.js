@@ -4,6 +4,7 @@ const I18N = require("../../i18n.js");
 const { loadEdit: load, memoryStorage } = require("./helpers.js");
 
 const BASEMAPS = [];
+const LEAVING = [];
 
 function completeDom(el) {
   let proto = Object.getPrototypeOf(el);
@@ -16,7 +17,7 @@ function completeDom(el) {
 function freshDom() {
   const { document } = parseHTML(`<!doctype html><html lang="fr"><body>
     <div id="auth"><button id="login" data-edit-action="login"></button></div>
-    <span id="pending"></span><div id="queue"></div><div id="detail"></div>
+    <div id="sending" hidden></div><span id="pending"></span><div id="queue"></div><div id="detail"></div>
   </body></html>`);
   globalThis.document = document;
   globalThis.I18N = I18N;
@@ -24,6 +25,8 @@ function freshDom() {
   globalThis.fetch = async () => ({ ok: false });
   globalThis.window = {
     location: { origin: "https://example.test", pathname: "/" },
+    addEventListener: (event, fn) => LEAVING.push([event, fn]),
+    removeEventListener: (event, fn) => LEAVING.splice(LEAVING.findIndex(([name, known]) => name === event && known === fn) >>> 0, 1),
     BPNMap: { setBasemap: id => BASEMAPS.push(id) },
   };
   document.querySelectorAll("div").forEach(completeDom);
@@ -89,7 +92,7 @@ async function editor({ osm = {}, context = false, loggedIn = true, allowed = tr
         choice: choiceFromIntent(null), readAt: Date.now(), seenWhole: true, fitting: false, visible: true, ...detail,
       },
     },
-    el: { auth: byId("auth"), pending: byId("pending"), queue: byId("queue"), detail: byId("detail") },
+    el: { auth: byId("auth"), pending: byId("pending"), sending: byId("sending"), queue: byId("queue"), detail: byId("detail") },
     writeAllowed: () => allowed,
     qualityNow: () => ({ basemapOk: true, tooFast: false, paceLeftMs: 0, lookMode: "warn", lookHasty: false }),
     reviewState: () => null,
@@ -116,4 +119,4 @@ async function editor({ osm = {}, context = false, loggedIn = true, allowed = tr
   return { ctx, add, calls, called, live, detail: ctx.el.detail, queueEl: ctx.el.queue };
 }
 
-module.exports = { BASEMAPS, editor, nodeElements, press, settle, wayElement };
+module.exports = { BASEMAPS, LEAVING, editor, nodeElements, press, settle, wayElement };

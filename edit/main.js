@@ -54,6 +54,7 @@ installApiChain(window, {
     ...options,
     max: env.maxConcurrentApi,
     urgent: (url, method) => !BROWSING_CALLS.has(classifyApiCall(url, method)),
+    onStart: (url, method) => ctx.noteApiCall(classifyApiCall(url, method)),
     silenceMs: (_, method) => method === "GET" ? env.readTimeoutMs : 0,
   }),
 });
@@ -111,6 +112,7 @@ const ctx = {
     dockToggle: byId("edit-dock-toggle"),
     dockButtons: [...document.querySelectorAll("#edit-dock-position [data-dock]")],
     editBar: byId("edit-bar"),
+    sending: byId("edit-sending"),
     enterButton: byId("edit-enter"),
     pending: byId("edit-enter-pending"),
     exitButton: byId("edit-exit"),

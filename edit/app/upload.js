@@ -6,6 +6,7 @@ import { closeEmptyChangesets, planUpload, uploadGroups } from "../osm.js";
 import { tooLongMessage } from "../views/queue.js";
 import { createChangesetForm } from "./changeset-form.js";
 import { installQueuePanel } from "./queue-panel.js";
+import { installSending } from "./sending.js";
 
 const SETTLED_REASONS = new Set(["deleted", "already_fixed"]);
 
@@ -31,8 +32,8 @@ export function installUpload(ctx) {
     if (state.detail.kind === "way" && ids.includes(state.detail.way.id)) refreshSelected = state.detail.way.id;
   }
 
-  async function preparePlan() {
-    const plan = await planUpload(osm, queue.list(), env);
+  async function preparePlan(intents) {
+    const plan = await planUpload(osm, intents, env);
     dropFromQueue(plan.dropped);
     refreshIfSelected(plan.dropped.map(d => d.intent.wayId));
     return { ...plan, max: env.maxChangesetsPerUpload };
@@ -41,10 +42,12 @@ export function installUpload(ctx) {
   async function withBusy(task) {
     state.busy = true;
     ctx.renderQueue();
+    if (state.detail.kind === "way") ctx.renderDetail();
     try {
       await task();
     } finally {
       ctx.forgetReadings();
+      ctx.stopSending();
       state.busy = false;
       ctx.renderQueue();
       ctx.syncQueuedState();
@@ -71,11 +74,18 @@ export function installUpload(ctx) {
     endSessionIfRevoked(err);
   }
 
+  const stillQueued = ({ intent }) => JSON.stringify(queue.get(intent.wayId)) === JSON.stringify(intent);
+
   async function onPlan() {
+    if (state.busy) return;
     state.result = null;
+    ctx.startPreparing();
     await withBusy(async () => {
       try {
-        state.plan = await preparePlan();
+        const plan = await preparePlan(queue.list());
+        const outdated = !plan.ready.every(stillQueued);
+        state.plan = outdated ? null : plan;
+        if (outdated) state.result = { done: [], error: i18n.t("edit.plan.outdated") };
       } catch (err) {
         state.plan = null;
         showFailure(err);
@@ -95,7 +105,9 @@ export function installUpload(ctx) {
     }
   }
 
-  async function freshChangesetTags(group) {
+  async function freshChangesetTags(group, groups) {
+    const [{ way }] = group.entries;
+    ctx.noteChangeset(1 + groups.findIndex(({ entries }) => entries.some(entry => entry.way.id === way.id)));
     const me = await osm.getUser("me");
     const count = me && me.changesets ? Number(me.changesets.count) : NaN;
     if (state.user && Number.isFinite(count)) state.user.changesetsCount = count;
@@ -121,14 +133,14 @@ export function installUpload(ctx) {
     }
   }
 
-  async function sendPlan(announced) {
-    const plan = await preparePlan();
+  async function sendPlan(announced, wayIds) {
+    const plan = await preparePlan(queue.list().filter(({ wayId }) => wayIds.includes(wayId)));
     state.plan = plan;
     if (plan.tooMany || plan.groups.length !== announced || plan.dropped.length) {
       state.result = { done: [], error: i18n.t("edit.plan.changed") };
       return;
     }
-    const outcome = await uploadGroups({ osm, groups: plan.groups, tagsFor: freshChangesetTags, settings: env });
+    const outcome = await uploadGroups({ osm, groups: plan.groups, tagsFor: group => freshChangesetTags(group, plan.groups), settings: env });
     const { done, dropped, retried } = outcome;
     const sent = done.flatMap(d => d.wayIds);
     queue.remove(sent);
@@ -155,10 +167,13 @@ export function installUpload(ctx) {
       ctx.renderQueue();
       return;
     }
-    const announced = state.plan.groups.length;
-    await withBusy(() => sendPlan(announced).catch(showFailure));
+    const { groups } = state.plan;
+    const wayIds = groups.flatMap(({ entries }) => entries.map(({ way }) => way.id));
+    ctx.startSending(wayIds, groups.length);
+    await withBusy(() => sendPlan(groups.length, wayIds).catch(showFailure));
   }
 
+  installSending(ctx);
   installQueuePanel(ctx, { form, onPlan, onSend });
   Object.assign(ctx, { onPlan });
 }

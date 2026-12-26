@@ -27,6 +27,8 @@ export function installQueuePanel(ctx, { form, onPlan, onSend }) {
       comments: form.comments(),
       result: state.result,
       busy: state.busy,
+      uploading: ctx.isUploading(),
+      isSending: ctx.isSending,
       loggedIn: Boolean(state.user),
       notAllowed: Boolean(state.user) && !ctx.writeAllowed(),
       notSaved: items.length > 0 && !queue.persisted(),
@@ -54,6 +56,10 @@ export function installQueuePanel(ctx, { form, onPlan, onSend }) {
     ctx.syncQueuedState();
   }
 
+  function dequeue(wayId) {
+    if (!ctx.isSending(wayId)) changeQueue(() => queue.remove(wayId));
+  }
+
   function openQueued(wayId) {
     if (Number.isSafeInteger(wayId) && wayId > 0) ctx.selectWay(wayId);
   }
@@ -66,8 +72,8 @@ export function installQueuePanel(ctx, { form, onPlan, onSend }) {
 
   const actions = new Map([
     ["open-queued", ({ wayId }) => openQueued(Number(wayId))],
-    ["dequeue", ({ wayId }) => changeQueue(() => queue.remove(Number(wayId)))],
-    ["undo", () => changeQueue(() => queue.undo())],
+    ["dequeue", ({ wayId }) => dequeue(Number(wayId))],
+    ["undo", () => changeQueue(() => queue.undo(ctx.isSending))],
     ["plan", onPlan],
     ["send", onSend],
     ["goto-login", goToLogin],

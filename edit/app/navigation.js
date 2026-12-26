@@ -52,6 +52,10 @@ export function installNavigation(ctx) {
   function skipSelected() {
     const d = ctx.state.detail;
     if (d.kind !== "way") return;
+    if (ctx.isSending(d.way.id)) {
+      selectNext();
+      return;
+    }
     skipped.add(d.way.id);
     if (queue.has(d.way.id)) {
       queue.remove(d.way.id);

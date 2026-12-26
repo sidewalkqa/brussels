@@ -67,7 +67,7 @@ function uploadFormView(state, i18n, settings) {
   const invalid = (state.tooLong || []).length > 0;
   const blocked = !state.loggedIn || state.notAllowed || state.busy || invalid;
   return html`
-    <div class="edit-upload">
+    <fieldset class="edit-upload"${state.uploading ? html` disabled` : ""}>
       <label class="edit-field">${t("edit.upload.remark")}
         <input type="text" name="cs-remark" maxlength="120" value="${f.remark}" placeholder="${t("edit.upload.remarkPlaceholder")}">
       </label>
@@ -91,7 +91,7 @@ function uploadFormView(state, i18n, settings) {
       </div>
       ${!state.loggedIn && html`<p class="edit-warn" role="status" data-edit-send-blocked="login">${t("edit.upload.sendBlockedLogin")} <button type="button" class="edit-link" data-edit-action="goto-login">${t("edit.upload.gotoLogin")}</button></p>`}
       ${state.loggedIn && state.notAllowed && html`<p class="edit-warn" role="status" data-edit-access="send-blocked">${t("edit.upload.notAllowed")}</p>`}
-    </div>
+    </fieldset>
   `;
 }
 
@@ -104,6 +104,7 @@ function zonesView(state, i18n) {
 
 export function queueView(state, i18n, webUrl, settings) {
   const { t } = i18n;
+  const { isSending = () => false } = state;
   const items = state.items;
   return html`
     <h3>${t("edit.queue.title", { count: items.length })}</h3>
@@ -114,10 +115,12 @@ export function queueView(state, i18n, webUrl, settings) {
       <ul class="edit-queue">
         ${items.map(i => html`<li>
           <span><button type="button" class="edit-open" data-edit-action="open-queued" data-way-id="${i.wayId}" title="${t("edit.queue.open")}">${wayLabel(i)}</button><br><span class="edit-help">${tagSummary(i.set)}</span></span>
-          <button type="button" class="edit-link" data-edit-action="dequeue" data-way-id="${i.wayId}">${t("edit.queue.remove")}</button>
+          ${isSending(i.wayId)
+            ? html`<span class="edit-help" data-edit-sending="${i.wayId}">${t("edit.queue.sending")}</span>`
+            : html`<button type="button" class="edit-link" data-edit-action="dequeue" data-way-id="${i.wayId}">${t("edit.queue.remove")}</button>`}
         </li>`)}
       </ul>
-      <button type="button" class="edit-link" data-edit-action="undo">${t("edit.queue.undo")}</button>
+      ${items.some(i => !isSending(i.wayId)) && html`<button type="button" class="edit-link" data-edit-action="undo">${t("edit.queue.undo")}</button>`}
       ${uploadFormView(state, i18n, settings)}
     `}
     ${state.busy && html`<p class="edit-help">${t("edit.upload.busy")}</p>`}

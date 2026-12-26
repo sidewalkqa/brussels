@@ -68,7 +68,7 @@ async function fetchBuffered(fetchImpl, input, init, signal, silenceMs) {
   }
 }
 
-export function limitConcurrency(fetchImpl, { max = 2, matches = () => true, onWaiting = () => {}, urgent = () => false, silenceMs = () => 0 } = {}) {
+export function limitConcurrency(fetchImpl, { max = 2, matches = () => true, onWaiting = () => {}, urgent = () => false, silenceMs = () => 0, onStart = () => {} } = {}) {
   let running = 0;
   const waiting = [];
   const report = () => onWaiting(waiting.length);
@@ -105,6 +105,7 @@ export function limitConcurrency(fetchImpl, { max = 2, matches = () => true, onW
       };
       job.start = async () => {
         if (signal) signal.removeEventListener("abort", job.cancel);
+        onStart(url, method);
         try {
           resolve(await fetchBuffered(fetchImpl, input, init, signal, silenceMs(url, method)));
         } catch (err) {

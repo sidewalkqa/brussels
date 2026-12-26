@@ -85,6 +85,7 @@ export function createChangesetForm(ctx) {
   };
 
   queueEl.addEventListener("input", ({ target }) => {
+    if (ctx.isUploading()) return;
     fields[target.name]?.(target);
     if (COMMENT_FIELDS.has(target.name)) showComments();
     showIssues();

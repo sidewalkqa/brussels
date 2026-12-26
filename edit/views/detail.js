@@ -20,6 +20,7 @@ function chips(side, selected, i18n, locked = false) {
 }
 
 export function editLock(state) {
+  if (state.sending) return "sending";
   if (state.fitting) return "moving";
   if (state.basemapOk === false) return "basemap";
   if (state.seenWhole === false) return "hidden";
@@ -33,6 +34,7 @@ export function editLock(state) {
 
 function lockView(lock, state, i18n) {
   const { t } = i18n;
+  if (lock === "sending") return html`<p class="edit-warn" role="status">${t("edit.form.sending")}</p>`;
   if (lock === "moving") return html`<p class="edit-help" role="status">${t("edit.form.fitting")}</p>`;
   if (lock === "basemap") {
     return html`<div class="edit-lock" role="status">
@@ -128,7 +130,7 @@ export function editFormView(state, i18n, settings = {}) {
         <button type="button" class="btn" data-edit-action="queue"${complete && !locked ? "" : html` disabled`}>${state.queued ? t("edit.form.update") : t("edit.form.add")}</button>`}
       ${state.queued && html`
         <p class="edit-ok edit-queued">${t("edit.form.queued", { tags: tagSummary(state.queued.set) })}
-          <button type="button" class="edit-link" data-edit-action="unqueue">${t("edit.form.unqueue")}</button></p>`}
+          ${!state.sending && html`<button type="button" class="edit-link" data-edit-action="unqueue">${t("edit.form.unqueue")}</button>`}</p>`}
       <div class="edit-step">
         <button type="button" class="edit-link" data-edit-action="skip">${t("edit.form.skip")} <kbd>p</kbd></button>
         <button type="button" class="edit-link" data-edit-action="next">${t("edit.form.next")} <kbd>→</kbd></button>

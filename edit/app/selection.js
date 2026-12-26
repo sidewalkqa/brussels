@@ -24,7 +24,7 @@ export function installSelection(ctx) {
 
   function renderDetail() {
     const d = state.detail;
-    if (d.kind === "way" && d.editable) state.detail = { ...d, ...ctx.qualityNow(), room: roomFor(d) };
+    if (d.kind === "way" && d.editable) state.detail = { ...d, ...ctx.qualityNow(), room: roomFor(d), sending: ctx.isSending(d.way.id) };
     detailEl.innerHTML = html`${detailView(state.detail, i18n, env.webUrl, env)}`;
     ctx.showSideLines();
     ctx.redrawSelection();

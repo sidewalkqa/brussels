@@ -681,6 +681,30 @@ def test_n7_a_slow_server_cannot_be_hit_twice_by_a_double_click(session, fake):
     assert len(fake.creates) == 1
 
 
+def test_the_banner_follows_a_slow_sending_while_another_street_is_edited(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
+    fake.add_way(102, line_at(CENTER, dy=-0.0004), street("Rue B", "Bstraat"))
+    fake.add_way(103, line_at(FAR_WEST), street("Rue C", "Cstraat"))
+    s = session(queue=[intent_for(fake, 101), intent_for(fake, 103)])
+    step = "document.querySelector('[data-sending-step]')?.dataset.sendingStep"
+    wait_candidates(s.page, 2)
+    prepare(s.page)
+    s.page.check('input[name="cs-source"][value="survey"]')
+    hold_api(s.page, "changeset/create", 6000)
+    s.page.click('[data-edit-action="send"]')
+    wait(s.page, f"() => {step} === 'create'")
+    assert s.page.is_visible("#edit-sending")
+    assert s.page.locator('[data-edit-sending="101"]').count() == 1
+    click_way(s.page, CENTER[0], CENTER[1] - 0.0004 + 0.00001, 102)
+    s.page.click('[data-side="both"][data-value="separate"]')
+    assert queue_ids(s.page) == [101, 103, 102]
+    assert fake.uploads == []
+    wait_idle(s.page)
+    assert s.page.is_hidden("#edit-sending")
+    assert [u["ways"] for u in fake.uploads] == [[101], [103]]
+    assert queue_ids(s.page) == [102]
+
+
 def test_n8_a_failure_on_the_second_changeset_keeps_the_rest_queued(session, fake):
     fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
     fake.add_way(102, line_at(FAR_SOUTH), street("Rue B", "Bstraat"))

@@ -586,7 +586,8 @@
       "lookTime_other": "Take the time to look at the street: {{count}} more seconds.",
       "tooFast": "You are editing too fast: favour quality over quantity.",
       "paceCooldown_one": "You are still editing too fast. {{count}} second pause before you can go on: favour quality over quantity.",
-      "paceCooldown_other": "You are still editing too fast. {{count}} second pause before you can go on: favour quality over quantity."
+      "paceCooldown_other": "You are still editing too fast. {{count}} second pause before you can go on: favour quality over quantity.",
+      "sending": "This street is being sent: it cannot be changed for now."
     },
     "value": {
       "separate": "separate (mapped as its own way)",
@@ -603,7 +604,8 @@
       "zones_one": "{{count}} changeset out of {{max}} at most per upload.",
       "zones_other": "{{count}} changesets out of {{max}} at most per upload.",
       "full": "Limit reached: only streets close to the areas already queued can still be added.",
-      "notSaved": "The queue could not be saved in this browser (storage full or private browsing): it will be lost if the tab is closed or reloaded. Send it first."
+      "notSaved": "The queue could not be saved in this browser (storage full or private browsing): it will be lost if the tab is closed or reloaded. Send it first.",
+      "sending": "being sent"
     },
     "upload": {
       "source": "Sources (required)",
@@ -640,7 +642,8 @@
       "comment": "Comment of changeset {{n}}",
       "nodeMoved": "a node was moved {{distance}} m since it was queued: check the way's history in iD or JOSM, removed from the queue.",
       "nodeUnverified": "a node of the street could not be read back from OSM: there is no way to check it has not moved, removed from the queue. Check the way in iD or JOSM before queueing it again.",
-      "invalid": "invalid intent (unexpected values or keys), removed from the queue without sending anything: make this choice again."
+      "invalid": "invalid intent (unexpected values or keys), removed from the queue without sending anything: make this choice again.",
+      "outdated": "A street in the queue changed during the preparation: prepare the sending again."
     },
     "result": {
       "sent_one": "{{count}} changeset sent:",
@@ -727,6 +730,18 @@
       "error": "Could not read the street's surroundings: {{message}}",
       "retry": "Read the surroundings again",
       "shown": "Surroundings read live from OSM: sidewalks, paths and steps in dashed cyan, cycleways in blue."
+    },
+    "sending": {
+      "preparing": "Preparing to send:",
+      "title": "Sending:",
+      "titleMany": "Sending changeset {{current}} of {{total}}:",
+      "step": {
+        "check": "checking the streets on OSM…",
+        "create": "creating the changeset…",
+        "upload": "sending the changes…",
+        "close": "closing the changeset…"
+      },
+      "continue": "You can carry on with other streets: they will wait for the next sending."
     }
   }
 }
