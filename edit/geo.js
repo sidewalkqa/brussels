@@ -28,3 +28,5 @@ export function spanM([w, s, e, n]) {
   const mid = (s + n) / 2;
   return Math.max(distanceM([w, mid], [e, mid]), distanceM([w, s], [w, n]));
 }
+
+export const bboxCenter = ([w, s, e, n]) => [(w + e) / 2, (s + n) / 2];

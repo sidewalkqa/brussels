@@ -1,4 +1,4 @@
-import { boxOf, boxVisible, fitPadding, freeRect } from "../viewport.js";
+import { boxOf, boxVisible, canvasSize, fitPadding, freeRect } from "../viewport.js";
 
 export const FIT_MARGIN_PX = 40;
 export const VISIBLE_MARGIN_PX = 4;
@@ -11,7 +11,7 @@ export function installCamera(ctx) {
   function viewArea() {
     const map = ctx.map;
     const dock = ctx.el.dock;
-    const canvas = { width: map.getCanvas().clientWidth, height: map.getCanvas().clientHeight };
+    const canvas = canvasSize(map);
     const narrow = window.matchMedia("(max-width: 600px)").matches;
     const rect = dock.classList.contains("open") ? dock.getBoundingClientRect() : null;
     return { canvas, free: freeRect(canvas, rect, narrow ? "bottom" : dock.dataset.position) };

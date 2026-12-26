@@ -1,6 +1,8 @@
 import { i18n } from "../../map/i18n.js";
+import { bboxCenter } from "../geo.js";
 import { nextCandidate } from "../next.js";
 import { navView } from "../views/detail.js";
+import { mapCenter } from "../viewport.js";
 
 export function installNavigation(ctx) {
   const { env, queue, skipped } = ctx;
@@ -27,10 +29,7 @@ export function installNavigation(ctx) {
     if (!map) return false;
     const d = ctx.state.detail;
     const current = d.kind === "way" ? d.way.id : null;
-    const here = map.getCenter();
-    const from = current && d.bbox
-      ? [(d.bbox[0] + d.bbox[2]) / 2, (d.bbox[1] + d.bbox[3]) / 2]
-      : [here.lng, here.lat];
+    const from = current && d.bbox ? bboxCenter(d.bbox) : mapCenter(map);
     const pool = [...ctx.liveFeatures.values()];
     const base = new Set([...skipped.list(), ...queue.list().map(i => i.wayId)]);
     if (current) base.add(current);
