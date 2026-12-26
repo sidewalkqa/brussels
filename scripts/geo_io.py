@@ -6,12 +6,14 @@ from collections.abc import Iterable
 import geopandas as gpd
 import pandas as pd
 from shapely.errors import ShapelyError
+from shapely.geometry import Point
 from shapely.strtree import STRtree
 
 from config import ROAD_TYPES_SIDEWALK_EXPECTED
-from tag_values import clean_tag
+from tag_values import clean_tag, safe_int
 
 LAMBERT = "EPSG:31370"
+WGS84 = "EPSG:4326"
 CROSSING_ROAD_TYPES = ROAD_TYPES_SIDEWALK_EXPECTED - {"service"}
 MIN_CROSSING_ROAD_LENGTH = 15.0
 GEOMETRY_ERRORS = (ShapelyError, ValueError, TypeError)
@@ -33,12 +35,15 @@ def report_skipped_geometries() -> dict[str, int]:
 
 
 def read_lines(path: str, columns: Iterable[str] = ()) -> gpd.GeoDataFrame:
-    gdf = gpd.read_file(path)
-    gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs(LAMBERT)
+    gdf = of_type(gpd.read_file(path), "LineString").to_crs(LAMBERT)
     for col in columns:
         if col not in gdf.columns:
             gdf[col] = ""
     return gdf
+
+
+def of_type(gdf: gpd.GeoDataFrame, geom_type: str) -> gpd.GeoDataFrame:
+    return gdf[gdf.geometry.geom_type == geom_type].copy()
 
 
 def tag(gdf: gpd.GeoDataFrame, column: str) -> pd.Series:
@@ -47,9 +52,49 @@ def tag(gdf: gpd.GeoDataFrame, column: str) -> pd.Series:
     return gdf[column].apply(clean_tag)
 
 
+def osm_ids(gdf: gpd.GeoDataFrame) -> pd.Series:
+    if "@id" not in gdf.columns:
+        return pd.Series(0, index=gdf.index)
+    return gdf["@id"].apply(safe_int)
+
+
 def indexed(geoms: Iterable) -> tuple[list, STRtree | None]:
     items = list(geoms)
     return items, (STRtree(items) if items else None)
+
+
+class SpatialIndex:
+    def __init__(self, geoms: Iterable):
+        self.geoms, self.tree = indexed(geoms)
+
+    def __len__(self) -> int:
+        return len(self.geoms)
+
+    def candidates(self, zone) -> list[int]:
+        return [] if self.tree is None else list(self.tree.query(zone))
+
+    def around(self, point: Point, radius: float) -> list[int]:
+        return self.candidates(point.buffer(radius))
+
+    def within(self, point: Point, radius: float) -> list[int]:
+        return [i for i in self.around(point, radius) if self.distance(i, point) <= radius]
+
+    def distance(self, i: int, point: Point) -> float:
+        return self.geoms[i].distance(point)
+
+    def closest(self, candidates: list[int], point: Point) -> int | None:
+        return min(candidates, key=lambda i: self.distance(i, point), default=None)
+
+    def touches(self, zone) -> bool:
+        return any(self.geoms[i].intersects(zone) for i in self.candidates(zone))
+
+
+def write_layer(rows: list[dict], empty_row: dict, path: str) -> None:
+    if rows:
+        gdf = gpd.GeoDataFrame(rows, crs=LAMBERT).to_crs(WGS84)
+    else:
+        gdf = gpd.GeoDataFrame([empty_row], crs=WGS84)
+    gdf.to_file(path, driver="GeoJSON")
 
 
 def crossing_roads(path: str) -> tuple[gpd.GeoDataFrame, list, STRtree]:

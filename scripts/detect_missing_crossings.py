@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import math
+from collections import Counter
+from typing import NamedTuple
 
 import geopandas as gpd
 from shapely.geometry import Point, shape
@@ -17,13 +19,86 @@ from config import (
     CROSSING_WAY_SEARCH_RADIUS_M,
     CROSSING_WRONG_TAG_SNAP_M,
 )
-from geo_io import GEOMETRY_ERRORS, crossing_roads, indexed, read_lines, skip_geometry, tag
-from tag_values import clean_tag, safe_int
+from geo_io import (
+    GEOMETRY_ERRORS,
+    LAMBERT,
+    WGS84,
+    SpatialIndex,
+    crossing_roads,
+    of_type,
+    osm_ids,
+    read_lines,
+    skip_geometry,
+    tag,
+    write_layer,
+)
+from tag_values import clean_tag
 from timing import step
 
 _WRONG_FOOTWAY_VALUES = frozenset({"sidewalk"})
-
 _MIN_CLIP_LEN = 3.0
+_MIN_EXCLUDED_LEN = 3.0
+_OUTPUT_PATH = "missing_crossings.geojson"
+
+_STAT_KEYS = (
+    "crossings_outside_boundary",
+    "crossing_nodes_found",
+    "no_eligible_road",
+    "on_excluded_way",
+    "crossing_connected",
+    "crossing_continuous",
+    "crossing_fully_mapped",
+    "connected_pedestrian_only",
+    "sidewalk_missing_or_skewed",
+    "missing_crossing_way",
+    "missing_crossing_tag",
+    "wrong_crossing_tag",
+    "missing_crossings_detected",
+)
+
+_FLAG_TYPES = {
+    "missing_crossing_way": "missing_way",
+    "missing_crossing_tag": "missing_tag",
+    "wrong_crossing_tag": "wrong_tag",
+}
+
+_EMPTY_ROW = {
+    "geometry": None,
+    "name": "",
+    "type": "",
+    "left": False,
+    "right": False,
+    "osm_id": 0,
+    "nearest_tag_m": -1.0,
+    "detect_radius": int(CROSSING_WAY_SEARCH_RADIUS_M),
+    "way_osm_id": 0,
+    "footway_value": "",
+}
+
+
+class _CrossingNode(NamedTuple):
+    point: Point
+    continuous: bool
+    osm_id: int
+
+
+class _Network(NamedTuple):
+    roads: SpatialIndex
+    road_names: list[str]
+    excluded: SpatialIndex
+    crossings: SpatialIndex
+    footways: SpatialIndex
+    pedestrian: SpatialIndex
+    sidewalks: SpatialIndex
+    wrong_tag: SpatialIndex
+    wrong_tag_ids: list[int]
+    wrong_tag_values: list[str]
+
+
+class _Outcome(NamedTuple):
+    stat: str
+    connected: bool = False
+    row: dict | None = None
 
 
 def _road_geometry_at(road_geom, node_pt, step: float = 3.0) -> tuple[tuple[float, float], float] | None:
@@ -95,10 +170,6 @@ def _has_parallel_sidewalk(zone, road_bearing: float, tree: STRtree, geoms: list
     return False
 
 
-def _intersects_any(zone, tree: STRtree, geoms: list) -> bool:
-    return any(geoms[i].intersects(zone) for i in tree.query(zone))
-
-
 def _load_crossing_nodes(highways_path: str) -> gpd.GeoDataFrame:
     with open(highways_path, encoding="utf-8") as fh:
         raw = json.load(fh)
@@ -131,96 +202,186 @@ def _load_crossing_nodes(highways_path: str) -> gpd.GeoDataFrame:
             skip_geometry("missing crossings: crossing node")
             continue
     if not rows:
-        return gpd.GeoDataFrame(geometry=[], crs="EPSG:4326").to_crs("EPSG:31370")
-    return gpd.GeoDataFrame(rows, crs="EPSG:4326").to_crs("EPSG:31370")
+        return gpd.GeoDataFrame(geometry=[], crs=WGS84).to_crs(LAMBERT)
+    return gpd.GeoDataFrame(rows, crs=WGS84).to_crs(LAMBERT)
 
 
-def _crossing_ways(footways: gpd.GeoDataFrame) -> tuple[list, STRtree | None]:
-    mask = (tag(footways, "highway") == "footway") & (tag(footways, "footway") == "crossing")
-    return indexed(footways[mask].geometry)
-
-
-def _highway_ways(footways: gpd.GeoDataFrame, highway: str) -> tuple[list, STRtree | None]:
-    return indexed(footways[tag(footways, "highway") == highway].geometry)
-
-
-def _sidewalk_ways(footways: gpd.GeoDataFrame) -> tuple[list, STRtree | None]:
-    mask = (tag(footways, "highway") == "footway") & (tag(footways, "footway") == "sidewalk")
-    geoms, tree = indexed(footways[mask].geometry)
-    print(f"  footway=sidewalk ways: {len(geoms)}")
-    return geoms, tree
-
-
-def _wrong_tag_ways(footways: gpd.GeoDataFrame) -> tuple[list, list, list, STRtree | None]:
-    mask = (
-        (tag(footways, "highway") == "footway")
-        & (tag(footways, "footway").isin(_WRONG_FOOTWAY_VALUES))
-        & (tag(footways, "location") != "underground")
-    )
-    sub = footways[mask]
-    geoms, tree = indexed(sub.geometry)
-    ids = [safe_int(v) for v in sub["@id"]] if "@id" in sub.columns else [0] * len(sub)
-    values = [clean_tag(v) for v in sub["footway"]]
-    return geoms, ids, values, tree
-
-
-def _find_wrong_tag_way(
-    node_pt: Point, tree: STRtree | None, geoms: list, ids: list, values: list
-) -> tuple[int, str] | None:
-    if tree is None:
-        return None
-    zone = node_pt.buffer(CROSSING_WRONG_TAG_SNAP_M)
-    hits = [i for i in tree.query(zone) if geoms[i].distance(node_pt) <= CROSSING_WRONG_TAG_SNAP_M]
-    if not hits:
-        return None
-    best = min(hits, key=lambda i: geoms[i].distance(node_pt))
-    return ids[best], values[best]
-
-
-def _load_excluded_roads(
-    paths_and_types: list[tuple[str, str]],
-) -> tuple[list, STRtree | None]:
-    all_geoms: list = []
-    for path, hw_tag in paths_and_types:
+def _load_excluded_roads(paths_and_types: list[tuple[str, str]]) -> SpatialIndex:
+    geoms: list = []
+    for path, highway in paths_and_types:
         try:
             gdf = gpd.read_file(path)
         except Exception as e:
             print(f"  {path} not available: {e}")
             continue
-        gdf = gdf[gdf.geometry.geom_type == "LineString"].copy().to_crs("EPSG:31370")
+        gdf = of_type(gdf, "LineString").to_crs(LAMBERT)
         if "highway" not in gdf.columns:
             continue
-        gdf = gdf[gdf["highway"].apply(clean_tag) == hw_tag]
-        gdf = gdf[gdf.geometry.length >= 3.0]
-        n = len(gdf)
-        all_geoms.extend(list(gdf.geometry))
-        print(f"    {hw_tag}: {n}")
-    if not all_geoms:
-        return [], None
-    return all_geoms, STRtree(all_geoms)
+        gdf = gdf[tag(gdf, "highway") == highway]
+        gdf = gdf[gdf.geometry.length >= _MIN_EXCLUDED_LEN]
+        geoms.extend(gdf.geometry)
+        print(f"    {highway}: {len(gdf)}")
+    return SpatialIndex(geoms)
 
 
-_STAT_KEYS = (
-    "crossings_outside_boundary",
-    "crossing_nodes_found",
-    "no_eligible_road",
-    "on_excluded_way",
-    "crossing_connected",
-    "crossing_continuous",
-    "crossing_fully_mapped",
-    "connected_pedestrian_only",
-    "sidewalk_missing_or_skewed",
-    "missing_crossing_way",
-    "missing_crossing_tag",
-    "wrong_crossing_tag",
-    "missing_crossings_detected",
-)
+def _load_network(footways_path: str, roads_path: str, excluded_paths: list[tuple[str, str]]) -> _Network:
+    with step("read footways"):
+        footways = read_lines(footways_path, ("highway", "footway"))
+
+    with step("index footways"):
+        highway = tag(footways, "highway")
+        footway = tag(footways, "footway")
+        is_footway = highway == "footway"
+        crossings = SpatialIndex(footways[is_footway & (footway == "crossing")].geometry)
+        all_footways = SpatialIndex(footways[is_footway].geometry)
+        pedestrian = SpatialIndex(footways[highway == "pedestrian"].geometry)
+        sidewalks = SpatialIndex(footways[is_footway & (footway == "sidewalk")].geometry)
+        surface = tag(footways, "location") != "underground"
+        wrong = footways[is_footway & footway.isin(_WRONG_FOOTWAY_VALUES) & surface]
+        wrong_tag = SpatialIndex(wrong.geometry)
+    print(f"  footway=crossing ways: {len(crossings)}")
+    print(f"  highway=footway ways: {len(all_footways)} | highway=pedestrian ways: {len(pedestrian)}")
+    print(f"  footway=sidewalk ways: {len(sidewalks)}")
+    print(f"  wrong-tag candidate ways: {len(wrong_tag)}")
+
+    with step("load eligible roads"):
+        roads_gdf, road_geoms, _ = crossing_roads(roads_path)
+    print(f"  Eligible road segments: {len(roads_gdf)}")
+
+    with step("load excluded ways (service / cycleway / track)"):
+        excluded = _load_excluded_roads(excluded_paths)
+    print(f"  Excluded way segments total: {len(excluded)}")
+
+    return _Network(
+        roads=SpatialIndex(road_geoms),
+        road_names=list(tag(roads_gdf, "name")),
+        excluded=excluded,
+        crossings=crossings,
+        footways=all_footways,
+        pedestrian=pedestrian,
+        sidewalks=sidewalks,
+        wrong_tag=wrong_tag,
+        wrong_tag_ids=list(osm_ids(wrong)),
+        wrong_tag_values=list(tag(wrong, "footway")),
+    )
 
 
-def _stats(**counts: int) -> dict:
-    stats = dict.fromkeys(_STAT_KEYS, 0)
-    stats.update(counts)
-    return stats
+def _sidewalks_beside(
+    point: Point, road_at: tuple[tuple[float, float], float] | None, sidewalks: SpatialIndex
+) -> tuple[bool, bool]:
+    if road_at is None or sidewalks.tree is None:
+        return False, False
+    perp, bearing = road_at
+    left, right = _sidewalk_zones(point, perp)
+    return (
+        _has_parallel_sidewalk(left, bearing, sidewalks.tree, sidewalks.geoms),
+        _has_parallel_sidewalk(right, bearing, sidewalks.tree, sidewalks.geoms),
+    )
+
+
+def _flag(
+    stat: str,
+    node: _CrossingNode,
+    road: int,
+    sides: tuple[bool, bool],
+    net: _Network,
+    connected: bool,
+    way_osm_id: int = 0,
+    footway_value: str = "",
+) -> _Outcome:
+    nearest_tag_m = -1.0
+    if net.crossings.tree is not None:
+        nearest = net.crossings.tree.nearest(node.point)
+        nearest_tag_m = round(float(net.crossings.distance(nearest, node.point)), 1)
+    row = {
+        "geometry": node.point,
+        "name": net.road_names[road],
+        "type": _FLAG_TYPES[stat],
+        "left": sides[0],
+        "right": sides[1],
+        "osm_id": node.osm_id,
+        "nearest_tag_m": nearest_tag_m,
+        "detect_radius": int(CROSSING_WAY_SEARCH_RADIUS_M),
+        "way_osm_id": way_osm_id,
+        "footway_value": footway_value,
+    }
+    return _Outcome(stat, connected, row)
+
+
+def _on_excluded_way(point: Point, road_distance: float, excluded: SpatialIndex) -> bool:
+    return any(
+        excluded.distance(i, point) <= road_distance for i in excluded.around(point, CROSSING_NODE_ROAD_SEARCH_M)
+    )
+
+
+def _wrong_tag_way(node: _CrossingNode, road_distance: float, wrong_tag: SpatialIndex) -> int | None:
+    if node.continuous or road_distance > CROSSING_WRONG_TAG_SNAP_M:
+        return None
+    return wrong_tag.closest(wrong_tag.within(node.point, CROSSING_WRONG_TAG_SNAP_M), node.point)
+
+
+def _analyse_unmapped(node: _CrossingNode, road: int, net: _Network) -> _Outcome:
+    zone = node.point.buffer(CROSSING_NODE_CONNECTED_M)
+    on_footway = net.footways.touches(zone)
+    if not on_footway and net.pedestrian.touches(zone):
+        return _Outcome("connected_pedestrian_only", connected=True)
+    if on_footway and node.continuous:
+        return _Outcome("crossing_continuous", connected=True)
+
+    road_at = _road_geometry_at(net.roads.geoms[road], node.point)
+    if road_at is None:
+        return _Outcome("no_eligible_road")
+    sides = _sidewalks_beside(node.point, road_at, net.sidewalks)
+    if not all(sides):
+        return _Outcome("sidewalk_missing_or_skewed", connected=on_footway)
+    stat = "missing_crossing_tag" if on_footway else "missing_crossing_way"
+    return _flag(stat, node, road, sides, net, connected=on_footway)
+
+
+def _analyse_node(node: _CrossingNode, net: _Network) -> _Outcome:
+    road = net.roads.closest(net.roads.around(node.point, CROSSING_NODE_ROAD_SEARCH_M), node.point)
+    if road is None:
+        return _Outcome("no_eligible_road")
+    road_distance = net.roads.distance(road, node.point)
+    if _on_excluded_way(node.point, road_distance, net.excluded):
+        return _Outcome("on_excluded_way")
+
+    wrong = _wrong_tag_way(node, road_distance, net.wrong_tag)
+    if wrong is not None:
+        sides = _sidewalks_beside(node.point, _road_geometry_at(net.roads.geoms[road], node.point), net.sidewalks)
+        return _flag(
+            "wrong_crossing_tag",
+            node,
+            road,
+            sides,
+            net,
+            connected=True,
+            way_osm_id=net.wrong_tag_ids[wrong],
+            footway_value=net.wrong_tag_values[wrong],
+        )
+    if net.crossings.touches(node.point.buffer(CROSSING_WAY_SEARCH_RADIUS_M)):
+        return _Outcome("crossing_fully_mapped", connected=True)
+    return _analyse_unmapped(node, road, net)
+
+
+def _finish(rows: list[dict], counts: Counter) -> dict:
+    with step(f"write {_OUTPUT_PATH}"):
+        write_layer(rows, _EMPTY_ROW, _OUTPUT_PATH)
+    return {key: counts[key] for key in _STAT_KEYS}
+
+
+def _print_summary(counts: Counter) -> None:
+    print(f"  Nodes analysed:                          {counts['crossing_nodes_found']}")
+    print(f"  Skipped, no eligible road:              {counts['no_eligible_road']}")
+    print(f"  Skipped, on service / cycleway / track: {counts['on_excluded_way']}")
+    print(f"  Connected to a footway or pedestrian way: {counts['crossing_connected']}")
+    print(f"  Skipped, crossing:continuous=yes:       {counts['crossing_continuous']}")
+    print(f"  Skipped, crossing fully mapped (t1):    {counts['crossing_fully_mapped']}")
+    print(f"  Skipped, connected only to pedestrian:  {counts['connected_pedestrian_only']}")
+    print(f"  Skipped, no parallel sidewalk (both):   {counts['sidewalk_missing_or_skewed']}")
+    print(f"  Missing crossing WAY detected:           {counts['missing_crossing_way']}")
+    print(f"  Missing footway=crossing TAG detected:   {counts['missing_crossing_tag']}")
+    print(f"  Wrong footway=* TAG on crossing way:     {counts['wrong_crossing_tag']}")
 
 
 def detect_missing_crossings(
@@ -242,289 +403,38 @@ def detect_missing_crossings(
     )
 
     with step("load crossing nodes"):
-        crossing_nodes = _load_crossing_nodes(highways_geojson_path)
-        in_area = inside(crossing_nodes.geometry, boundary)
-        n_outside = int((~in_area).sum())
-        crossing_nodes = crossing_nodes[in_area]
-    print(f"  highway=crossing nodes outside the analysis boundary: {n_outside}")
-    print(f"  highway=crossing nodes: {len(crossing_nodes)}")
-
-    if crossing_nodes.empty:
+        nodes = _load_crossing_nodes(highways_geojson_path)
+        in_area = inside(nodes.geometry, boundary)
+        nodes = nodes[in_area]
+    counts = Counter(crossings_outside_boundary=int((~in_area).sum()), crossing_nodes_found=len(nodes))
+    print(f"  highway=crossing nodes outside the analysis boundary: {counts['crossings_outside_boundary']}")
+    print(f"  highway=crossing nodes: {len(nodes)}")
+    if nodes.empty:
         print("  No crossing nodes, skipping.")
-        _write_empty_output()
-        return _stats(crossings_outside_boundary=n_outside)
+        return _finish([], counts)
 
-    with step("read footways"):
-        footways = read_lines(footways_geojson_path, ("highway", "footway"))
-
-    with step("load footway=crossing ways (tier 1)"):
-        cw_geoms, cw_tree = _crossing_ways(footways)
-    print(f"  footway=crossing ways: {len(cw_geoms)}")
-
-    with step("load all footways (tier 2)"):
-        fw_geoms, fw_tree = _highway_ways(footways, "footway")
-        ped_geoms, ped_tree = _highway_ways(footways, "pedestrian")
-    print(f"  highway=footway ways: {len(fw_geoms)} | highway=pedestrian ways: {len(ped_geoms)}")
-
-    with step("load footway=sidewalk ways"):
-        sw_geoms, sw_tree = _sidewalk_ways(footways)
-
-    with step("load wrongly tagged crossing ways"):
-        wt_geoms, wt_ids, wt_values, wt_tree = _wrong_tag_ways(footways)
-    print(f"  wrong-tag candidate ways: {len(wt_geoms)}")
-
-    with step("load eligible roads"):
-        roads_gdf, road_geoms, road_tree = crossing_roads(roads_geojson_path)
-    print(f"  Eligible road segments: {len(roads_gdf)}")
-
-    with step("load excluded ways (service / cycleway / track)"):
-        excl_geoms, excl_tree = _load_excluded_roads(
-            [
-                (service_roads_geojson_path, "service"),
-                (cycleways_geojson_path, "cycleway"),
-                (tracks_geojson_path, "track"),
-            ]
-        )
-    print(f"  Excluded way segments total: {len(excl_geoms)}")
-
-    if sw_tree is None:
+    net = _load_network(
+        footways_geojson_path,
+        roads_geojson_path,
+        [
+            (service_roads_geojson_path, "service"),
+            (cycleways_geojson_path, "cycleway"),
+            (tracks_geojson_path, "track"),
+        ],
+    )
+    if net.sidewalks.tree is None:
         print("  No footway=sidewalk ways, skipping.")
-        _write_empty_output()
-        return _stats(
-            crossings_outside_boundary=n_outside,
-            crossing_nodes_found=len(crossing_nodes),
-        )
+        return _finish([], counts)
 
     rows: list[dict] = []
-    n_no_road = 0
-    n_excluded = 0
-    n_connected = 0
-    n_continuous = 0
-    n_fully_ok = 0
-    n_pedestrian_only = 0
-    n_no_sw = 0
-    n_missing_way = 0
-    n_missing_tag = 0
-    n_wrong_tag = 0
-
     with step("crossing node analysis loop"):
-        for _, node_row in crossing_nodes.iterrows():
-            node_pt = node_row.geometry
+        for node in map(_CrossingNode, nodes.geometry, nodes["continuous"], nodes["osm_id"]):
+            outcome = _analyse_node(node, net)
+            counts[outcome.stat] += 1
+            counts["crossing_connected"] += outcome.connected
+            if outcome.row is not None:
+                rows.append(outcome.row)
+    counts["missing_crossings_detected"] = len(rows)
 
-            road_cands = road_tree.query(node_pt.buffer(CROSSING_NODE_ROAD_SEARCH_M))
-            if not len(road_cands):
-                n_no_road += 1
-                continue
-
-            best_idx = min(road_cands, key=lambda i: road_geoms[i].distance(node_pt))
-            road_geom = road_geoms[best_idx]
-            best_dist = road_geom.distance(node_pt)
-
-            if excl_tree is not None:
-                excl_zone = node_pt.buffer(CROSSING_NODE_ROAD_SEARCH_M)
-                on_excluded = False
-                for ei in excl_tree.query(excl_zone):
-                    if excl_geoms[ei].distance(node_pt) <= best_dist:
-                        on_excluded = True
-                        break
-                if on_excluded:
-                    n_excluded += 1
-                    continue
-
-            continuous = bool(node_row.get("continuous"))
-            wrong = None
-            if not continuous and best_dist <= CROSSING_WRONG_TAG_SNAP_M:
-                wrong = _find_wrong_tag_way(node_pt, wt_tree, wt_geoms, wt_ids, wt_values)
-            if wrong is not None:
-                n_connected += 1
-                n_wrong_tag += 1
-                rows.append(
-                    _flag_row(
-                        node_pt,
-                        node_row,
-                        road_geom,
-                        roads_gdf,
-                        best_idx,
-                        "wrong_tag",
-                        sw_tree,
-                        sw_geoms,
-                        cw_tree,
-                        cw_geoms,
-                        wrong_way_id=wrong[0],
-                        wrong_value=wrong[1],
-                    )
-                )
-                continue
-
-            tier1 = cw_tree is not None and _intersects_any(
-                node_pt.buffer(CROSSING_WAY_SEARCH_RADIUS_M), cw_tree, cw_geoms
-            )
-            if tier1:
-                n_connected += 1
-                n_fully_ok += 1
-                continue
-
-            connected_footway = fw_tree is not None and _intersects_any(
-                node_pt.buffer(CROSSING_NODE_CONNECTED_M), fw_tree, fw_geoms
-            )
-            connected_pedestrian = ped_tree is not None and _intersects_any(
-                node_pt.buffer(CROSSING_NODE_CONNECTED_M), ped_tree, ped_geoms
-            )
-            tier2 = connected_footway or connected_pedestrian
-            crossing_type = "missing_tag" if tier2 else "missing_way"
-
-            if crossing_type == "missing_tag" and not connected_footway:
-                n_connected += 1
-                n_pedestrian_only += 1
-                continue
-
-            if crossing_type == "missing_tag" and bool(node_row.get("continuous")):
-                n_connected += 1
-                n_continuous += 1
-                continue
-
-            road_at = _road_geometry_at(road_geom, node_pt)
-            if road_at is None:
-                n_no_road += 1
-                continue
-            perp, road_bearing = road_at
-            n_connected += tier2
-
-            left_zone, right_zone = _sidewalk_zones(node_pt, perp)
-            has_left = _has_parallel_sidewalk(left_zone, road_bearing, sw_tree, sw_geoms)
-            has_right = _has_parallel_sidewalk(right_zone, road_bearing, sw_tree, sw_geoms)
-
-            if not (has_left and has_right):
-                n_no_sw += 1
-                continue
-
-            if crossing_type == "missing_way":
-                n_missing_way += 1
-            else:
-                n_missing_tag += 1
-
-            rows.append(
-                _flag_row(
-                    node_pt,
-                    node_row,
-                    road_geom,
-                    roads_gdf,
-                    best_idx,
-                    crossing_type,
-                    sw_tree,
-                    sw_geoms,
-                    cw_tree,
-                    cw_geoms,
-                    has_left=has_left,
-                    has_right=has_right,
-                )
-            )
-
-    with step("write missing_crossings.geojson"):
-        if rows:
-            out_gdf = gpd.GeoDataFrame(rows, crs="EPSG:31370").to_crs("EPSG:4326")
-        else:
-            out_gdf = gpd.GeoDataFrame(
-                [_empty_row()],
-                crs="EPSG:4326",
-            )
-        out_gdf.to_file("missing_crossings.geojson", driver="GeoJSON")
-
-    n_total = len(crossing_nodes)
-    print(f"  Nodes analysed:                          {n_total}")
-    print(f"  Skipped, no eligible road:              {n_no_road}")
-    print(f"  Skipped, on service / cycleway / track: {n_excluded}")
-    print(f"  Connected to a footway or pedestrian way: {n_connected}")
-    print(f"  Skipped, crossing:continuous=yes:       {n_continuous}")
-    print(f"  Skipped, crossing fully mapped (t1):    {n_fully_ok}")
-    print(f"  Skipped, connected only to pedestrian:  {n_pedestrian_only}")
-    print(f"  Skipped, no parallel sidewalk (both):   {n_no_sw}")
-    print(f"  Missing crossing WAY detected:           {n_missing_way}")
-    print(f"  Missing footway=crossing TAG detected:   {n_missing_tag}")
-    print(f"  Wrong footway=* TAG on crossing way:     {n_wrong_tag}")
-
-    return _stats(
-        crossings_outside_boundary=n_outside,
-        crossing_nodes_found=n_total,
-        no_eligible_road=n_no_road,
-        on_excluded_way=n_excluded,
-        crossing_connected=n_connected,
-        crossing_continuous=n_continuous,
-        crossing_fully_mapped=n_fully_ok,
-        connected_pedestrian_only=n_pedestrian_only,
-        sidewalk_missing_or_skewed=n_no_sw,
-        missing_crossing_way=n_missing_way,
-        missing_crossing_tag=n_missing_tag,
-        wrong_crossing_tag=n_wrong_tag,
-        missing_crossings_detected=n_missing_way + n_missing_tag + n_wrong_tag,
-    )
-
-
-def _flag_row(
-    node_pt,
-    node_row,
-    road_geom,
-    roads_gdf,
-    best_idx,
-    crossing_type,
-    sw_tree,
-    sw_geoms,
-    cw_tree,
-    cw_geoms,
-    has_left: bool | None = None,
-    has_right: bool | None = None,
-    wrong_way_id: int = 0,
-    wrong_value: str = "",
-) -> dict:
-    if has_left is None or has_right is None:
-        has_left = has_right = False
-        road_at = _road_geometry_at(road_geom, node_pt)
-        if road_at is not None and sw_tree is not None:
-            perp, road_bearing = road_at
-            left_zone, right_zone = _sidewalk_zones(node_pt, perp)
-            has_left = _has_parallel_sidewalk(left_zone, road_bearing, sw_tree, sw_geoms)
-            has_right = _has_parallel_sidewalk(right_zone, road_bearing, sw_tree, sw_geoms)
-
-    road_name = ""
-    if "name" in roads_gdf.columns:
-        road_name = clean_tag(roads_gdf.iloc[best_idx]["name"])
-
-    nearest_tag_m = -1.0
-    if cw_tree is not None and len(cw_geoms):
-        ni = cw_tree.nearest(node_pt)
-        nearest_tag_m = round(float(cw_geoms[ni].distance(node_pt)), 1)
-
-    return {
-        "geometry": node_pt,
-        "name": road_name,
-        "type": crossing_type,
-        "left": bool(has_left),
-        "right": bool(has_right),
-        "osm_id": int(node_row.get("osm_id") or 0),
-        "nearest_tag_m": nearest_tag_m,
-        "detect_radius": int(CROSSING_WAY_SEARCH_RADIUS_M),
-        "way_osm_id": int(wrong_way_id or 0),
-        "footway_value": wrong_value,
-    }
-
-
-def _empty_row() -> dict:
-    return {
-        "geometry": None,
-        "name": "",
-        "type": "",
-        "left": False,
-        "right": False,
-        "osm_id": 0,
-        "nearest_tag_m": -1.0,
-        "detect_radius": int(CROSSING_WAY_SEARCH_RADIUS_M),
-        "way_osm_id": 0,
-        "footway_value": "",
-    }
-
-
-def _write_empty_output() -> None:
-    gpd.GeoDataFrame(
-        [_empty_row()],
-        crs="EPSG:4326",
-    ).to_file("missing_crossings.geojson", driver="GeoJSON")
+    _print_summary(counts)
+    return _finish(rows, counts)
