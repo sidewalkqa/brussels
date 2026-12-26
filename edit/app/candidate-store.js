@@ -27,6 +27,12 @@ export function createCandidateStore(ctx, { now }) {
     loadedBoxes = [{ box, at: now() }, ...loadedBoxes].slice(0, MAX_LOADED_BOXES);
   }
 
+  function add(collection) {
+    for (const feature of collection.features) features.set(feature.properties.osm_id, feature);
+    redraw();
+    syncQueuedState();
+  }
+
   function clear() {
     loadedBoxes = [];
     features.clear();
@@ -46,5 +52,5 @@ export function createCandidateStore(ctx, { now }) {
 
   const countInView = () => countInBox(features.values(), boundsBox(ctx.map.getBounds()));
 
-  return { features, syncQueuedState, redraw, merge, clear, forget, freshlyLoaded, countInView };
+  return { features, syncQueuedState, redraw, merge, add, clear, forget, freshlyLoaded, countInView };
 }

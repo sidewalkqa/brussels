@@ -7,6 +7,7 @@ import { createCandidateStore } from "./candidate-store.js";
 import { createCandidateTiles } from "./candidate-tiles.js";
 
 const LOAD_DELAY_MS = 300;
+const TILES_WAIT_MS = 5000;
 
 export function installCandidateLoader(ctx, { now = () => Date.now(), fetchText = url => fetch(url).then(r => (r.ok ? r.text() : "")) } = {}) {
   const { env, osm, handled } = ctx;
@@ -49,10 +50,24 @@ export function installCandidateLoader(ctx, { now = () => Date.now(), fetchText 
 
   async function loadFromTiles({ box }) {
     const run = ++tilesRun;
+    const outdated = () => run !== tilesRun || !ctx.active || ctx.map.isMoving();
+    const found = () => candidatesFromTiles(tiles.features(), { box, exclude: id => handled.has(id) });
     ctx.showStatus({ kind: "loading" });
-    await tiles.ready();
-    if (run !== tilesRun || !ctx.active) return;
-    store.merge(candidatesFromTiles(tiles.features(), { box, exclude: id => handled.has(id) }), box);
+    await tiles.pruneHandled();
+    if (!await tiles.loaded(TILES_WAIT_MS)) {
+      if (outdated()) return;
+      store.add(found());
+      ctx.renderNav();
+      await tiles.loaded();
+    }
+    if (outdated()) return;
+    if (tiles.failedIn(box)) {
+      store.add(found());
+      ctx.showStatus({ kind: "error", message: i18n.t("edit.error.network") });
+      ctx.renderNav();
+      return;
+    }
+    store.merge(found(), box);
     showReady();
   }
 
@@ -102,6 +117,7 @@ export function installCandidateLoader(ctx, { now = () => Date.now(), fetchText 
 
   function scheduleCandidates({ reuse = true } = {}) {
     clearTimeout(timer);
+    tilesRun += 1;
     timer = setTimeout(() => loadCandidates(null, { reuse }), LOAD_DELAY_MS);
   }
 
@@ -109,6 +125,7 @@ export function installCandidateLoader(ctx, { now = () => Date.now(), fetchText 
     clearTimeout(timer);
     tilesRun += 1;
     cancelLoading();
+    search.cancel();
   }
 
   function forgetCandidates(ids) {
@@ -128,5 +145,5 @@ export function installCandidateLoader(ctx, { now = () => Date.now(), fetchText 
     candidatesBlocked: () => candidatesBlocked,
     sourceTwins: id => [...(sourceIndex.get(id) || [])],
   });
-  installCandidateSearch(ctx, { store, tiles, load: loadCandidates });
+  const search = installCandidateSearch(ctx, { store, tiles, load: loadCandidates });
 }

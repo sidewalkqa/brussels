@@ -8,7 +8,7 @@ const WIDER_SEARCH = [2, 4];
 
 export function installCandidateSearch(ctx, { store, tiles, load }) {
   const { env, queue, skipped, handled } = ctx;
-  let widening = null;
+  let current = null;
 
   function searchStart() {
     const d = ctx.state.detail;
@@ -17,15 +17,17 @@ export function installCandidateSearch(ctx, { store, tiles, load }) {
     return { wayId: null, focus: null };
   }
 
-  function stillAt(wayId) {
+  function isCurrent(start) {
     const d = ctx.state.detail;
-    if (!ctx.active) return false;
+    const { wayId } = start;
+    if (!ctx.active || start !== current) return false;
     return wayId === null ? d.kind === "none" : d.kind === "way" && d.way.id === wayId;
   }
 
-  async function searchIndex({ wayId, focus }) {
+  async function searchIndex(start) {
+    const { wayId, focus } = start;
     const ways = await tiles.index();
-    if (!stillAt(wayId)) return true;
+    if (!isCurrent(start)) return true;
     const from = focus ? bboxCenter(focus) : mapCenter(ctx.map);
     const exclude = new Set([...store.features.keys(), ...skipped.list(), ...queue.list().map(i => i.wayId)]);
     if (wayId !== null) exclude.add(wayId);
@@ -39,25 +41,27 @@ export function installCandidateSearch(ctx, { store, tiles, load }) {
     return true;
   }
 
-  async function searchAround({ wayId, focus }) {
+  async function searchAround(start) {
     for (const scale of WIDER_SEARCH) {
-      const box = candidateWindow({ center: mapCenter(ctx.map), canvas: canvasSize(ctx.map), focus, settings: env, scale });
+      const box = candidateWindow({ center: mapCenter(ctx.map), canvas: canvasSize(ctx.map), focus: start.focus, settings: env, scale });
       if (store.freshlyLoaded(box)) continue;
       await load({ box, around: true });
-      if (!stillAt(wayId) || ctx.selectNext(false)) return true;
+      if (!isCurrent(start) || ctx.selectNext(false)) return true;
     }
     return false;
   }
 
   function searchWider({ onNone = () => ctx.showNavHint(i18n.t("edit.nav.none")) } = {}) {
     const start = searchStart();
-    if (widening || !start) return false;
+    if (current || !start) return false;
+    current = start;
     const search = tiles ? searchIndex : searchAround;
-    widening = search(start)
-      .then((finished) => { if (!finished && stillAt(start.wayId)) onNone(); })
-      .finally(() => { widening = null; });
+    search(start)
+      .then((finished) => { if (!finished && isCurrent(start)) onNone(); })
+      .finally(() => { if (current === start) current = null; });
     return true;
   }
 
-  Object.assign(ctx, { searchWider, isWidening: () => Boolean(widening) });
+  Object.assign(ctx, { searchWider, isWidening: () => Boolean(current) });
+  return { cancel: () => { current = null; } };
 }

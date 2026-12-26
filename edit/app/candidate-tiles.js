@@ -1,33 +1,64 @@
 import { i18n } from "../../map/i18n.js";
-import { parseCandidateIndex } from "../candidates.js";
+import { boxesTouch, parseCandidateIndex } from "../candidates.js";
+import { tileBox } from "../context.js";
 import { parseDataTimestamp } from "../handled.js";
 
-const TILES_WAIT_MS = 5000;
+const LAYER = "sidewalk-roads";
+const PROGRESS_EVENTS = ["sourcedata", "idle"];
 
 export function createCandidateTiles(ctx, { fetchText }) {
+  const failedTiles = new Map();
+  let watchedMap = null;
   let dataAt = null;
   let candidateIndex = null;
 
-  function features() {
-    const layer = ctx.map.getLayer("sidewalk-roads");
-    if (!layer || !layer.source) return [];
-    try {
-      return ctx.map.querySourceFeatures(layer.source, layer.sourceLayer ? { sourceLayer: layer.sourceLayer } : {});
-    } catch {
-      return [];
-    }
+  const source = () => ctx.map.getLayer(LAYER)?.source;
+
+  function watchFailures() {
+    const map = ctx.map;
+    if (watchedMap === map) return;
+    watchedMap = map;
+    map.on("error", ({ error, sourceId, tile }) => {
+      console.error(error);
+      if (tile && sourceId === source()) failedTiles.set(tile.tileID.key, tile.tileID.canonical);
+    });
+    map.on("sourcedata", ({ sourceId, tile }) => {
+      if (tile && sourceId === source()) failedTiles.delete(tile.tileID.key);
+    });
   }
 
-  function settled() {
+  function features() {
+    const layer = ctx.map.getLayer(LAYER);
+    if (!layer?.source) return [];
+    return ctx.map.querySourceFeatures(layer.source, layer.sourceLayer ? { sourceLayer: layer.sourceLayer } : {});
+  }
+
+  function isLoaded() {
+    const id = source();
+    return Boolean(id && ctx.map.isSourceLoaded(id));
+  }
+
+  function loaded(maxWaitMs = null) {
+    watchFailures();
+    if (isLoaded()) return Promise.resolve(true);
     const map = ctx.map;
-    if (map.areTilesLoaded()) return Promise.resolve();
     return new Promise((resolve) => {
-      const timeout = setTimeout(resolve, TILES_WAIT_MS);
-      map.once("idle", () => {
+      let timeout = null;
+      const finish = (done) => {
         clearTimeout(timeout);
-        resolve();
-      });
+        PROGRESS_EVENTS.forEach(event => map.off(event, check));
+        resolve(done);
+      };
+      const check = () => { if (isLoaded()) finish(true); };
+      PROGRESS_EVENTS.forEach(event => map.on(event, check));
+      if (maxWaitMs !== null) timeout = setTimeout(() => finish(false), maxWaitMs);
     });
+  }
+
+  function failedIn(box) {
+    const { maxzoom = Infinity } = ctx.map.getSource(source()) || {};
+    const zoom = Math.min(Math.floor(ctx.map.getZoom()), maxzoom);
+    return [...failedTiles.values()].some(({ x, y, z }) => z === zoom && boxesTouch(tileBox(x, y, z), box));
   }
 
   function pruneHandled() {
@@ -37,11 +68,17 @@ export function createCandidateTiles(ctx, { fetchText }) {
     return dataAt;
   }
 
-  async function index() {
+  async function readIndex() {
     candidateIndex ??= fetchText(i18n.dataUrl("edit_candidates.json")).then(parseCandidateIndex, () => []);
-    const [ways] = await Promise.all([candidateIndex, pruneHandled()]);
+    const ways = await candidateIndex;
+    if (!ways.length) candidateIndex = null;
     return ways;
   }
 
-  return { features, index, ready: () => Promise.all([settled(), pruneHandled()]) };
+  async function index() {
+    const [ways] = await Promise.all([readIndex(), pruneHandled()]);
+    return ways;
+  }
+
+  return { features, loaded, failedIn, index, pruneHandled };
 }
