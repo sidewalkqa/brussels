@@ -1,4 +1,4 @@
-import { i18n } from "./i18n.js";
+import { i18n } from "../shared/i18n.js";
 import { store } from "./store.js";
 import { adaptZinnekeStyle, buildWmsStyle, keepOverlays, mergeLibertyStyle, wmsGetMapUrl, wmsTileUrl } from "./basemap-styles.js";
 import { BASE_STYLE_OVERRIDES } from "./layers.js";

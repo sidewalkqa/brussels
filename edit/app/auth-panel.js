@@ -1,4 +1,5 @@
-import { i18n } from "../../map/i18n.js";
+import { html } from "../../shared/html.js";
+import { i18n } from "../../shared/i18n.js";
 import { isAllowedUid } from "../access.js";
 import { AUTH_KEY, ENV_KEY, authorizedAppsUrl, isLoggedIn, login, loginInProgress, logout } from "../auth.js";
 import { authView } from "../views/auth.js";

@@ -1,7 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { parseHTML } = require("linkedom");
-const I18N = require("../../i18n.js");
 const { loadEdit: load, memoryStorage } = require("./helpers.js");
 
 const HERE = [4.35, 50.85];
@@ -10,7 +9,6 @@ const MINUTE = 60 * 1000;
 
 const { document } = parseHTML('<!doctype html><html lang="fr"><body></body></html>');
 globalThis.document = document;
-globalThis.I18N = I18N;
 
 const settle = async () => {
   for (let i = 0; i < 30; i += 1) await Promise.resolve();

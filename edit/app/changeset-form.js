@@ -1,4 +1,4 @@
-import { i18n } from "../../map/i18n.js";
+import { i18n } from "../../shared/i18n.js";
 import { MAX_TAG_LENGTH, buildChangesetTags, hashtagsValue, normalizeHashtags, sourceValue, splitList, tooLongFields, tooLongMessage } from "../changeset.js";
 import { composeComment, describeGroup, indexCommunes } from "../places.js";
 

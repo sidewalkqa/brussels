@@ -1,4 +1,4 @@
-import { i18n } from "./i18n.js";
+import { i18n } from "../shared/i18n.js";
 import { colorExpression } from "./quality-layers.js";
 
 const ROAD_GRAY   = "#d5d5d5";

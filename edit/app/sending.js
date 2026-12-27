@@ -1,4 +1,5 @@
-import { i18n } from "../../map/i18n.js";
+import { html } from "../../shared/html.js";
+import { i18n } from "../../shared/i18n.js";
 import { sendingView } from "../views/sending.js";
 
 const STEPS = { changesetCreate: "create", upload: "upload", changesetClose: "close" };

@@ -1,3 +1,4 @@
+import { html } from "../shared/html.js";
 import { ID_EDITOR, JOSM, OSM, formatMeasure, link, popupRow, popupTitle } from "./popup-parts.js";
 
 const LEVEL_VALUES_SEPARATOR = "|";

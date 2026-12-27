@@ -1,13 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { escapeHTML, html } = require("../../html.js");
+const { escapeHTML } = require("../../shared/html.js");
 const { formatWrongTagCrossing } = require("../../map/popup-crossings.js");
 const { formatLevels } = require("../../map/popup-islands.js");
 const { formatMeasure, formatShare, popupTitle } = require("../../map/popup-parts.js");
 const { makePopupLayers } = require("../../map/popups.js");
 const { LANGUAGES, i18nFor } = require("./dictionaries.js");
-
-globalThis.html = html;
 
 const fr = i18nFor("fr");
 const en = i18nFor("en");

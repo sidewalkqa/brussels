@@ -1,11 +1,8 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { html } = require("../../html.js");
 const { i18nFor } = require("./dictionaries.js");
 const OSM = require("osm-api/dist/index.min.js");
 const { loadEdit: load, memoryStorage } = require("./helpers.js");
-
-globalThis.html = html;
 
 const SETTINGS = { maxWaysPerChangeset: 50, maxChangesetSpanM: 1000, maxChangesetsPerUpload: 3 };
 const UCCLE = [4.3330, 50.8000, 4.3340, 50.8005];

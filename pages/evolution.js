@@ -1,6 +1,8 @@
+import { html } from '../shared/html.js';
+import { i18n } from '../shared/i18n.js';
 import { chartCard } from './charts.js';
 import { drawComparisonCharts, drawPeriodCharts, pedestrianKmByType } from './evolution-charts.js';
-import { formatChange, formatDay, formatKm, formatPercent, formatPoints, i18n } from './format.js';
+import { formatChange, formatDay, formatKm, formatPercent, formatPoints } from './format.js';
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 const DEFAULT_MONTHS = 6;

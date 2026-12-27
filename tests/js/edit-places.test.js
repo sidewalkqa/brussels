@@ -1,10 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { html } = require("../../html.js");
 const { i18nFor } = require("./dictionaries.js");
 const { loadEdit: load } = require("./helpers.js");
-
-globalThis.html = html;
 
 function square(x0, y0, size) {
   return [[x0, y0], [x0 + size, y0], [x0 + size, y0 + size], [x0, y0 + size], [x0, y0]];

@@ -1,3 +1,4 @@
+import { html } from "../../shared/html.js";
 import { tagSummary } from "../intent.js";
 import { editLock } from "../lock.js";
 

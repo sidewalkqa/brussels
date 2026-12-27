@@ -96,7 +96,7 @@ def test_evolution_pedestrian_types_match_config():
 def test_every_local_script_is_deployed_and_triggers_a_site_deploy():
     workflow = read_text(".github/workflows/site.yml")
     scripts = set().union(*(local_scripts(page_text(page)) for page in PAGES))
-    assert {"i18n.js", "map/main.js", "html.js", "pages/stats.js", "pages/evolution.js"} <= scripts
+    assert {"lang.js", "map/main.js", "pages/stats.js", "pages/evolution.js"} <= scripts
     libraries = {path for files in build_site.vendor_paths().values() for path in files.values()}
     own = {script for script in scripts if script not in libraries}
     assert own <= deployed_files()

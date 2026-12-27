@@ -1,19 +1,15 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { parseHTML } = require("linkedom");
-const I18N = require("../../i18n.js");
-const { html } = require("../../html.js");
 const { i18nFor } = require("./dictionaries.js");
 const { loadEdit: load } = require("./helpers.js");
 
-globalThis.html = html;
 const { document } = parseHTML(`<!doctype html><html lang="fr"><body>
   <script type="application/json" id="i18n-dict">${JSON.stringify({
     "edit.error.pausedRate": "pause jusque vers {{time}}",
     "edit.error.network": "réseau",
   })}</script></body></html>`);
 globalThis.document = document;
-globalThis.I18N = I18N;
 
 const BRUSSELS = [4.43, 50.846];
 const M = 1 / 111320;

@@ -1,6 +1,7 @@
+import { i18n } from '../shared/i18n.js';
 import { targetColor } from '../map/quality-layers.js';
 import { COLORS, CROSSING_STATUSES, categoryAxis, chartOptions, drawChart, drawDoughnut, valueAxis } from './charts.js';
-import { formatKm, formatNumber, formatShare, i18n } from './format.js';
+import { formatKm, formatNumber, formatShare } from './format.js';
 import { crossingCounts } from './stats-data.js';
 
 const CATEGORIES = {

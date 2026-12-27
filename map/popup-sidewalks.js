@@ -1,3 +1,4 @@
+import { html } from "../shared/html.js";
 import { formatMeasure, labelOf, popupRow, popupTitle, wayLinks } from "./popup-parts.js";
 
 export function sidewalkPopups({ sidewalkStatuses, targetColor, editHere }, i18n) {

@@ -1,4 +1,4 @@
-import { i18n } from "../../map/i18n.js";
+import { i18n } from "../../shared/i18n.js";
 import { isLoggedIn, logout } from "../auth.js";
 import { tooLongMessage } from "../changeset.js";
 import { APP_NAME, APP_VERSION } from "../env.js";

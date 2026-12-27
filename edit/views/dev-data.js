@@ -1,3 +1,5 @@
+import { html } from "../../shared/html.js";
+
 function devDataError(state, t) {
   if (state.error === "notOsm") return t("edit.data.errorNotOsm");
   if (state.error === "unsaved") return t("edit.data.errorUnsaved");

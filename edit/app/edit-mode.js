@@ -1,4 +1,4 @@
-import { i18n } from "../../map/i18n.js";
+import { i18n } from "../../shared/i18n.js";
 import { store } from "../../map/store.js";
 import { installDock } from "./dock.js";
 import { installEditMap } from "./edit-map.js";

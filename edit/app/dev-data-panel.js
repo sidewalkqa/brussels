@@ -1,4 +1,5 @@
-import { i18n } from "../../map/i18n.js";
+import { html } from "../../shared/html.js";
+import { i18n } from "../../shared/i18n.js";
 import { DEV_SOURCE, MAX_FILE_BYTES, createDevDataStore, devDataFromFile } from "../dev-data.js";
 import { devDataView } from "../views/dev-data.js";
 

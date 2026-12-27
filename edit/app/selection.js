@@ -1,4 +1,5 @@
-import { i18n } from "../../map/i18n.js";
+import { html } from "../../shared/html.js";
+import { i18n } from "../../shared/i18n.js";
 import { errorMessage } from "../errors.js";
 import { bboxOf, lineLengthM } from "../geo.js";
 import { choiceFromIntent } from "../intent.js";

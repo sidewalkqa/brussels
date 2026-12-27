@@ -1,3 +1,4 @@
+import { html } from "../shared/html.js";
 import { ID_EDITOR, OSM, crossingWayLinks, formatMeasure, josmObjects, labelOf, link, nodeLinks, popupRow, popupTitle } from "./popup-parts.js";
 
 export function formatWrongTagCrossing(p, i18n, color) {

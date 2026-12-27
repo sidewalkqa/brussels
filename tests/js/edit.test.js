@@ -2,11 +2,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { html } = require("../../html.js");
 const { i18nFor } = require("./dictionaries.js");
 const { EDIT, loadEdit: load, memoryStorage } = require("./helpers.js");
-
-globalThis.html = html;
 
 function fakeOsm({ loginImpl } = {}) {
   const calls = [];

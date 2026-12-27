@@ -1,3 +1,5 @@
+import { html } from "../../shared/html.js";
+
 const STEP_LABELS = {
   check: { labelKey: "edit.sending.step.check" },
   create: { labelKey: "edit.sending.step.create" },

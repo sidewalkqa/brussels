@@ -1,3 +1,5 @@
+import { html } from "../../shared/html.js";
+
 export function navView(state, i18n) {
   const { t } = i18n;
   return html`

@@ -1,10 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { html } = require("../../html.js");
 const { i18nFor } = require("./dictionaries.js");
 const { loadEdit: load } = require("./helpers.js");
-
-globalThis.html = html;
 
 const DEV_API = "https://master.apis.dev.openstreetmap.org";
 const PROD_API = "https://api.openstreetmap.org";

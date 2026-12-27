@@ -1,6 +1,4 @@
 const { parseHTML } = require("linkedom");
-const { html } = require("../../html.js");
-const I18N = require("../../i18n.js");
 const { loadEdit: load, memoryStorage } = require("./helpers.js");
 
 const BASEMAPS = [];
@@ -20,8 +18,6 @@ function freshDom() {
     <div id="sending" hidden></div><span id="pending"></span><div id="queue"></div><div id="detail"></div>
   </body></html>`);
   globalThis.document = document;
-  globalThis.I18N = I18N;
-  globalThis.html = html;
   globalThis.fetch = async () => ({ ok: false });
   globalThis.window = {
     location: { origin: "https://example.test", pathname: "/" },

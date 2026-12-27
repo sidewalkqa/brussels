@@ -1,3 +1,5 @@
+import { html } from "../shared/html.js";
+
 export const OSM = "https://www.openstreetmap.org";
 export const JOSM = "http://127.0.0.1:8111";
 export const ID_EDITOR = `${OSM}/edit?editor=id`;

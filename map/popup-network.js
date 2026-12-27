@@ -1,3 +1,4 @@
+import { html } from "../shared/html.js";
 import { formatShare, labelOf, popupRow, popupTitle } from "./popup-parts.js";
 
 export function networkPopups({ flowColors, highwayLayers, elevatorColor, elevatorLayerIds }, i18n) {

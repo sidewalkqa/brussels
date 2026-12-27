@@ -60,14 +60,14 @@ def test_data_root_reaches_the_shared_files(site):
     for path in pages.values():
         root = _attr(_html(path), r'data-root="([^"]*)"')
         assert (path.parent / root).resolve() == out
-        assert (path.parent / root / "i18n.js").is_file()
+        assert (path.parent / root / "lang.js").is_file()
 
 
-def test_runtime_is_loaded_before_any_page_script(site):
+def test_language_choice_is_read_before_any_page_script(site):
     _, _, pages = site
     for path in pages.values():
         scripts = re.findall(r'<script src="\.\.?/([\w.-]+\.js)"', _html(path))
-        assert scripts[0] == "i18n.js", (path, scripts)
+        assert scripts[0] == "lang.js", (path, scripts)
 
 
 def test_sitemap_lists_only_rendered_pages(site):

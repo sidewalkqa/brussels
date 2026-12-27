@@ -20,8 +20,8 @@ def test_every_import_is_a_local_module_that_exists():
     modules = _modules()
     for name, src in modules.items():
         for target in _imports(src):
-            assert target.startswith("./") and target.endswith(".js"), (name, target)
-            assert target[2:] in modules, (name, target)
+            assert target.startswith(("./", "../shared/")) and target.endswith(".js"), (name, target)
+            assert (MAP_DIR / target).is_file(), (name, target)
 
 
 def test_every_module_is_reachable_from_the_entry_point():
@@ -32,7 +32,7 @@ def test_every_module_is_reachable_from_the_entry_point():
         if name in seen:
             continue
         seen.add(name)
-        todo += [target[2:] for target in _imports(modules[name])]
+        todo += [target[2:] for target in _imports(modules[name]) if target.startswith("./")]
     assert seen == set(modules)
 
 
@@ -40,7 +40,6 @@ def test_map_page_loads_only_the_maplibre_loader_then_the_entry_point_as_modules
     html = page_text("index.html")
     modules = re.findall(r'<script type="module" src="\./([^"]+)"', html)
     assert modules == [build_site.vendor_paths()["maplibre-gl"]["global"], "map/main.js"]
-    assert html.index('src="./html.js"') < html.index('src="./map/main.js"')
 
 
 def test_modules_touch_window_only_to_expose_the_test_api():

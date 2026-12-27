@@ -1,7 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { parseHTML } = require("linkedom");
-const I18N = require("../../i18n.js");
 const { loadEdit: load, memoryStorage } = require("./helpers.js");
 
 const DICT = { "edit.mode.exitText": "{{count}} changes waiting" };
@@ -19,7 +18,6 @@ function freshDom() {
     </dialog>
   </body></html>`);
   globalThis.document = document;
-  globalThis.I18N = I18N;
   globalThis.window = { sessionStorage: memoryStorage() };
   return { document };
 }

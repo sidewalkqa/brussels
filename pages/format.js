@@ -1,4 +1,4 @@
-export const i18n = I18N.fromDocument();
+import { i18n } from '../shared/i18n.js';
 
 export const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 export const TWO_DECIMALS = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
