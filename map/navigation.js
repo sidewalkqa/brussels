@@ -1,12 +1,24 @@
+import { createGraphLoader } from "./graph-loader.js";
 import { i18n } from "./i18n.js";
 import { store } from "./store.js";
 import { hideRoutePanel, showRoutePanel } from "./panels.js";
 
-let graphData = null;
-let adjList   = null;
-let mainComponent = null;
-let groundEdges = null;
-let graphReady = false;
+const loader = createGraphLoader({
+  fetchGraph: async () => {
+    const response = await fetch(i18n.dataUrl("graph.json"));
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  },
+  prepare: data => ({
+    data,
+    adjacency: buildAdjacency(data),
+    ground: groundSnappable(data),
+    mainComponent: computeMainComponent(data.n.length, data.e),
+  }),
+});
+
+let graph = null;
+let opening = false;
 let navMode = false, navStep = 0;
 let startMarker = null, endMarker = null;
 let startSnap = null, endSnap = null;
@@ -19,48 +31,49 @@ export function isPickingRoute() {
   return navMode && navStep < 2;
 }
 
-export function loadGraph() {
-  return fetch(i18n.dataUrl("graph.json"))
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(data => {
-      graphData = data;
-      adjList = buildAdjacency(data);
-      groundEdges = groundSnappable(data);
-      mainComponent = computeMainComponent(data.n.length, data.e);
-      graphReady = true;
-      const btn = document.getElementById("nav-btn");
-      btn.classList.remove("loading");
-      btn.setAttribute("aria-busy", "false");
-      document.getElementById("nav-btn-label").textContent = i18n.t("nav.start");
-      console.log(`Graph loaded: ${data.n.length} nodes, ${data.e.length} edges`);
-    })
-    .catch(err => {
-      console.warn("graph.json not available:", err);
-      document.getElementById("nav-btn-label").textContent = i18n.t("nav.unavailable");
-      document.getElementById("nav-btn").classList.add("disabled");
-      document.getElementById("nav-btn").setAttribute("aria-busy", "false");
-    });
+function showButton(label, { busy = false } = {}) {
+  const btn = document.getElementById("nav-btn");
+  btn.classList.toggle("loading", busy);
+  btn.classList.toggle("active", navMode);
+  btn.setAttribute("aria-busy", String(busy));
+  btn.setAttribute("aria-pressed", String(navMode));
+  document.getElementById("nav-btn-label").textContent = label;
+}
+
+function setNavMode(on) {
+  navMode = on;
+  navStep = 0;
+  showButton(on ? i18n.t("nav.exit") : i18n.t("nav.start"));
+  document.getElementById("nav-hint").textContent = on ? i18n.t("nav.placeStart") : "";
+  document.getElementById("map").classList.toggle("nav-mode-cursor", on);
+}
+
+async function openNavigation() {
+  opening = true;
+  showButton(i18n.t("nav.loadingGraph"), { busy: true });
+  try {
+    graph = await loader.load();
+  } catch (err) {
+    console.warn("graph.json not available:", err);
+    if (opening) showButton(i18n.t("nav.unavailable"));
+    opening = false;
+    return;
+  }
+  if (!opening) return;
+  opening = false;
+  setNavMode(true);
+}
+
+export function stopNavigation() {
+  if (!opening && !navMode) return;
+  opening = false;
+  setNavMode(false);
+  clearRoute();
 }
 
 export function toggleNavMode() {
-  if (!graphReady) return;
-  navMode = !navMode;
-  const btn  = document.getElementById("nav-btn");
-  const hint = document.getElementById("nav-hint");
-  btn.setAttribute("aria-pressed", navMode);
-  if (navMode) {
-    btn.classList.add("active");
-    document.getElementById("nav-btn-label").textContent = i18n.t("nav.exit");
-    hint.textContent = i18n.t("nav.placeStart");
-    navStep = 0;
-    document.getElementById("map").classList.add("nav-mode-cursor");
-  } else {
-    btn.classList.remove("active");
-    document.getElementById("nav-btn-label").textContent = i18n.t("nav.start");
-    hint.textContent = "";
-    clearRoute();
-    document.getElementById("map").classList.remove("nav-mode-cursor");
-  }
+  if (opening || navMode) stopNavigation();
+  else openNavigation();
 }
 
 export function clearRoute() {
@@ -76,28 +89,28 @@ export function clearRoute() {
 }
 
 export function handleNavClick(e) {
-  if (!navMode || !graphReady) return;
+  if (!navMode) return;
   const { lat, lng } = e.lngLat;
   if (navStep === 0) {
-    startSnap = snapToNetwork(graphData, lat, lng, mainComponent, groundEdges);
+    startSnap = snapToNetwork(graph.data, lat, lng, graph.mainComponent, graph.ground);
     if (startMarker) startMarker.remove();
     startMarker = new maplibregl.Marker({ color: "#22c55e" }).setLngLat([lng, lat]).addTo(store.map);
     navStep = 1;
     document.getElementById("nav-hint").textContent = i18n.t("nav.placeEnd");
   } else if (navStep === 1) {
-    endSnap = snapToNetwork(graphData, lat, lng, mainComponent, groundEdges);
+    endSnap = snapToNetwork(graph.data, lat, lng, graph.mainComponent, graph.ground);
     if (endMarker) endMarker.remove();
     endMarker = new maplibregl.Marker({ color: "#ef4444" }).setLngLat([lng, lat]).addTo(store.map);
     document.getElementById("nav-hint").textContent = i18n.t("nav.computing");
     requestAnimationFrame(() => {
       const t0 = performance.now();
-      const found = startSnap && endSnap ? routeBetween(graphData, adjList, startSnap, endSnap) : null;
+      const found = startSnap && endSnap ? routeBetween(graph.data, graph.adjacency, startSnap, endSnap) : null;
       const dt = Math.round(performance.now() - t0);
       if (!found || found.legs.length === 0) {
         document.getElementById("nav-hint").textContent = i18n.t("nav.noRoute");
         navStep = 2; return;
       }
-      const route = buildRoute(graphData, found.legs);
+      const route = buildRoute(graph.data, found.legs);
       const src = store.map.getSource("nav-route");
       if (src) src.setData(route.geojson);
       document.getElementById("route-dist").textContent = route.totalM >= 1000
