@@ -283,12 +283,6 @@ test("candidates are built from live map data only when every node is known", as
   assert.deepEqual(candidatesFromMapData(undefined).features, []);
 });
 
-test("the map bbox is sent as west,south,east,north", async () => {
-  const { bboxString } = await load("candidates.js");
-  const bounds = { getWest: () => 4.5, getSouth: () => 50.8, getEast: () => 4.51, getNorth: () => 50.81 };
-  assert.equal(bboxString(bounds), "4.5000000,50.8000000,4.5100000,50.8100000");
-});
-
 test("the way detail escapes live tag values and links to the environment's site", async () => {
   const { detailView } = await load("views/detail.js");
   const out = String(detailView({

@@ -12,8 +12,6 @@ from config import (
     MAX_SNAP_DISTANCE_M,
     MIN_OD_DISTANCE_M,
     OD_SAMPLE_INTERVAL_M,
-    POINTS_PER_SIDE,
-    TOP_RANK_PCT,
 )
 from crossing_tag_stats import compute_crossing_tag_stats
 from detect_footway_connectivity import detect_footway_connectivity_candidates
@@ -44,9 +42,7 @@ def main() -> None:
         f"Config: MIN_DIST={MIN_OD_DISTANCE_M}m "
         f"MAX_DIST={MAX_OD_DISTANCE_M}m "
         f"MAX_PAIRS={MAX_OD_PAIRS} "
-        f"TOP_PCT={TOP_RANK_PCT} "
-        f"OD_INTERVAL={OD_SAMPLE_INTERVAL_M}m "
-        f"(legacy POINTS_PER_SIDE={POINTS_PER_SIDE})"
+        f"OD_INTERVAL={OD_SAMPLE_INTERVAL_M}m"
     )
 
     with step("clean_osm"):

@@ -17,7 +17,6 @@ from config import (
     MIN_FLOW_THRESHOLD,
     MIN_OD_DISTANCE_M,
     PED_HIGHWAY_TYPES,
-    TOP_RANK_PCT,
 )
 from timing import step
 
@@ -107,28 +106,15 @@ def export_flow_layers(
         dtype=np.int64,
     )
     max_flow = int(group_flows.max()) if len(group_flows) and group_flows.max() > 0 else 1
-    nonzero = group_flows[group_flows > 0]
-    threshold = float(np.percentile(nonzero, 100.0 - TOP_RANK_PCT)) if len(nonzero) > 0 else 1.0
     print(f"  Physical segments: {len(edge_groups)} (directed edges: {len(flow_arr)})")
-    print(f"  Flow threshold (top {TOP_RANK_PCT}%): {threshold:.0f} trips")
 
     rows_flow = []
-    rows_forced_road = []
-    rows_forced_cycleway = []
 
     fb_flow = {
         "geometry": None,
         "flow_pct": 0.0,
         "infra_type": "",
         "highway": "",
-    }
-    fb_forced = {
-        "geometry": None,
-        "highway": "",
-        "flow": 0,
-        "flow_pct": 0.0,
-        "infra_type": "",
-        "length_m": 0.0,
     }
     n_dropped_low_flow = 0
 
@@ -160,20 +146,6 @@ def export_flow_layers(
             n_dropped_low_flow += 1
             continue
 
-        if flow >= threshold:
-            forced_row = {
-                "geometry": geom,
-                "highway": hw,
-                "flow": flow,
-                "flow_pct": flow_pct,
-                "infra_type": infra_type,
-                "length_m": round(lm, 1),
-            }
-            if infra_type == "cycleway_no_foot":
-                rows_forced_cycleway.append(forced_row)
-            elif infra_type == "road":
-                rows_forced_road.append(forced_row)
-
         rows_flow.append(
             {
                 "geometry": geom,
@@ -183,24 +155,14 @@ def export_flow_layers(
             }
         )
 
-    n_fr = _save_gdf(rows_forced_road, fb_forced, "EPSG:31370", "forced_segments.geojson")
-    n_fc = _save_gdf(rows_forced_cycleway, fb_forced, "EPSG:31370", "forced_cycleway.geojson")
     n_fl = _save_gdf(rows_flow, fb_flow, "EPSG:31370", "flow_edges.geojson")
-    print(f"  Forced road: {n_fr} | Forced cycleway: {n_fc} | Flow edges: {n_fl}")
+    print(f"  Flow edges: {n_fl}")
     print(f"  Dropped (flow < {MIN_FLOW_THRESHOLD}): {n_dropped_low_flow}")
 
-    forced_road_length_m = sum(r["length_m"] for r in rows_forced_road)
-    forced_cycleway_length_m = sum(r["length_m"] for r in rows_forced_cycleway)
-
     return {
-        "forced_road_segments": n_fr,
-        "forced_cycleway_segments": n_fc,
         "flow_edges_exported": n_fl,
         "flow_edges_dropped_low": n_dropped_low_flow,
-        "flow_threshold_trips": round(threshold, 0),
         "max_flow_trips": max_flow,
-        "forced_road_length_m": round(forced_road_length_m, 0),
-        "forced_cycleway_length_m": round(forced_cycleway_length_m, 0),
         "flow_by_infra": dict(flow_by_infra),
         "edges_with_flow_by_infra": dict(edges_by_infra),
         "length_with_flow_by_infra_m": {k: round(v, 0) for k, v in length_by_infra.items()},

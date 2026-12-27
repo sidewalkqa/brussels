@@ -126,7 +126,6 @@ def limits(monkeypatch):
     monkeypatch.setattr(routing, "MAX_OD_DISTANCE_M", 5000.0)
     monkeypatch.setattr(routing, "MAX_OD_PAIRS", 50_000)
     monkeypatch.setattr(export, "MIN_FLOW_THRESHOLD", 1)
-    monkeypatch.setattr(export, "TOP_RANK_PCT", 100.0)
 
 
 def _main_component_mask(graph):
@@ -198,7 +197,6 @@ def test_walkers_use_the_sidewalk_not_the_road(with_sidewalk):
     assert {f["properties"]["infra_type"] for f in feats} == {"pedestrian"}
     assert {f["properties"]["highway"] for f in feats} == {"footway"}
     assert sim.flow_stats["flow_by_infra"] == {"pedestrian": sum(_EXPECTED_SEGMENT_FLOWS)}
-    assert sim.flow_stats["forced_road_segments"] == 0
 
 
 def test_sidewalk_segment_flows_match_hand_count(with_sidewalk):
@@ -214,7 +212,6 @@ def test_without_sidewalk_walkers_are_on_the_road(without_sidewalk):
     assert {f["properties"]["infra_type"] for f in feats} == {"road"}
     assert {f["properties"]["highway"] for f in feats} == {"residential"}
     assert sim.flow_stats["flow_by_infra"] == {"road": sum(_EXPECTED_SEGMENT_FLOWS)}
-    assert sim.flow_stats["forced_road_segments"] == len(_EXPECTED_SEGMENT_FLOWS)
 
 
 def test_without_sidewalk_totals_are_unchanged(without_sidewalk):
@@ -239,5 +236,4 @@ def test_cycleway_without_foot_carries_the_flow(with_cycleway):
     assert {f["properties"]["infra_type"] for f in feats} == {"cycleway_no_foot"}
     assert {f["properties"]["highway"] for f in feats} == {"cycleway"}
     assert sim.flow_stats["flow_by_infra"] == {"cycleway_no_foot": sum(_EXPECTED_SEGMENT_FLOWS)}
-    assert sim.flow_stats["forced_cycleway_segments"] == len(_EXPECTED_SEGMENT_FLOWS)
     assert sim.routing.total_routed_distance == pytest.approx(4000.0, rel=0.01)
