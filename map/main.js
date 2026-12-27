@@ -4,7 +4,7 @@ import { loadHeaderData } from "./header-data.js";
 import { initMap } from "./map-view.js";
 import { LAMBERT_WMS_PROTOCOL, lambertWmsTile } from "./lambert.js";
 import { store } from "./store.js";
-import { clearRoute, isNavigating, loadGraph, toggleNavMode } from "./navigation.js";
+import { clearRoute, stopNavigation, toggleNavMode } from "./navigation.js";
 import {
   collapsePanelsOnSmallScreens, hideRoutePanel, setHeaderOpen, setLegendOpen, showRoutePanel, toggleHeader, toggleLegend,
 } from "./panels.js";
@@ -13,7 +13,7 @@ import { CLICK_LAYERS, HOVER_LAYERS } from "./popup-layers.js";
 
 collapsePanelsOnSmallScreens();
 
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isNavigating()) toggleNavMode(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") stopNavigation(); });
 document.getElementById("header-toggle").addEventListener("click", () => toggleHeader());
 document.getElementById("legend-toggle").addEventListener("click", () => toggleLegend());
 document.getElementById("nav-btn").addEventListener("click", () => toggleNavMode());
@@ -27,7 +27,7 @@ window.BPNMap = Object.freeze({
   setHeaderOpen,
   toggleHeader,
   closePopups,
-  stopNavigation: () => { if (isNavigating()) toggleNavMode(); },
+  stopNavigation,
   setBasemap,
   currentBasemap: currentBasemapId,
   setBasemapWhitelist,
@@ -36,7 +36,6 @@ window.BPNMap = Object.freeze({
   clickPopups: CLICK_LAYERS,
 });
 
-loadGraph();
 loadHeaderData();
 
 const protocol = new pmtiles.Protocol();

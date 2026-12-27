@@ -298,6 +298,7 @@ def test_map_page_has_no_hardcoded_text(server, browser):
     )
     texts = page.evaluate(COLLECT_TEXT)
     page.dispatch_event("#nav-btn", "click")
+    page.wait_for_function("() => document.getElementById('nav-btn').classList.contains('active')")
     texts += page.evaluate(COLLECT_TEXT)
     texts += page.evaluate(RENDER_POPUPS, POPUP_SAMPLES)
     page.close()

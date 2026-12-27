@@ -74,7 +74,7 @@ button, input { font: inherit; color: inherit; }
 .tool-btn:hover { background: var(--surface-2); }
 .tool-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .tool-btn.active:hover { background: var(--accent-hover); }
-.tool-btn.loading, .tool-btn.disabled { color: var(--ink-3); background: var(--surface-2); cursor: default; pointer-events: none; }
+.tool-btn.loading { color: var(--ink-3); background: var(--surface-2); cursor: progress; }
 .tool-quiet {
   display: flex; align-items: center; gap: 6px; align-self: flex-start;
   padding: 4px 0; border: 0; background: none;
