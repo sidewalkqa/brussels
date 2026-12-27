@@ -1,4 +1,4 @@
-import { i18n } from "../../map/i18n.js";
+import { i18n } from "../../shared/i18n.js";
 import { boxesTouch, parseCandidateIndex } from "../candidates.js";
 import { tileBox } from "../context.js";
 import { parseDataTimestamp } from "../handled.js";

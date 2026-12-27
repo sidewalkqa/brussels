@@ -1,23 +1,11 @@
-import { readFileSync } from "node:fs";
 import js from "@eslint/js";
 import globals from "globals";
 
 const readonly = names => Object.fromEntries(names.map(name => [name, "readonly"]));
 
-const topLevelFunctions = file =>
-  [...readFileSync(new URL(file, import.meta.url), "utf8").matchAll(/^function (\w+)\(/gm)].map(m => m[1]);
+const MODULES = ["shared", "map", "edit", "pages"].map(folder => `${folder}/**/*.js`);
 
-const PAGE_RUNTIME = readonly(["I18N", "BPNLang", "html", "escapeHTML", "SafeHTML"]);
-const MAP_SCRIPTS = readonly([
-  "maplibregl",
-  "pmtiles",
-  ...topLevelFunctions("./nav.js"),
-  ...topLevelFunctions("./filters.js"),
-  ...topLevelFunctions("./popups.js"),
-]);
-const CHART_SCRIPTS = readonly(["Chart"]);
-
-const SAFE_HTML_ONLY = "Build markup with the html`` tag from html.js so every value is escaped.";
+const SAFE_HTML_ONLY = "Build markup with the html`` tag from shared/html.js so every value is escaped.";
 const UNSAFE_HTML = [
   {
     selector: "AssignmentExpression[left.property.name=/^(innerHTML|outerHTML)$/]:not([right.type='TaggedTemplateExpression'][right.tag.name='html']):not([right.type='Literal'][right.value=''])",
@@ -33,7 +21,8 @@ const UNSAFE_HTML = [
   },
 ];
 
-const restrictedImports = pattern => ({ "no-restricted-imports": ["error", { patterns: [pattern] }] });
+const restrictedImports = (...patterns) => ({ "no-restricted-imports": ["error", { patterns }] });
+const EDIT_LINKS = { regex: "/pages/|/map/(?!store\\.js$)", message: "From another folder, edit/ only imports shared/ and map/store.js." };
 
 export default [
   { ignores: ["_site/**", "node_modules/**", "coverage/**", "vendor/**"] },
@@ -43,35 +32,18 @@ export default [
     languageOptions: {
       ecmaVersion: 2023,
       sourceType: "script",
-      globals: { ...globals.browser, ...PAGE_RUNTIME, module: "readonly", require: "readonly" },
+      globals: { ...globals.browser, module: "readonly" },
     },
   },
   {
-    files: ["map/**/*.js"],
-    languageOptions: {
-      ecmaVersion: 2023,
-      sourceType: "module",
-      globals: { ...globals.browser, ...PAGE_RUNTIME, ...MAP_SCRIPTS },
-    },
+    files: MODULES,
+    languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: globals.browser },
   },
+  { files: ["map/**/*.js"], languageOptions: { globals: readonly(["maplibregl", "pmtiles"]) } },
+  { files: ["edit/**/*.js"], languageOptions: { globals: readonly(["OSM", "maplibregl"]) } },
+  { files: ["pages/*charts.js"], languageOptions: { globals: readonly(["Chart"]) } },
   {
-    files: ["pages/**/*.js"],
-    languageOptions: {
-      ecmaVersion: 2023,
-      sourceType: "module",
-      globals: { ...globals.browser, ...PAGE_RUNTIME },
-    },
-  },
-  {
-    files: ["edit/**/*.js"],
-    languageOptions: {
-      ecmaVersion: 2023,
-      sourceType: "module",
-      globals: { ...globals.browser, ...PAGE_RUNTIME, ...readonly(["OSM", "maplibregl"]) },
-    },
-  },
-  {
-    files: ["*.js", "map/**/*.js", "edit/**/*.js", "pages/**/*.js"],
+    files: ["*.js", ...MODULES],
     rules: {
       "no-restricted-syntax": ["error", ...UNSAFE_HTML],
       "no-empty": ["error", { allowEmptyCatch: true }],
@@ -81,18 +53,29 @@ export default [
     },
   },
   {
+    files: ["shared/**/*.js"],
+    rules: restrictedImports({ regex: "^\\.\\./", message: "shared/ imports no other folder." }),
+  },
+  {
+    files: ["map/**/*.js"],
+    rules: restrictedImports({ regex: "/(?:edit|pages)/", message: "From another folder, map/ only imports shared/." }),
+  },
+  {
+    files: ["pages/**/*.js"],
+    rules: restrictedImports({ regex: "/edit/|/map/(?!quality-layers\\.js$)", message: "From another folder, pages/ only imports shared/ and map/quality-layers.js." }),
+  },
+  {
     files: ["edit/*.js"],
-    rules: restrictedImports({ regex: "/views/", message: "Logic modules never import a view." }),
+    rules: restrictedImports(EDIT_LINKS, { regex: "/views/", message: "Logic modules never import a view." }),
   },
   {
     files: ["edit/main.js", "edit/app/**/*.js"],
-    rules: restrictedImports({ regex: "/views/", allowImportNamePattern: "View$", message: "Only a *View function comes from a view." }),
+    rules: restrictedImports(EDIT_LINKS, { regex: "/views/", allowImportNamePattern: "View$", message: "Only a *View function comes from a view." }),
   },
   {
     files: ["edit/views/**/*.js"],
-    rules: restrictedImports({ regex: "^\\./|/views/", message: "A view never imports another view." }),
+    rules: restrictedImports(EDIT_LINKS, { regex: "^\\./|/views/", message: "A view never imports another view." }),
   },
-  { files: ["pages/*charts.js"], languageOptions: { globals: CHART_SCRIPTS } },
   {
     files: ["tests/js/**/*.js"],
     languageOptions: { ecmaVersion: 2023, sourceType: "commonjs", globals: globals.node },

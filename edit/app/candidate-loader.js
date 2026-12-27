@@ -1,4 +1,4 @@
-import { i18n } from "../../map/i18n.js";
+import { i18n } from "../../shared/i18n.js";
 import { boxString, candidateRequest, candidatesFromMapData, candidatesFromTiles, mergeSourceIds, sourceIds } from "../candidates.js";
 import { errorMessage } from "../errors.js";
 import { canvasSize, mapCenter } from "../viewport.js";

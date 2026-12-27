@@ -1,4 +1,5 @@
-import { i18n } from './format.js';
+import { html } from '../shared/html.js';
+import { i18n } from '../shared/i18n.js';
 
 Chart.defaults.color = '#6b7077';
 Chart.defaults.borderColor = '#d4d6d9';

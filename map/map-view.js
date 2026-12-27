@@ -1,4 +1,5 @@
-import { i18n } from "./i18n.js";
+import { html } from "../shared/html.js";
+import { i18n } from "../shared/i18n.js";
 import { store } from "./store.js";
 import { pedestrianSource } from "./basemap-styles.js";
 import { applyLayerFocus, focusZoom, parseLayerFocus } from "./focus.js";

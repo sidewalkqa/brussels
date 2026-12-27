@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { createI18n, fromDocument } = require("../../i18n.js");
+const { createI18n, fromDocument } = require("../../shared/translator.js");
 
 const DICT = {
   "route.noRoute": "No route found",

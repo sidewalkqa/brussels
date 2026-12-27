@@ -1,3 +1,5 @@
+import { html } from "../../shared/html.js";
+
 const METER_KINDS = ["map", "wayFull", "way", "ways", "nodes", "changesetCreate", "upload", "changesetClose", "changesets", "user", "oauth", "other"];
 
 const METER_PATHS = {

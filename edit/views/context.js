@@ -1,3 +1,5 @@
+import { html } from "../../shared/html.js";
+
 export function contextTags(properties) {
   try {
     const tags = JSON.parse((properties && properties.tags) || "{}");

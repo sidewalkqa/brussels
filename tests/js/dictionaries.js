@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { createI18n } = require("../../i18n.js");
+const { createI18n } = require("../../shared/translator.js");
 
 const I18N_DIR = path.join(__dirname, "..", "..", "i18n");
 const LANGUAGES = JSON.parse(fs.readFileSync(path.join(I18N_DIR, "languages.json"), "utf8"));

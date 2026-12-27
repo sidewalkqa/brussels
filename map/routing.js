@@ -1,8 +1,8 @@
-const NAV_M_PER_DEG_LAT = 111320;
-const NAV_REVERSE_LENGTH_TOLERANCE_M = 0.11;
-const NAV_INFRA_COLORS = { 0: "#22c55e", 1: "#ef4444", 2: "#7c3aed", 3: "#2563eb" };
+const M_PER_DEG_LAT = 111320;
+const REVERSE_LENGTH_TOLERANCE_M = 0.11;
+const INFRA_COLORS = { 0: "#22c55e", 1: "#ef4444", 2: "#7c3aed", 3: "#2563eb" };
 
-class MinHeap {
+export class MinHeap {
   constructor() { this.d = []; }
   get size() { return this.d.length; }
   push(item) { this.d.push(item); this._up(this.d.length - 1); }
@@ -32,7 +32,7 @@ class MinHeap {
   }
 }
 
-function computeMainComponent(nNodes, edges) {
+export function computeMainComponent(nNodes, edges) {
   const parent = new Int32Array(nNodes);
   for (let i = 0; i < nNodes; i++) parent[i] = i;
   const find = (x) => {
@@ -55,19 +55,19 @@ function computeMainComponent(nNodes, edges) {
   return mask;
 }
 
-function buildAdjacency(graph) {
+export function buildAdjacency(graph) {
   const adj = new Array(graph.n.length);
   for (let i = 0; i < adj.length; i++) adj[i] = [];
   graph.e.forEach((e, idx) => { adj[e[0]].push([e[1], idx]); });
   return adj;
 }
 
-function groundSnappable(graph) {
+export function groundSnappable(graph) {
   return graph.e.map(e => e[7] !== 0);
 }
 
-function metresPerDegree(lat) {
-  return { kx: NAV_M_PER_DEG_LAT * Math.cos(lat * Math.PI / 180), ky: NAV_M_PER_DEG_LAT };
+export function metresPerDegree(lat) {
+  return { kx: M_PER_DEG_LAT * Math.cos(lat * Math.PI / 180), ky: M_PER_DEG_LAT };
 }
 
 function edgeCoords(graph, eidx) {
@@ -86,7 +86,7 @@ function polylineLengths(coords, kx, ky) {
   return cum;
 }
 
-function snapToNetwork(graph, lat, lng, mask = null, snappable = null) {
+export function snapToNetwork(graph, lat, lng, mask = null, snappable = null) {
   const { kx, ky } = metresPerDegree(lat);
   let best = null;
   for (let eidx = 0; eidx < graph.e.length; eidx++) {
@@ -121,18 +121,18 @@ function snapToNetwork(graph, lat, lng, mask = null, snappable = null) {
   };
 }
 
-function reverseEdge(graph, adj, eidx) {
+export function reverseEdge(graph, adj, eidx) {
   const [u, v, , lm] = graph.e[eidx];
   let found = -1, bestDiff = Infinity;
   for (const [nbr, idx] of adj[v]) {
     if (nbr !== u || idx === eidx) continue;
     const diff = Math.abs(graph.e[idx][3] - lm);
-    if (diff <= NAV_REVERSE_LENGTH_TOLERANCE_M && diff < bestDiff) { found = idx; bestDiff = diff; }
+    if (diff <= REVERSE_LENGTH_TOLERANCE_M && diff < bestDiff) { found = idx; bestDiff = diff; }
   }
   return found;
 }
 
-function routeBetween(graph, adj, start, end) {
+export function routeBetween(graph, adj, start, end) {
   const w = (idx) => graph.e[idx][2];
   const e = start.edge, t = start.t;
   const er = reverseEdge(graph, adj, e);
@@ -207,7 +207,7 @@ function routeBetween(graph, adj, start, end) {
   return { cost: best, legs: bestLegs.filter(l => l.to - l.from > 1e-9) };
 }
 
-function partialCoords(coords, from, to) {
+export function partialCoords(coords, from, to) {
   if (from <= 0 && to >= 1) return coords.map(c => [c[0], c[1]]);
   const { kx, ky } = metresPerDegree(coords[0][0]);
   const cum = polylineLengths(coords, kx, ky);
@@ -232,7 +232,7 @@ function partialCoords(coords, from, to) {
   return out;
 }
 
-function buildRoute(graph, legs) {
+export function buildRoute(graph, legs) {
   let totalM = 0, pedM = 0, roadM = 0, cycM = 0;
   const features = [];
   for (const leg of legs) {
@@ -246,7 +246,7 @@ function buildRoute(graph, legs) {
     const coords = partialCoords(edgeCoords(graph, leg.edge), leg.from, leg.to);
     features.push({
       type: "Feature",
-      properties: { infra_type: sc, highway: hw, length: len, color: NAV_INFRA_COLORS[sc] || NAV_INFRA_COLORS[1] },
+      properties: { infra_type: sc, highway: hw, length: len, color: INFRA_COLORS[sc] || INFRA_COLORS[1] },
       geometry: { type: "LineString", coordinates: coords.map(c => [c[1], c[0]]) },
     });
   }
@@ -257,12 +257,5 @@ function buildRoute(graph, legs) {
     pedM: Math.round(pedM), roadM: Math.round(roadM), cycM: Math.round(cycM),
     pedPct: pct(pedM), roadPct: pct(roadM), cycPct: pct(cycM),
     walkMin: Math.round(totalM / 80),
-  };
-}
-
-if (typeof module !== "undefined") {
-  module.exports = {
-    MinHeap, computeMainComponent, buildAdjacency, groundSnappable, metresPerDegree, snapToNetwork,
-    reverseEdge, routeBetween, partialCoords, buildRoute,
   };
 }

@@ -66,7 +66,6 @@ test("other hosts are not counted and a network failure is", async () => {
 });
 
 test("the meter panel speaks every language and flags more than two calls at once", async () => {
-  globalThis.html = require("../../html.js").html;
   const { i18nFor } = require("./dictionaries.js");
   const { meterView } = await load("views/meter.js");
   const stats = { since: 0, total: 5, lastMinute: 2, peakPerMinute: 4, peakInFlight: 3, inFlight: 0, failures: 1,

@@ -168,7 +168,7 @@ def test_page_embeds_its_dictionary_and_runtime(every_language, page):
         assert json.loads(embedded) == build_site.page_dictionary(config, lang)
         assert f'data-locale="{conf["locale"]}"' in html
         assert f'data-root="{build_site.page_root(conf)}"' in html
-        assert html.index("i18n.js") < html.index("</head>")
+        assert html.index("lang.js") < html.index("</head>")
 
 
 def _write(directory, lang, tree):

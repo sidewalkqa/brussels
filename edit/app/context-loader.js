@@ -1,4 +1,4 @@
-import { i18n } from "../../map/i18n.js";
+import { i18n } from "../../shared/i18n.js";
 import { EMPTY_COLLECTION } from "../candidates.js";
 import { contextFromMapData, createContextCache, tileQuery, tilesAlong } from "../context.js";
 import { errorMessage } from "../errors.js";

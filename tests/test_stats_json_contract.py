@@ -158,12 +158,10 @@ def _render(page_html: str, stats_json: dict):
         page.route("**/stats.json", lambda r: r.fulfill(body=json.dumps(stats_json), content_type="application/json"))
         page.route("**/state.txt", lambda r: r.fulfill(body="build_timestamp=2026-11-02T00:00:00Z\n"))
         page.route("**/page.html", lambda r: r.fulfill(body=page_html, content_type="text/html"))
-        page.route("**/i18n.js", lambda r: r.fulfill(path=ROOT / "i18n.js", content_type="text/javascript"))
         page.route(
-            re.compile(r"/(?:map|pages)/[\w-]+\.js$"),
+            re.compile(r"/(?:shared|map|pages)/[\w-]+\.js$"),
             lambda r: r.fulfill(path=ROOT / urlparse(r.request.url).path.lstrip("/"), content_type="text/javascript"),
         )
-        page.route("**/html.js", lambda r: r.fulfill(path=ROOT / "html.js", content_type="text/javascript"))
         page.route("**/lang.js", lambda r: r.fulfill(path=ROOT / "lang.js", content_type="text/javascript"))
         page.route("**/*.svg", lambda r: r.fulfill(body="", content_type="image/svg+xml"))
         page.goto("http://contract.test/page.html")

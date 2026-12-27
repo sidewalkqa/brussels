@@ -1,7 +1,8 @@
 import { createGraphLoader } from "./graph-loader.js";
-import { i18n } from "./i18n.js";
+import { i18n } from "../shared/i18n.js";
 import { store } from "./store.js";
 import { hideRoutePanel, showRoutePanel } from "./panels.js";
+import { buildAdjacency, buildRoute, computeMainComponent, groundSnappable, routeBetween, snapToNetwork } from "./routing.js";
 
 const loader = createGraphLoader({
   fetchGraph: async () => {

@@ -181,7 +181,7 @@ def read_text(name: str) -> str:
     return (ROOT / name).read_text(encoding="utf-8")
 
 
-FRONT_JS = ("popups.js", *sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "map").glob("*.js")))
+FRONT_JS = tuple(sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "map").glob("*.js")))
 
 PAGES = build_site.PAGES
 

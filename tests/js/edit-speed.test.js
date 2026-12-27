@@ -1,10 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { html } = require("../../html.js");
 const { i18nFor } = require("./dictionaries.js");
 const { loadEdit: load, memoryStorage } = require("./helpers.js");
-
-globalThis.html = html;
 
 const key = (k, extra = {}) => ({ key: k, target: { tagName: "BODY" }, ...extra });
 

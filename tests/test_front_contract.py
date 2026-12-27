@@ -59,7 +59,8 @@ def test_quality_colours_are_written_once():
     colours = set(re.findall(r'color2?: "(#\w{6})"', read_text("map/quality-layers.js")))
     shared = {"#22c55e", "#15803d", "#f97316", "#dc2626"}
     pages = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "pages").glob("*.js"))
-    layers = ("popups.js", "map/layers.js", "map/legend.js", "map/type-filters.js", "map/focus.js")
+    popups = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "map").glob("popup*.js"))
+    layers = (*popups, "map/layers.js", "map/legend.js", "map/type-filters.js", "map/focus.js")
     for name in (*pages, *layers):
         repeated = (colours - shared) & set(re.findall(r"#\w{6}\b", read_text(name)))
         assert repeated <= ({"#eab308", "#9ca3af"} if name == "pages/charts.js" else set()), (name, repeated)
@@ -95,7 +96,7 @@ def test_evolution_pedestrian_types_match_config():
 def test_every_local_script_is_deployed_and_triggers_a_site_deploy():
     workflow = read_text(".github/workflows/site.yml")
     scripts = set().union(*(local_scripts(page_text(page)) for page in PAGES))
-    assert {"i18n.js", "map/main.js", "popups.js", "pages/stats.js", "pages/evolution.js"} <= scripts
+    assert {"lang.js", "map/main.js", "pages/stats.js", "pages/evolution.js"} <= scripts
     libraries = {path for files in build_site.vendor_paths().values() for path in files.values()}
     own = {script for script in scripts if script not in libraries}
     assert own <= deployed_files()

@@ -1,4 +1,4 @@
-import { i18n } from "../map/i18n.js";
+import { i18n } from "../shared/i18n.js";
 import { store } from "../map/store.js";
 import { installWriteGuard, isAllowedUid } from "./access.js";
 import { createApiGuard } from "./api-guard.js";

@@ -1,5 +1,6 @@
-import { i18n } from "./i18n.js";
+import { i18n } from "../shared/i18n.js";
 import { ELEVATOR_COLOR, ELEVATOR_LAYER_IDS, FLOW_COLORS, HIGHWAY_LAYERS } from "./layers.js";
+import { makePopupLayers } from "./popups.js";
 import { targetColor } from "./quality-layers.js";
 import { TYPE_FILTERS } from "./type-filters.js";
 

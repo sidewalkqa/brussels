@@ -1,4 +1,4 @@
-import { i18n } from "../../map/i18n.js";
+import { i18n } from "../../shared/i18n.js";
 import { candidateWindow } from "../candidates.js";
 import { bboxCenter } from "../geo.js";
 import { nextCandidate } from "../next.js";

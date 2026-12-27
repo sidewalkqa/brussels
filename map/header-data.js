@@ -1,4 +1,4 @@
-import { i18n } from "./i18n.js";
+import { i18n } from "../shared/i18n.js";
 
 export function loadHeaderData() {
   fetch(i18n.dataUrl("state.txt"))

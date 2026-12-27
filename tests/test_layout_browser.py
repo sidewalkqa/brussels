@@ -163,14 +163,14 @@ def test_user_choice_during_the_route_wins(page):
     assert _legend(page)["open"] is False
 
 
-def test_classic_scripts_are_ready_before_the_map_modules(page):
-    assert page.evaluate("() => [typeof makePopupLayers, typeof escapeHTML, typeof html]") == [
-        "function",
-        "function",
-        "function",
-    ]
+def test_map_modules_expose_nothing_but_the_test_api(page):
     assert page.evaluate("() => typeof BPNMap.hoverPopups[0].format") == "function"
-    assert page.evaluate("() => typeof toggleLegend") == "undefined"
+    assert (
+        page.evaluate(
+            "() => ['toggleLegend', 'makePopupLayers', 'html', 'escapeHTML', 'I18N'].filter(name => name in window)"
+        )
+        == []
+    )
 
 
 @pytest.mark.parametrize("width, height", [(600, 900), (414, 896), (390, 844), (375, 667), (360, 740)])

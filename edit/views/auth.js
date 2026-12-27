@@ -1,3 +1,5 @@
+import { html } from "../../shared/html.js";
+
 export function authView(state, i18n) {
   const { t } = i18n;
   if (state.kind === "disabled") return html`<p class="edit-note">${t("edit.auth.disabled")}</p>`;

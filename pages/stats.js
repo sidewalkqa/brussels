@@ -1,6 +1,8 @@
+import { html } from '../shared/html.js';
+import { i18n } from '../shared/i18n.js';
 import { DEFECT_GROUPS, targetColor } from '../map/quality-layers.js';
 import { chartCard } from './charts.js';
-import { ONE_DECIMAL, TWO_DECIMALS, formatKm, formatNumber, formatPercent, i18n } from './format.js';
+import { ONE_DECIMAL, TWO_DECIMALS, formatKm, formatNumber, formatPercent } from './format.js';
 import { CROSSING_TAG_CHARTS, drawStatsCharts } from './stats-charts.js';
 import { crossingCounts, defectCounts, indicators, share } from './stats-data.js';
 

@@ -1,5 +1,6 @@
+import { i18n } from '../shared/i18n.js';
 import { COLORS, CROSSING_STATUSES, categoryAxis, chartOptions, drawChart, drawDoughnut, replaceChartWithNote, restoreChart, valueAxis } from './charts.js';
-import { formatDay, formatKm, formatNumber, formatPercent, formatShare, formatSnapshot, i18n } from './format.js';
+import { formatDay, formatKm, formatNumber, formatPercent, formatShare, formatSnapshot } from './format.js';
 
 Chart.defaults.elements.line.tension = 0.25;
 Chart.defaults.elements.point.radius = 2.5;

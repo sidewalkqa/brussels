@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const nav = require("../../nav.js");
+const nav = require("../../map/routing.js");
 
 const LAT0 = 50.85, LNG0 = 4.35;
 const KY = 111320, KX = 111320 * Math.cos(LAT0 * Math.PI / 180);

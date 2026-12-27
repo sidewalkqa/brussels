@@ -1,4 +1,6 @@
-import { i18n } from "./i18n.js";
+import { setVisibilityIfLayer } from "./filters.js";
+import { html } from "../shared/html.js";
+import { i18n } from "../shared/i18n.js";
 import { ELEVATOR_COLOR, ELEVATOR_LAYER_IDS, HIGHWAY_LAYERS } from "./layers.js";
 import { QUALITY_LAYERS } from "./quality-layers.js";
 import { TYPE_FILTERS } from "./type-filters.js";

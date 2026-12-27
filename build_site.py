@@ -22,14 +22,9 @@ STATIC = (
     "favicon.svg",
     "app.css",
     "style.json",
-    "i18n.js",
     "lang.js",
-    "html.js",
-    "nav.js",
-    "filters.js",
-    "popups.js",
 )
-STATIC_DIRS = ("map", "edit", "pages")
+STATIC_DIRS = ("shared", "map", "edit", "pages")
 PACKAGE_JSON = ROOT / "package.json"
 NODE_MODULES = ROOT / "node_modules"
 VENDOR_DIR = "vendor"
