@@ -198,7 +198,7 @@ def front_js() -> str:
 def page_js(page: str) -> str:
     modules = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "pages").glob(f"{page}-*.js"))
     assert modules
-    return "\n".join(read_text(name) for name in (f"{page}.js", *modules))
+    return "\n".join(read_text(name) for name in (f"pages/{page}.js", *modules))
 
 
 def local_scripts(html: str) -> set:

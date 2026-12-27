@@ -24,6 +24,12 @@ export function tooLongFields(fields, max = MAX_TAG_LENGTH) {
     .map(([key, value]) => ({ key, length: codepoints(value), max }));
 }
 
+export function tooLongMessage(issue, t) {
+  if (issue.key === "source") return t("edit.upload.sourceTooLong", { length: issue.length, max: issue.max });
+  if (issue.key === "hashtags") return t("edit.upload.hashtagsTooLong", { length: issue.length, max: issue.max });
+  return t("edit.upload.tagTooLong", { key: issue.key, max: issue.max });
+}
+
 export function splitList(text) {
   return String(text || "").split(/[;,\n]/).map(s => s.trim()).filter(Boolean);
 }

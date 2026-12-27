@@ -1,3 +1,4 @@
+import copy
 import json
 import re
 from html import unescape as html_unescape
@@ -411,6 +412,17 @@ def test_policy_additions_are_not_duplicated():
         "x", base={"img-src": ["'self'"]}, additions={"x": {"img-src": ["'self'", "data:"], "media-src": ["blob:"]}}
     )
     assert policy == "img-src 'self' data:; media-src blob:;"
+
+
+def test_edit_policy_only_adds_the_hosts_of_its_environment():
+    before = copy.deepcopy(build_site.CSP_ADDITIONS)
+    public = _directives(build_site.content_security_policy("index.html"))
+    for edit_env, spec in build_site.EDIT_ENVS.items():
+        policy = _directives(build_site.edit_security_policy(edit_env))
+        assert policy.pop("connect-src") == [*public["connect-src"], *spec["hosts"]]
+        assert policy == {name: sources for name, sources in public.items() if name != "connect-src"}
+    assert before == build_site.CSP_ADDITIONS
+    assert set(before) == {"index.html"}
 
 
 def test_not_found_policy_is_locked_down(site):

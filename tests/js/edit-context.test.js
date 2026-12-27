@@ -152,7 +152,8 @@ test("the surroundings are read by default on zoom 16 tiles with a 20 m margin, 
 });
 
 test("the choice stays locked while the surroundings load, then says what is drawn", async () => {
-  const { detailView, editLock } = await load("views/detail.js");
+  const { detailView } = await load("views/detail.js");
+  const { editLock } = await load("lock.js");
   const base = { kind: "way", editable: true, seenWhole: true, way: { id: 5, version: 1, tags: {} }, choice: { mode: "both", both: "", left: "", right: "" } };
   assert.equal(editLock({ ...base, context: { done: false, loaded: 1, total: 3 } }), "context");
   assert.equal(editLock({ ...base, seenWhole: false, context: { done: false, loaded: 1, total: 3 } }), "hidden");

@@ -1,9 +1,9 @@
 import { i18n } from "../../map/i18n.js";
 import { isLoggedIn, logout } from "../auth.js";
+import { tooLongMessage } from "../changeset.js";
 import { APP_NAME, APP_VERSION } from "../env.js";
 import { errorKind, errorMessage } from "../errors.js";
 import { closeEmptyChangesets, planUpload, uploadGroups } from "../osm.js";
-import { tooLongMessage } from "../views/queue.js";
 import { createChangesetForm } from "./changeset-form.js";
 import { installQueuePanel } from "./queue-panel.js";
 import { installSending } from "./sending.js";

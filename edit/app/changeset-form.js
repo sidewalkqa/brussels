@@ -1,8 +1,7 @@
 import { i18n } from "../../map/i18n.js";
 import { store } from "../../map/store.js";
-import { MAX_TAG_LENGTH, buildChangesetTags, hashtagsValue, normalizeHashtags, sourceValue, splitList, tooLongFields } from "../changeset.js";
+import { MAX_TAG_LENGTH, buildChangesetTags, hashtagsValue, normalizeHashtags, sourceValue, splitList, tooLongFields, tooLongMessage } from "../changeset.js";
 import { composeComment, describeGroup, indexCommunes } from "../places.js";
-import { tooLongMessage } from "../views/queue.js";
 
 const COMMENT_FIELDS = new Set(["cs-remark", "cs-hashtags", "cs-hashtags-on"]);
 

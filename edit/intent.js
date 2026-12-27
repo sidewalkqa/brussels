@@ -87,6 +87,10 @@ export function applyIntent(tags, intent) {
   return out;
 }
 
+export function tagSummary(set) {
+  return Object.entries(set).map(([k, v]) => `${k}=${v}`).join(" · ");
+}
+
 export const EMPTY_CHOICE = Object.freeze({ mode: "both", both: "", left: "", right: "" });
 
 export function choiceFromIntent(intent) {

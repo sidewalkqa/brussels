@@ -1,3 +1,6 @@
+import { tagSummary } from "../intent.js";
+import { editLock } from "../lock.js";
+
 function osmLink(webUrl, type, id) {
   return html`<a href="${`${webUrl}/${type}/${id}`}" target="_blank" rel="noopener">${type === "way" ? "w" : "n"}${id}</a>`;
 }
@@ -17,19 +20,6 @@ function chips(side, selected, i18n, locked = false) {
       ${SIDE_VALUES.map(v => html`<button type="button" class="edit-chip${v === selected ? " active" : ""}" data-edit-action="choose" data-side="${side}" data-value="${v}" aria-pressed="${v === selected ? "true" : "false"}" title="${valueLabel(v, t)}"${locked ? html` disabled` : ""}><u>${v[0]}</u>${v.slice(1)}</button>`)}
     </div>
   `;
-}
-
-export function editLock(state) {
-  if (state.sending) return "sending";
-  if (state.fitting) return "moving";
-  if (state.basemapOk === false) return "basemap";
-  if (state.seenWhole === false) return "hidden";
-  if (state.review && !state.review.done) return "detail";
-  if (state.context && !state.context.done) return "context";
-  if (state.paceLeftMs > 0 && !state.queued) return "pace";
-  if (state.lookLeftMs > 0 && !state.queued && state.lookMode === "block") return "look";
-  if (state.room && !state.room.fits && !state.queued) return "full";
-  return null;
 }
 
 function lockView(lock, state, i18n) {
@@ -96,10 +86,6 @@ function gateView(lock, state, i18n) {
   </div>`;
 }
 
-export function tagSummary(set) {
-  return Object.entries(set).map(([k, v]) => `${k}=${v}`).join(" · ");
-}
-
 export function editFormView(state, i18n, settings = {}) {
   const { t } = i18n;
   const choice = state.choice || { mode: "both", both: "", left: "", right: "" };
@@ -136,18 +122,6 @@ export function editFormView(state, i18n, settings = {}) {
         <button type="button" class="edit-link" data-edit-action="next">${t("edit.form.next")} <kbd>→</kbd></button>
       </div>
       <details class="edit-shortcuts"><summary>${t("edit.form.shortcutsTitle")}</summary><p class="edit-help">${t("edit.form.shortcuts")}</p></details>
-    </div>
-  `;
-}
-
-export function navView(state, i18n) {
-  const { t } = i18n;
-  return html`
-    <div class="edit-nav">
-      ${state.candidates > 0 && !state.selected && html`<button type="button" class="edit-link" data-edit-action="next">${t("edit.nav.next")} <kbd>→</kbd></button>`}
-      ${state.skipped > 0 && html`<span class="edit-help">${t("edit.nav.skipped", { count: state.skipped })}
-        <button type="button" class="edit-link" data-edit-action="reset-skipped">${t("edit.nav.resetSkipped")}</button></span>`}
-      ${state.hint && html`<p class="edit-help">${state.hint}</p>`}
     </div>
   `;
 }

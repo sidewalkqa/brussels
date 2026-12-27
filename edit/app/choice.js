@@ -1,5 +1,5 @@
 import { chooseValue, completeChoice, makeIntent, switchMode } from "../intent.js";
-import { editLock } from "../views/detail.js";
+import { editLock } from "../lock.js";
 
 export function installChoice(ctx) {
   const { env, queue, skipped, state } = ctx;

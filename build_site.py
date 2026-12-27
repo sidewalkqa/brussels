@@ -28,8 +28,6 @@ STATIC = (
     "nav.js",
     "filters.js",
     "popups.js",
-    "stats.js",
-    "evolution.js",
 )
 STATIC_DIRS = ("map", "edit", "pages")
 PACKAGE_JSON = ROOT / "package.json"
@@ -96,7 +94,6 @@ DEVTEST_LAND = "test-api/land.html"
 DEVTEST_LANG = "fr"
 PROD_PAGE = "index.html"
 PROD_LAND = "land.html"
-PROD_CSP = "index.html+edit"
 
 
 class EditEnv(TypedDict):
@@ -104,12 +101,11 @@ class EditEnv(TypedDict):
     stem: NotRequired[str]
     land: str
     hosts: tuple[str, ...]
-    csp: str
 
 
 EDIT_ENVS: dict[str, EditEnv] = {
-    "dev": {"page": DEVTEST_PAGE, "stem": "devtest", "land": DEVTEST_LAND, "hosts": (DEV_API,), "csp": DEVTEST_PAGE},
-    "prod": {"page": PROD_PAGE, "land": PROD_LAND, "hosts": PROD_HOSTS, "csp": PROD_CSP},
+    "dev": {"page": DEVTEST_PAGE, "stem": "devtest", "land": DEVTEST_LAND, "hosts": (DEV_API,)},
+    "prod": {"page": PROD_PAGE, "land": PROD_LAND, "hosts": PROD_HOSTS},
 }
 EDIT_PROD_VAR = "BPN_EDIT_PROD"
 EDIT_ALLOWLIST_VAR = "BPN_EDIT_ALLOWLIST"
@@ -119,11 +115,6 @@ SWITCH_ON = {"on", "true", "1", "yes"}
 SWITCH_OFF = {"", "off", "false", "0", "no"}
 UID_TOKEN = re.compile(r"[1-9]\d{0,11}")
 LAND_PAGES = {spec["land"]: {"lang": DEVTEST_LANG, "edit_env": name} for name, spec in EDIT_ENVS.items()}
-for _env in EDIT_ENVS.values():
-    CSP_ADDITIONS[_env["csp"]] = {
-        name: [*sources, *(_env["hosts"] if name == "connect-src" else [])]
-        for name, sources in CSP_ADDITIONS["index.html"].items()
-    }
 CSP_LAND = {
     "default-src": ["'none'"],
     "script-src": ["'self'"],
@@ -290,6 +281,12 @@ def content_security_policy(page=None, base=CSP, additions=CSP_ADDITIONS):
         directives.setdefault(name, [])
         directives[name] += [s for s in sources if s not in directives[name]]
     return "; ".join(" ".join([name, *sources]) for name, sources in directives.items()) + ";"
+
+
+def edit_security_policy(edit_env):
+    additions = CSP_ADDITIONS[PROD_PAGE]
+    connect = [*additions["connect-src"], *EDIT_ENVS[edit_env]["hosts"]]
+    return content_security_policy(PROD_PAGE, additions={PROD_PAGE: {**additions, "connect-src": connect}})
 
 
 def published_languages(config):
@@ -468,7 +465,7 @@ def render_page(lang, page, config=None, env=None, dictionary=None, dictionaries
         root=page_root(conf),
         page=page,
         canonical=page_url(conf, page),
-        csp=Markup(content_security_policy(PROD_CSP if editing else page)),
+        csp=Markup(edit_security_policy("prod") if editing else content_security_policy(page)),
         alternates=links,
         x_default=page_url(config["languages"][root_language(config)], page),
         t=translator(dictionary),
@@ -502,7 +499,6 @@ def edit_pages(config, edit_env="dev"):
             "template": "index.html",
             "lang": lang,
             "edit_env": edit_env,
-            "csp": EDIT_ENVS[edit_env]["csp"],
         }
         for lang in published_languages(config)
     }
@@ -557,7 +553,7 @@ def render_edit_page(path, spec, config=None, env=None, dictionary=None, diction
         root=root,
         page=path,
         canonical=SITE_URL + path,
-        csp=Markup(content_security_policy(spec.get("csp", path))),
+        csp=Markup(edit_security_policy(spec["edit_env"])),
         alternates=links,
         x_default=SITE_URL + edit_path(root_language(config), spec["edit_env"]),
         t=translator(dictionary),

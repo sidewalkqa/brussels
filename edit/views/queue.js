@@ -1,4 +1,5 @@
-import { tagSummary } from "./detail.js";
+import { tooLongMessage } from "../changeset.js";
+import { tagSummary } from "../intent.js";
 
 function dropReason(drop, t) {
   const reason = drop.reason;
@@ -48,12 +49,6 @@ function resultView(result, i18n, webUrl) {
       ${result.error && html`<p class="edit-note">${result.error}</p>`}
     </div>
   `;
-}
-
-export function tooLongMessage(issue, t) {
-  if (issue.key === "source") return t("edit.upload.sourceTooLong", { length: issue.length, max: issue.max });
-  if (issue.key === "hashtags") return t("edit.upload.hashtagsTooLong", { length: issue.length, max: issue.max });
-  return t("edit.upload.tagTooLong", { key: issue.key, max: issue.max });
 }
 
 function fieldError(key, issues, t) {
