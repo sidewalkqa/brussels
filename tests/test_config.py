@@ -13,7 +13,7 @@ def _config_defaults() -> dict:
 
 
 def test_config_declares_parameters():
-    assert len(_config_defaults()) >= 29
+    assert len(_config_defaults()) >= 27
 
 
 def test_only_config_reads_environment():

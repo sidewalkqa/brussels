@@ -44,14 +44,10 @@ test("each kind has a clear message in every published language", async () => {
   assert.match(errorMessage(apiError(429, ""), t), /compte récent/);
 });
 
-test("candidates are not requested below the zoom threshold or over a too large area", async () => {
-  const { tooLargeForCandidates, bboxAreaDeg2 } = await load("candidates.js");
-  const box = (w, s, e, n) => ({ getWest: () => w, getSouth: () => s, getEast: () => e, getNorth: () => n });
-  const settings = { candidateMinZoom: 17, maxCandidateAreaDeg2: 0.001 };
-  assert.equal(tooLargeForCandidates(16.9, box(4.3, 50.8, 4.31, 50.805), settings), "zoom");
-  assert.equal(tooLargeForCandidates(17.5, box(4.3, 50.8, 4.31, 50.805), settings), null);
-  assert.equal(tooLargeForCandidates(17.5, box(4.3, 50.8, 4.36, 50.83), settings), "tooBig");
-  assert.ok(Math.abs(bboxAreaDeg2(box(4.3, 50.8, 4.36, 50.83)) - 0.0018) < 1e-9);
+test("the area of a view is measured in square degrees", async () => {
+  const { bboxAreaDeg2 } = await load("candidates.js");
+  const view = { getWest: () => 4.3, getSouth: () => 50.8, getEast: () => 4.36, getNorth: () => 50.83 };
+  assert.ok(Math.abs(bboxAreaDeg2(view) - 0.0018) < 1e-9);
 });
 
 test("below the candidate zoom the request covers a window sized like the view at that zoom, around the street", async () => {

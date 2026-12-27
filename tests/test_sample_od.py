@@ -3,7 +3,6 @@ import pytest
 
 from sample_od import (
     _extract_house_number,
-    _pick_indices,
     _principal_axis,
     _sample_side_geographic,
 )
@@ -23,15 +22,6 @@ from sample_od import (
 )
 def test_extract_house_number(raw, expected):
     assert _extract_house_number(raw) == expected
-
-
-def test_pick_indices():
-    assert _pick_indices(0, 5) == []
-    assert _pick_indices(3, 5) == [1]
-    idxs = _pick_indices(100, 5)
-    assert len(idxs) == 5
-    assert idxs == sorted(idxs)
-    assert all(0 <= i < 100 for i in idxs)
 
 
 def test_principal_axis_horizontal_street():

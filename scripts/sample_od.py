@@ -8,7 +8,7 @@ import numpy as np
 from shapely.geometry import Point
 from shapely.strtree import STRtree
 
-from config import OD_SAMPLE_INTERVAL_M, POINTS_PER_SIDE
+from config import OD_SAMPLE_INTERVAL_M
 from timing import record, step
 
 _AMBIGUITY_RATIO = 1.05
@@ -19,14 +19,6 @@ _MIN_EDGE_LENGTH = 0.5
 def _extract_house_number(hn) -> int | None:
     m = re.match(r"(\d+)", str(hn))
     return int(m.group(1)) if m else None
-
-
-def _pick_indices(n: int, k: int) -> list[int]:
-    if n == 0:
-        return []
-    if n < k:
-        return [n // 2]
-    return [int(n * (i + 1) / (k + 1)) for i in range(k)]
 
 
 def _principal_axis(coords: np.ndarray) -> np.ndarray:
@@ -79,11 +71,7 @@ def _sample_side_geographic(
 def sample_od_points(
     addresses_path: str = "addresses.geojson",
 ) -> tuple[list[tuple[float, float]], list[str], list[str], gpd.GeoDataFrame]:
-    use_geographic = OD_SAMPLE_INTERVAL_M > 0
-    if use_geographic:
-        print(f"Sampling OD points (geographic, interval={OD_SAMPLE_INTERVAL_M}m)...")
-    else:
-        print(f"Sampling OD points (legacy, {POINTS_PER_SIDE} per side)...")
+    print(f"Sampling OD points (interval={OD_SAMPLE_INTERVAL_M}m)...")
 
     with step("read_file + to_crs(31370)"):
         addr = gpd.read_file(addresses_path).to_crs("EPSG:31370")
@@ -118,83 +106,64 @@ def sample_od_points(
 
     with step("groupby sampling loop"):
         for street, grp in addr.groupby("addr:street", sort=False):
-            if use_geographic:
-                _t = time.time()
-                xs = grp["_x"].to_numpy()
-                ys = grp["_y"].to_numpy()
-                nums = grp["_num"].to_numpy()
-                t_to_numpy += time.time() - _t
+            _t = time.time()
+            xs = grp["_x"].to_numpy()
+            ys = grp["_y"].to_numpy()
+            nums = grp["_num"].to_numpy()
+            t_to_numpy += time.time() - _t
+
+            _t = time.time()
+            coords = np.column_stack([xs, ys])
+            origin = coords.mean(axis=0)
+            axis = _principal_axis(coords)
+            all_proj = (coords - origin) @ axis
+            proj_min = float(all_proj.min())
+            proj_max = float(all_proj.max())
+            t_axis_project += time.time() - _t
+
+            even_mask = nums % 2 == 0
+            street_str = str(street)
+
+            sides_sampled = 0
+            for side_name, mask in (("even", even_mask), ("odd", ~even_mask)):
+                if not mask.any():
+                    continue
+
+                side_xs = xs[mask]
+                side_ys = ys[mask]
+                side_proj = all_proj[mask]
 
                 _t = time.time()
-                coords = np.column_stack([xs, ys])
-                origin = coords.mean(axis=0)
-                axis = _principal_axis(coords)
-                all_proj = (coords - origin) @ axis
-                proj_min = float(all_proj.min())
-                proj_max = float(all_proj.max())
-                t_axis_project += time.time() - _t
+                selected = _sample_side_geographic(
+                    side_proj,
+                    OD_SAMPLE_INTERVAL_M,
+                    proj_min,
+                    proj_max,
+                )
+                t_sample_side += time.time() - _t
+                if not selected:
+                    continue
 
-                even_mask = nums % 2 == 0
-                street_str = str(street)
-
-                sides_sampled = 0
-                for side_name, mask in (("even", even_mask), ("odd", ~even_mask)):
-                    if not mask.any():
-                        continue
-
-                    side_xs = xs[mask]
-                    side_ys = ys[mask]
-                    side_proj = all_proj[mask]
-
-                    _t = time.time()
-                    selected = _sample_side_geographic(
-                        side_proj,
-                        OD_SAMPLE_INTERVAL_M,
-                        proj_min,
-                        proj_max,
-                    )
-                    t_sample_side += time.time() - _t
-                    if not selected:
-                        continue
-
-                    _t = time.time()
-                    sel = np.asarray(selected, dtype=np.intp)
-                    picked_xs = side_xs[sel]
-                    picked_ys = side_ys[sel]
-                    for px, py in zip(picked_xs, picked_ys):
-                        od_points.append((float(px), float(py)))
-                        od_streets.append(street_str)
-                        od_sides.append(side_name)
-                    t_collect_rows += time.time() - _t
-                    sides_sampled += 1
-
-            else:
-                sides_sampled = 0
-                for side_name, side_grp in [
-                    ("even", grp[grp["_num"] % 2 == 0]),
-                    ("odd", grp[grp["_num"] % 2 == 1]),
-                ]:
-                    sorted_side = side_grp.sort_values("_num")
-                    idxs = _pick_indices(len(sorted_side), POINTS_PER_SIDE)
-                    if not idxs:
-                        continue
-                    for i in idxs:
-                        row = sorted_side.iloc[i]
-                        od_points.append((row.geometry.x, row.geometry.y))
-                        od_streets.append(str(street))
-                        od_sides.append(side_name)
-                    sides_sampled += 1
+                _t = time.time()
+                sel = np.asarray(selected, dtype=np.intp)
+                picked_xs = side_xs[sel]
+                picked_ys = side_ys[sel]
+                for px, py in zip(picked_xs, picked_ys):
+                    od_points.append((float(px), float(py)))
+                    od_streets.append(street_str)
+                    od_sides.append(side_name)
+                t_collect_rows += time.time() - _t
+                sides_sampled += 1
 
             if sides_sampled == 2:
                 streets_both += 1
             elif sides_sampled == 1:
                 streets_one += 1
 
-        if use_geographic:
-            record("grp[..].to_numpy() per street", t_to_numpy)
-            record("principal axis + projection", t_axis_project)
-            record("_sample_side_geographic (numpy)", t_sample_side)
-            record("collect rows (numpy index + append)", t_collect_rows)
+        record("grp[..].to_numpy() per street", t_to_numpy)
+        record("principal axis + projection", t_axis_project)
+        record("_sample_side_geographic (numpy)", t_sample_side)
+        record("collect rows (numpy index + append)", t_collect_rows)
 
     print(f"  OD points: {len(od_points)}")
     print(f"  Streets both sides: {streets_both} | one side: {streets_one}")

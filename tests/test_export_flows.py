@@ -80,7 +80,6 @@ def _features(name):
 @pytest.fixture
 def workdir(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(export, "TOP_RANK_PCT", 5.0)
     monkeypatch.setattr(export, "MIN_FLOW_THRESHOLD", 5)
     return tmp_path
 
@@ -89,13 +88,8 @@ def test_flow_stats_match_hand_count(workdir):
     stats = _scenario().export()
 
     assert stats["max_flow_trips"] == 100
-    assert stats["flow_threshold_trips"] == 95
     assert stats["flow_edges_exported"] == 2
     assert stats["flow_edges_dropped_low"] == 1
-    assert stats["forced_road_segments"] == 1
-    assert stats["forced_cycleway_segments"] == 0
-    assert stats["forced_road_length_m"] == 200
-    assert stats["forced_cycleway_length_m"] == 0
 
 
 def test_flow_by_infra_sums_both_directions(workdir):
@@ -125,29 +119,6 @@ def test_flow_edges_layer_is_in_wgs84(workdir):
     assert 50.0 < lat < 51.5
 
 
-def test_forced_layers_with_top_5_pct(workdir):
-    _scenario().export()
-
-    roads = _features("forced_segments.geojson")
-    assert len(roads) == 1
-    assert roads[0]["properties"]["highway"] == "primary"
-    assert roads[0]["properties"]["flow"] == 100
-    assert roads[0]["properties"]["length_m"] == 200.0
-    assert _features("forced_cycleway.geojson") == []
-
-
-def test_forced_layers_with_top_50_pct(workdir, monkeypatch):
-    monkeypatch.setattr(export, "TOP_RANK_PCT", 50.0)
-    stats = _scenario().export()
-
-    assert stats["flow_threshold_trips"] == 50
-    assert stats["forced_road_segments"] == 1
-    assert stats["forced_cycleway_segments"] == 1
-    cycleways = _features("forced_cycleway.geojson")
-    assert len(cycleways) == 1
-    assert cycleways[0]["properties"]["flow"] == 50
-
-
 def test_min_flow_threshold_is_inclusive(workdir, monkeypatch):
     monkeypatch.setattr(export, "MIN_FLOW_THRESHOLD", 4)
     stats = _scenario().export()
@@ -171,7 +142,6 @@ def test_all_zero_flows(workdir):
 
     assert stats["max_flow_trips"] == 1
     assert stats["flow_edges_exported"] == 0
-    assert stats["forced_road_segments"] == 0
     assert _features("flow_edges.geojson") == []
 
 
@@ -349,19 +319,7 @@ def test_routing_graph_edge_geometry(tmp_path, monkeypatch):
     assert data["e"][4][6] == [data["n"][1], data["n"][4]]
 
 
-def test_low_flow_road_is_never_forced(workdir, monkeypatch):
-    monkeypatch.setattr(export, "TOP_RANK_PCT", 100.0)
-    stats = _scenario().export()
-
-    roads = _features("forced_segments.geojson")
-    assert [f["properties"]["highway"] for f in roads] == ["primary"]
-    assert stats["forced_road_segments"] == 1
-    assert stats["forced_road_length_m"] == 200
-    assert stats["flow_edges_dropped_low"] == 1
-
-
-def test_low_flow_segments_still_count_in_infra_stats(workdir, monkeypatch):
-    monkeypatch.setattr(export, "TOP_RANK_PCT", 100.0)
+def test_low_flow_segments_still_count_in_infra_stats(workdir):
     stats = _scenario().export()
 
     assert stats["flow_by_infra"]["road"] == 104
@@ -369,26 +327,12 @@ def test_low_flow_segments_still_count_in_infra_stats(workdir, monkeypatch):
     assert stats["length_with_flow_by_infra_m"]["road"] == 280
 
 
-def test_min_flow_above_every_segment_forces_nothing(workdir, monkeypatch):
-    monkeypatch.setattr(export, "TOP_RANK_PCT", 100.0)
+def test_min_flow_above_every_segment_exports_nothing(workdir, monkeypatch):
     monkeypatch.setattr(export, "MIN_FLOW_THRESHOLD", 1000)
     stats = _scenario().export()
 
-    assert stats["forced_road_segments"] == 0
-    assert stats["forced_cycleway_segments"] == 0
     assert stats["flow_edges_exported"] == 0
-
-
-@pytest.mark.parametrize("top_pct", [5.0, 15.0, 50.0, 100.0])
-@pytest.mark.parametrize("min_flow", [1, 5, 50, 60])
-def test_forced_segments_are_always_displayed(workdir, monkeypatch, top_pct, min_flow):
-    monkeypatch.setattr(export, "TOP_RANK_PCT", top_pct)
-    monkeypatch.setattr(export, "MIN_FLOW_THRESHOLD", min_flow)
-    _scenario().export()
-
-    shown = {json.dumps(f["geometry"]["coordinates"]) for f in _features("flow_edges.geojson")}
-    forced = _features("forced_segments.geojson") + _features("forced_cycleway.geojson")
-    assert {json.dumps(f["geometry"]["coordinates"]) for f in forced} <= shown
+    assert stats["flow_edges_dropped_low"] == 3
 
 
 def test_routing_graph_platform_and_corridor_are_pedestrian(tmp_path, monkeypatch):

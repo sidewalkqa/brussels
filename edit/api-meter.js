@@ -113,12 +113,6 @@ export function createApiMeter({ storage, env, apiUrl, now = () => Date.now() })
   };
 }
 
-export function installApiMeter(target, meter) {
-  const original = target.fetch.bind(target);
-  target.fetch = meter.wrap(original);
-  return () => { target.fetch = original; };
-}
-
 function requestUrl(input) {
   return typeof input === "string" ? input : input && input.url;
 }

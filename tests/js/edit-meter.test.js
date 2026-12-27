@@ -56,17 +56,13 @@ test("the meter counts calls, the last minute, the peaks and the failures, and s
 });
 
 test("other hosts are not counted and a network failure is", async () => {
-  const { createApiMeter, installApiMeter } = await load("api-meter.js");
+  const { createApiMeter } = await load("api-meter.js");
   const meter = createApiMeter({ storage: memoryStorage(), env: "dev", apiUrl: API });
-  const target = { fetch: async url => { if (url.includes("down")) throw new TypeError("offline"); return { status: 200 }; } };
-  const uninstall = installApiMeter(target, meter);
-  await target.fetch("https://tiles.example/x.pbf");
-  await assert.rejects(target.fetch(`${API}/api/0.6/map.json?down`));
+  const metered = meter.wrap(async (url) => { if (url.includes("down")) throw new TypeError("offline"); return { status: 200 }; });
+  await metered("https://tiles.example/x.pbf");
+  await assert.rejects(metered(`${API}/api/0.6/map.json?down`));
   assert.equal(meter.stats().total, 1);
   assert.deepEqual(meter.stats().byStatus, { network: 1 });
-  uninstall();
-  await target.fetch(`${API}/api/0.6/map.json`);
-  assert.equal(meter.stats().total, 1);
 });
 
 test("the meter panel speaks every language and flags more than two calls at once", async () => {
