@@ -179,7 +179,7 @@ export async function setBasemap(id) {
     const style = await loadBasemapStyle(bm);
     if (request !== basemapRequest) return;
     currentBasemap = id;
-    if (bm.osmName) store.imageryUsed.add(bm.osmName);
+    store.imagery = bm.osmName || null;
     if (bm.url) store.map.once("style.load", () => loadBasemapPatterns(store.map, style, bm.url));
     store.map.setStyle(style, { diff: false, transformStyle: keepOverlays });
     window.dispatchEvent(new CustomEvent("bpn:basemap", { detail: id }));
@@ -231,6 +231,6 @@ export async function loadInitialBasemap() {
     style = await loadBasemapStyle(bm);
   }
   currentBasemap = bm.id;
-  if (bm.osmName) store.imageryUsed.add(bm.osmName);
+  store.imagery = bm.osmName || null;
   return { bm, style };
 }

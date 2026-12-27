@@ -960,7 +960,7 @@ def test_each_changeset_carries_its_own_comment_and_reviewer_tags(session, fake)
     assert tags["changesets_count"] == "12"
     assert fake.creates[1]["tags"]["changesets_count"] == "13"
     assert tags["host"].endswith("/test-api/devtest.html")
-    assert tags["imagery_used"] == "UrbIS Ortho"
+    assert "imagery_used" not in tags
     assert "bpn:osm-api-js" not in tags
 
 
@@ -3100,8 +3100,23 @@ def test_the_flemish_orthophoto_is_allowed_for_editing_and_named_in_the_changese
     prepare(s.page)
     send(s.page)
     assert fake.uploads
-    assert "Digitaal Vlaanderen preliminary aerial imagery" in fake.creates[-1]["tags"]["imagery_used"].split(";")
+    assert fake.creates[-1]["tags"]["imagery_used"] == "Digitaal Vlaanderen preliminary aerial imagery"
     assert not [u for u in s.aborted if "vlaanderen" in u]
+
+
+def test_each_changeset_names_only_the_imagery_shown_when_its_streets_were_answered(session, fake):
+    for i, (way_id, center) in enumerate(((101, CENTER), (102, CENTER), (201, FAR_SOUTH))):
+        fake.add_way(way_id, line_at(center, dy=i * 0.0005), street(f"Rue {i}", f"Straat {i}"))
+    imagery = {101: "UrbIS Ortho", 102: "Digitaal Vlaanderen preliminary aerial imagery", 201: "UrbIS Ortho"}
+    s = session(queue=[{**intent_for(fake, w), "imagery": name} for w, name in imagery.items()])
+    s.page.evaluate("BPNMap.setBasemap('aiv-ortho')")
+    wait(s.page, "() => BPNMap.currentBasemap() === 'aiv-ortho'")
+    prepare(s.page)
+    send(s.page)
+    assert [c["tags"]["imagery_used"] for c in fake.creates] == [
+        "UrbIS Ortho;Digitaal Vlaanderen preliminary aerial imagery",
+        "UrbIS Ortho",
+    ]
 
 
 def test_hovering_a_drawn_footway_shows_its_tags(session, fake):

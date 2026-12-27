@@ -1,1 +1,1 @@
-export const store = { map: null, mapReady: false, imageryUsed: new Set() };
+export const store = { map: null, mapReady: false, imagery: null };
