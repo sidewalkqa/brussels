@@ -30,7 +30,7 @@ export function tagsForChoice(left, right) {
   return left === right ? { "sidewalk:both": left } : { "sidewalk:left": left, "sidewalk:right": right };
 }
 
-export function makeIntent({ way, left, right, bbox, lengthM, name, coords, now = Date.now() }) {
+export function makeIntent({ way, left, right, bbox, lengthM, name, coords, imagery = null, now = Date.now() }) {
   return {
     wayId: way.id,
     set: tagsForChoice(left, right),
@@ -42,6 +42,7 @@ export function makeIntent({ way, left, right, bbox, lengthM, name, coords, now 
     bbox,
     lengthM,
     name: name || way.tags.name || "",
+    imagery,
     addedAt: now,
   };
 }

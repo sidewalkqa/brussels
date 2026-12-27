@@ -1,3 +1,4 @@
+import { store } from "../../map/store.js";
 import { chooseValue, completeChoice, makeIntent, switchMode } from "../intent.js";
 import { editLock } from "../lock.js";
 
@@ -13,7 +14,7 @@ export function installChoice(ctx) {
     const d = state.detail;
     const sides = completeChoice(d.choice);
     if (!sides || editBlocked()) return false;
-    const intent = makeIntent({ way: d.way, left: sides.left, right: sides.right, bbox: d.bbox, lengthM: d.lengthM, coords: d.coords });
+    const intent = makeIntent({ way: d.way, left: sides.left, right: sides.right, bbox: d.bbox, lengthM: d.lengthM, coords: d.coords, imagery: store.imagery });
     if (!d.queued) ctx.recordChoice(d);
     queue.put(intent);
     skipped.remove(intent.wayId);

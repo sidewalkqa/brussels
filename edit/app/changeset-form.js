@@ -1,5 +1,4 @@
 import { i18n } from "../../map/i18n.js";
-import { store } from "../../map/store.js";
 import { MAX_TAG_LENGTH, buildChangesetTags, hashtagsValue, normalizeHashtags, sourceValue, splitList, tooLongFields, tooLongMessage } from "../changeset.js";
 import { composeComment, describeGroup, indexCommunes } from "../places.js";
 
@@ -33,7 +32,7 @@ export function createChangesetForm(ctx) {
       reviewRequested: form.review,
       locale: i18n.lang,
       host: `${window.location.origin}${window.location.pathname}`,
-      imageryUsed: [...(store.imageryUsed || [])],
+      imageryUsed: group.entries.map(({ intent }) => intent.imagery).filter(Boolean),
       changesetsCount,
     });
   }
