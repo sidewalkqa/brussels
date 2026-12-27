@@ -289,8 +289,6 @@ jobs:
           name: geojson-outputs
           path: |
             flow_edges.geojson
-            forced_segments.geojson
-            forced_cycleway.geojson
             sidewalk_gaps.geojson
             sidewalk_separate_candidates.geojson
             sidewalk_roads.geojson
