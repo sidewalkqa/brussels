@@ -2,12 +2,13 @@ import { i18n } from "../../map/i18n.js";
 import { EMPTY_COLLECTION } from "../candidates.js";
 import { contextFromMapData, createContextCache, tileQuery, tilesAlong } from "../context.js";
 import { errorMessage } from "../errors.js";
+import { createSharedReads } from "../shared-reads.js";
 import { CONTEXT } from "./layers.js";
 
 export function installContextLoader(ctx, { now = () => Date.now(), later = (fn, ms) => setTimeout(fn, ms) } = {}) {
   const { env, osm } = ctx;
   const cache = createContextCache({ reuseMs: env.contextReuseMs, now });
-  const inflight = new Map();
+  const shared = createSharedReads();
   let run = 0;
   let retryTimer = null;
 
@@ -29,13 +30,10 @@ export function installContextLoader(ctx, { now = () => Date.now(), later = (fn,
   }
 
   function readTile(tile) {
-    if (!inflight.has(tile.id)) {
-      const reading = osm.getMapData(tileQuery(tile))
-        .then((elements) => { cache.put(tile.id, contextFromMapData(elements, env.contextHighways)); })
-        .finally(() => { inflight.delete(tile.id); });
-      inflight.set(tile.id, reading);
-    }
-    return inflight.get(tile.id);
+    return shared.read(tile.id, async (ticket) => {
+      const elements = await osm.getMapData(tileQuery(tile), { ticket });
+      cache.put(tile.id, contextFromMapData(elements, env.contextHighways));
+    });
   }
 
   async function loadContext({ render = false } = {}) {
@@ -71,12 +69,17 @@ export function installContextLoader(ctx, { now = () => Date.now(), later = (fn,
     }
   }
 
-  function stopContext() {
+  function dropWaitingContext() {
     run += 1;
+    shared.dropWaiting();
+  }
+
+  function stopContext() {
+    dropWaitingContext();
     if (ctx.hideContextTags) ctx.hideContextTags();
     clearTimeout(retryTimer);
     redrawContext();
   }
 
-  Object.assign(ctx, { loadContext, stopContext, redrawContext });
+  Object.assign(ctx, { loadContext, stopContext, dropWaitingContext, redrawContext });
 }

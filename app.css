@@ -253,6 +253,22 @@ button, input { font: inherit; color: inherit; }
 #edit-exit:hover { background: #3a413c; }
 #edit-exit:focus-visible { outline-color: var(--works-ink); }
 
+#edit-sending {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 12;
+  max-width: min(460px, calc(100vw - 560px)); padding: 8px 14px;
+  background: var(--works-ink); color: #fff;
+  border-radius: var(--radius); box-shadow: var(--panel-shadow); font-size: 14px;
+}
+.edit-sending-help { font-size: 12px; opacity: 0.85; }
+@media (min-width: 601px) and (max-width: 1100px) {
+  #edit-sending { left: 344px; right: 244px; max-width: none; transform: none; }
+}
+@media (max-width: 760px) {
+  .edit-sending-help { display: none; }
+}
+#edit-panel .edit-upload { min-width: 0; margin: 0; padding: 0; border: 0; }
+#edit-panel .edit-upload:disabled { opacity: 0.55; }
+
 #edit-exit-dialog {
   margin: auto; width: min(400px, calc(100vw - 32px)); padding: 20px;
   border: 0; border-radius: 12px; background: var(--surface); color: var(--ink);
@@ -383,6 +399,7 @@ body.is-editing #header, body.is-editing #lang-banner { display: none !important
   #basemap-control { left: 8px; flex-direction: column-reverse; align-items: flex-start; }
 
   #edit-bar { top: 8px; left: 8px; }
+  #edit-sending { top: 60px; left: 8px; right: 132px; max-width: none; transform: none; }
   body.is-editing #zoom-badge { display: none; }
   body.is-editing #legend {
     top: 60px; right: 8px; max-width: calc(100vw - 16px);

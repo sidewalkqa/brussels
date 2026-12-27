@@ -33,6 +33,8 @@ const UNSAFE_HTML = [
   },
 ];
 
+const restrictedImports = pattern => ({ "no-restricted-imports": ["error", { patterns: [pattern] }] });
+
 export default [
   { ignores: ["_site/**", "node_modules/**", "coverage/**", "vendor/**"] },
   js.configs.recommended,
@@ -53,6 +55,14 @@ export default [
     },
   },
   {
+    files: ["pages/**/*.js"],
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: "module",
+      globals: { ...globals.browser, ...PAGE_RUNTIME },
+    },
+  },
+  {
     files: ["edit/**/*.js"],
     languageOptions: {
       ecmaVersion: 2023,
@@ -61,7 +71,7 @@ export default [
     },
   },
   {
-    files: ["*.js", "map/**/*.js", "edit/**/*.js"],
+    files: ["*.js", "map/**/*.js", "edit/**/*.js", "pages/**/*.js"],
     rules: {
       "no-restricted-syntax": ["error", ...UNSAFE_HTML],
       "no-empty": ["error", { allowEmptyCatch: true }],
@@ -70,8 +80,19 @@ export default [
       "prefer-const": "error",
     },
   },
-  { files: ["stats.js", "evolution.js"], languageOptions: { globals: CHART_SCRIPTS } },
-  { files: ["stats.js"], languageOptions: { sourceType: "module" } },
+  {
+    files: ["edit/*.js"],
+    rules: restrictedImports({ regex: "/views/", message: "Logic modules never import a view." }),
+  },
+  {
+    files: ["edit/main.js", "edit/app/**/*.js"],
+    rules: restrictedImports({ regex: "/views/", allowImportNamePattern: "View$", message: "Only a *View function comes from a view." }),
+  },
+  {
+    files: ["edit/views/**/*.js"],
+    rules: restrictedImports({ regex: "^\\./|/views/", message: "A view never imports another view." }),
+  },
+  { files: ["pages/*charts.js"], languageOptions: { globals: CHART_SCRIPTS } },
   {
     files: ["tests/js/**/*.js"],
     languageOptions: { ecmaVersion: 2023, sourceType: "commonjs", globals: globals.node },

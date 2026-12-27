@@ -58,21 +58,21 @@ export function createQueue({ storage, env }) {
       items = items.filter(i => !drop.has(i.wayId));
       save();
     },
-    undo() {
+    undo(isLocked = () => false) {
       refresh();
       while (history.length) {
         const wayId = history.pop();
         const index = items.findLastIndex(i => i.wayId === wayId);
-        if (index === -1) continue;
+        if (index === -1 || isLocked(wayId)) continue;
         const last = items[index];
         items = items.filter((_, i) => i !== index);
         save();
         return last;
       }
       if (putHere) return null;
-      const last = items.at(-1) || null;
+      const last = items.findLast(i => !isLocked(i.wayId)) || null;
       if (last) {
-        items = items.slice(0, -1);
+        items = items.filter(i => i !== last);
         save();
       }
       return last;

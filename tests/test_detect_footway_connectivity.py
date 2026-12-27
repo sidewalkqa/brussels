@@ -155,6 +155,7 @@ def test_layer_matches_front_contract(tmp_path):
         "footway_crossing_candidates",
     )
     assert [f["properties"]["osm_id"] for f in features] == [111]
+    assert [f["properties"]["name"] for f in features] == ["Test Road"]
 
 
 def test_early_return_keeps_every_stat_key(tmp_path):

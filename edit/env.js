@@ -80,6 +80,7 @@ export const SETTINGS = Object.freeze({
   pauseAfter509Ms: 5 * 60 * 1000,
   apiMeterWarnPerMinute: 30,
   maxConcurrentApi: 1,
+  readTimeoutMs: 45 * 1000,
   reviewStepM: 5,
   reviewTtlMs: 12 * 60 * 60 * 1000,
   sourcePresets: Object.freeze(["survey", "local_knowledge", "streetlevel imagery", "aerial imagery"]),

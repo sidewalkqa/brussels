@@ -121,6 +121,12 @@
       "partial": "gedocumenteerd aan één kant",
       "unknown": "geen tag"
     },
+    "crossingStatus": {
+      "complete": "volledig (markings + signals)",
+      "legacy": "crossing=* om te zetten",
+      "partial": "alleen markings of signals",
+      "missing": "geen tag"
+    },
     "missingCrossing": {
       "missingWay": "Way niet gekarteerd",
       "missingTag": "Tag footway=crossing ontbreekt",
@@ -316,13 +322,7 @@
       "legacyChart": "Oude tag crossing=* (verouderd)",
       "noLegacyTag": "zonder crossing=*",
       "other": "andere waarde",
-      "absent": "niet ingevuld",
-      "status": {
-        "complete": "volledig (markings + signals)",
-        "legacy": "crossing=* om te zetten",
-        "partial": "alleen markings of signals",
-        "missing": "geen tag"
-      }
+      "absent": "niet ingevuld"
     },
     "network": {
       "title": "Netwerk",
@@ -443,16 +443,9 @@
       "pctTitle": "Oversteekplaatsen: ingevulde tags",
       "pctSubtitle": "% van de highway=crossing-knopen die volledig zijn (crossing:markings=* en crossing:signals=*), en het aandeel van elk van die twee tags. crossing=* is verouderd en telt niet mee.",
       "valuesTitle": "Toestand van de tags op {{date}}",
-      "valuesTitleUndated": "Toestand van de tags",
       "valuesSubtitle": "Verdeling van de highway=crossing-knopen volgens de tags die ze dragen, voor het meest recente punt van de gekozen periode.",
       "noData": "Toestand van de tags nog niet beschikbaar voor {{date}}. Ze verschijnt zodra de geschiedenis opnieuw berekend is.",
-      "noHistory": "Nog geen gegevens over deze tags in de geschiedenis. Ze verschijnen zodra de geschiedenis opnieuw berekend is.",
-      "status": {
-        "complete": "volledig (markings + signals)",
-        "legacy": "crossing=* om te zetten",
-        "partial": "alleen markings of signals",
-        "missing": "geen tag"
-      }
+      "noHistory": "Nog geen gegevens over deze tags in de geschiedenis. Ze verschijnen zodra de geschiedenis opnieuw berekend is."
     },
     "footways": {
       "title": "Samenstelling van de voetpaden",
@@ -465,8 +458,7 @@
       "mixSubtitle": "separate / yes / partial / no / geen tag. Wanneer straten van „yes” naar „separate” gaan, zijn hun trottoirs als aparte ways getekend.",
       "byTypeTitle": "Detail per straattype",
       "byTypeSubtitle": "Zelfde samenstelling (separate / yes / partial / no / geen tag), opgesplitst per straattype, voor het meest recente punt van de gekozen periode.",
-      "noData": "Detail per straattype nog niet beschikbaar voor {{date}}. Het verschijnt na de volgende extractie.",
-      "noDataUndated": "Detail per straattype nog niet beschikbaar."
+      "noData": "Detail per straattype nog niet beschikbaar voor {{date}}. Het verschijnt na de volgende extractie."
     },
     "series": {
       "pedestrian": "Voetganger",
@@ -551,7 +543,8 @@
       "lastEdit": "Laatste wijziging",
       "editable": "Voldoet nog aan de witte lijst: bewerkbaar.",
       "alreadyFixed": "Voldoet niet meer aan de witte lijst: intussen al verbeterd.",
-      "gone": "{{way}} bestaat niet meer op OSM (verwijderd of samengevoegd)."
+      "gone": "{{way}} bestaat niet meer op OSM (verwijderd of samengevoegd).",
+      "retry": "Opnieuw proberen"
     },
     "land": {
       "title": "Aanmelden bij OpenStreetMap",
@@ -593,7 +586,8 @@
       "lookTime_other": "Neem de tijd om de straat te bekijken: nog {{count}} seconden.",
       "tooFast": "Je bewerkt te snel: kies voor kwaliteit boven kwantiteit.",
       "paceCooldown_one": "Je bewerkt nog steeds te snel. Pauze van {{count}} seconde voor je verder kunt: kies voor kwaliteit boven kwantiteit.",
-      "paceCooldown_other": "Je bewerkt nog steeds te snel. Pauze van {{count}} seconden voor je verder kunt: kies voor kwaliteit boven kwantiteit."
+      "paceCooldown_other": "Je bewerkt nog steeds te snel. Pauze van {{count}} seconden voor je verder kunt: kies voor kwaliteit boven kwantiteit.",
+      "sending": "Deze straat wordt verzonden en kan nu niet worden gewijzigd."
     },
     "value": {
       "separate": "separate (apart gekarteerd)",
@@ -610,7 +604,8 @@
       "zones_one": "{{count}} changeset van maximaal {{max}} per verzending.",
       "zones_other": "{{count}} changesets van maximaal {{max}} per verzending.",
       "full": "Limiet bereikt: alleen straten dicht bij de zones in de wachtrij kunnen nog worden toegevoegd.",
-      "notSaved": "De wachtrij kon niet in deze browser worden opgeslagen (opslag vol of privénavigatie): ze gaat verloren als het tabblad wordt gesloten of herladen. Verstuur ze eerst."
+      "notSaved": "De wachtrij kon niet in deze browser worden opgeslagen (opslag vol of privénavigatie): ze gaat verloren als het tabblad wordt gesloten of herladen. Verstuur ze eerst.",
+      "sending": "wordt verzonden"
     },
     "upload": {
       "source": "Bronnen (verplicht)",
@@ -647,7 +642,8 @@
       "comment": "Opmerking van changeset {{n}}",
       "nodeMoved": "een node werd {{distance}} m verplaatst sinds het in de wachtrij kwam: controleer de geschiedenis van de way in iD of JOSM, uit de wachtrij gehaald.",
       "nodeUnverified": "een node van de straat kon niet opnieuw van OSM gelezen worden: niet na te gaan of hij verplaatst werd, uit de wachtrij gehaald. Controleer de way in iD of JOSM voor je hem opnieuw in de wachtrij zet.",
-      "invalid": "ongeldige intentie (onverwachte waarden of sleutels), uit de wachtrij gehaald zonder iets te versturen: maak deze keuze opnieuw."
+      "invalid": "ongeldige intentie (onverwachte waarden of sleutels), uit de wachtrij gehaald zonder iets te versturen: maak deze keuze opnieuw.",
+      "outdated": "Een straat in de wachtrij is tijdens de voorbereiding gewijzigd: bereid de verzending opnieuw voor."
     },
     "result": {
       "sent_one": "{{count}} changeset verzonden:",
@@ -662,6 +658,7 @@
     },
     "error": {
       "network": "geen netwerkverbinding, of de OSM-server is onbereikbaar. Er gaat niets verloren: probeer opnieuw zodra je verbonden bent.",
+      "timeout": "de OSM-server antwoordt niet. Probeer het opnieuw; uw wachtrij blijft bewaard.",
       "auth": "je OSM-sessie is verlopen of de toestemming werd ingetrokken. Meld je opnieuw aan; je wachtrij blijft bewaard.",
       "forbidden": "OSM weigerde het verzoek: het account is mogelijk geblokkeerd of moet nieuwe voorwaarden aanvaarden op openstreetmap.org.",
       "rateLimit": "OSM beperkt hoeveel wijzigingen een recent account per uur kan verzenden. Wacht even voor je de rest verzendt; je wachtrij blijft bewaard.",
@@ -733,6 +730,18 @@
       "error": "De omgeving van de straat kan niet worden gelezen: {{message}}",
       "retry": "Omgeving opnieuw lezen",
       "shown": "Omgeving live gelezen op OSM: stoepen, paden en trappen in cyaan stippellijn, fietspaden in blauw."
+    },
+    "sending": {
+      "preparing": "Verzending wordt voorbereid:",
+      "title": "Bezig met verzenden:",
+      "titleMany": "Changeset {{current}} van {{total}} wordt verzonden:",
+      "step": {
+        "check": "straten controleren op OSM…",
+        "create": "changeset aanmaken…",
+        "upload": "wijzigingen versturen…",
+        "close": "changeset sluiten…"
+      },
+      "continue": "U kunt verdergaan met andere straten: die wachten op de volgende verzending."
     }
   }
 }

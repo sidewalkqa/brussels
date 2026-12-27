@@ -204,7 +204,7 @@ def test_sidewalk_tags_drive_skip_and_separate_candidates(tmp_path, monkeypatch)
     assert stats["separate_candidates"] == 1
     assert stats["separate_candidates_length_km"] == 0.1
     candidates = gpd.read_file(tmp_path / "sidewalk_separate_candidates.geojson")
-    assert list(candidates["name"]) == ["sans tag"]
+    assert list(candidates["name"]) == ["Sans tag"]
 
 
 def test_gap_layer_matches_front_contract(tmp_path, monkeypatch):
@@ -224,4 +224,4 @@ def test_gap_layer_matches_front_contract(tmp_path, monkeypatch):
     )
     detect_sidewalk_gaps(roads, footways)
     features = assert_layer_contract(tmp_path / "sidewalk_gaps.geojson", "sidewalk_gaps")
-    assert [f["properties"]["name"] for f in features] == ["rue un côté"]
+    assert [f["properties"]["name"] for f in features] == ["Rue Un Côté"]

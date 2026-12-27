@@ -130,6 +130,7 @@ def test_sidewalk_through_crossing_node_is_wrong_tag(tmp_path, monkeypatch):
     assert p["way_osm_id"] == 99
     assert p["footway_value"] == "sidewalk"
     assert p["osm_id"] == 1
+    assert p["name"] == "Rue Test"
 
 
 def test_wrong_tag_skipped_when_continuous(tmp_path, monkeypatch):
@@ -216,7 +217,7 @@ def test_no_footway_at_node_is_missing_way(tmp_path, monkeypatch):
     p = feats[0]["properties"]
     assert p["type"] == "missing_way"
     assert p["osm_id"] == 1
-    assert p["name"] == "rue test"
+    assert p["name"] == "Rue Test"
     assert p["left"] is True
     assert p["right"] is True
     assert p["nearest_tag_m"] == -1.0

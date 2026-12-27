@@ -1,3 +1,6 @@
+import { tagSummary } from "../intent.js";
+import { editLock } from "../lock.js";
+
 function osmLink(webUrl, type, id) {
   return html`<a href="${`${webUrl}/${type}/${id}`}" target="_blank" rel="noopener">${type === "way" ? "w" : "n"}${id}</a>`;
 }
@@ -19,20 +22,9 @@ function chips(side, selected, i18n, locked = false) {
   `;
 }
 
-export function editLock(state) {
-  if (state.fitting) return "moving";
-  if (state.basemapOk === false) return "basemap";
-  if (state.seenWhole === false) return "hidden";
-  if (state.review && !state.review.done) return "detail";
-  if (state.context && !state.context.done) return "context";
-  if (state.paceLeftMs > 0 && !state.queued) return "pace";
-  if (state.lookLeftMs > 0 && !state.queued && state.lookMode === "block") return "look";
-  if (state.room && !state.room.fits && !state.queued) return "full";
-  return null;
-}
-
 function lockView(lock, state, i18n) {
   const { t } = i18n;
+  if (lock === "sending") return html`<p class="edit-warn" role="status">${t("edit.form.sending")}</p>`;
   if (lock === "moving") return html`<p class="edit-help" role="status">${t("edit.form.fitting")}</p>`;
   if (lock === "basemap") {
     return html`<div class="edit-lock" role="status">
@@ -94,10 +86,6 @@ function gateView(lock, state, i18n) {
   </div>`;
 }
 
-export function tagSummary(set) {
-  return Object.entries(set).map(([k, v]) => `${k}=${v}`).join(" · ");
-}
-
 export function editFormView(state, i18n, settings = {}) {
   const { t } = i18n;
   const choice = state.choice || { mode: "both", both: "", left: "", right: "" };
@@ -128,7 +116,7 @@ export function editFormView(state, i18n, settings = {}) {
         <button type="button" class="btn" data-edit-action="queue"${complete && !locked ? "" : html` disabled`}>${state.queued ? t("edit.form.update") : t("edit.form.add")}</button>`}
       ${state.queued && html`
         <p class="edit-ok edit-queued">${t("edit.form.queued", { tags: tagSummary(state.queued.set) })}
-          <button type="button" class="edit-link" data-edit-action="unqueue">${t("edit.form.unqueue")}</button></p>`}
+          ${!state.sending && html`<button type="button" class="edit-link" data-edit-action="unqueue">${t("edit.form.unqueue")}</button>`}</p>`}
       <div class="edit-step">
         <button type="button" class="edit-link" data-edit-action="skip">${t("edit.form.skip")} <kbd>p</kbd></button>
         <button type="button" class="edit-link" data-edit-action="next">${t("edit.form.next")} <kbd>→</kbd></button>
@@ -138,24 +126,15 @@ export function editFormView(state, i18n, settings = {}) {
   `;
 }
 
-export function navView(state, i18n) {
-  const { t } = i18n;
-  return html`
-    <div class="edit-nav">
-      ${state.candidates > 0 && !state.selected && html`<button type="button" class="edit-link" data-edit-action="next">${t("edit.nav.next")} <kbd>→</kbd></button>`}
-      ${state.skipped > 0 && html`<span class="edit-help">${t("edit.nav.skipped", { count: state.skipped })}
-        <button type="button" class="edit-link" data-edit-action="reset-skipped">${t("edit.nav.resetSkipped")}</button></span>`}
-      ${state.hint && html`<p class="edit-help">${state.hint}</p>`}
-    </div>
-  `;
-}
-
 export function detailView(state, i18n, webUrl, settings = {}) {
   const { t } = i18n;
   if (!state || state.kind === "none") return html``;
   if (state.kind === "loading") return html`<p>${t("edit.detail.loading")}</p>`;
   if (state.kind === "gone") return html`<p class="edit-note">${t("edit.detail.gone", { way: `w${state.wayId}` })}</p>`;
-  if (state.kind === "error") return html`<p class="edit-note">${t("edit.detail.error", { message: state.message || "" })}</p>`;
+  if (state.kind === "error") {
+    return html`<p class="edit-note">${t("edit.detail.error", { message: state.message || "" })}</p>
+      <button type="button" class="btn" data-edit-action="retry-way">${t("edit.detail.retry")}</button>`;
+  }
   const way = state.way;
   const tags = Object.entries(way.tags || {}).sort(([a], [b]) => a.localeCompare(b));
   return html`

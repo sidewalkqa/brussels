@@ -68,7 +68,8 @@ test("the review zoom setting accepts only sensible zoom levels", async () => {
 });
 
 test("an unfinished close look locks the choice and says how much is left", async () => {
-  const { detailView, editLock } = await load("views/detail.js");
+  const { detailView } = await load("views/detail.js");
+  const { editLock } = await load("lock.js");
   const base = { kind: "way", editable: true, seenWhole: true, way: { id: 5, version: 1, tags: {} }, choice: { mode: "both", both: "", left: "", right: "" } };
   assert.equal(editLock({ ...base, review: { zoom: 18.6, percent: 40, done: false } }), "detail");
   assert.equal(editLock({ ...base, review: { zoom: 18.6, percent: 100, done: true } }), null);

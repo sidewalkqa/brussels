@@ -41,3 +41,10 @@ export function fitPadding(canvas, free, margin = 40) {
     bottom: Math.max(0, canvas.height - free.bottom) + m,
   };
 }
+
+export const canvasSize = map => ({ width: map.getCanvas().clientWidth, height: map.getCanvas().clientHeight });
+
+export function mapCenter(map) {
+  const { lng, lat } = map.getCenter();
+  return [lng, lat];
+}

@@ -28,7 +28,7 @@ def test_empty_snapshot_has_every_key_at_zero():
     record = _record()
     assert record["date"] == "2026-11-01"
     assert set(record) >= HISTORY_PATHS
-    for key in HISTORY_PATHS - {"km_by_highway", "crossing_status"}:
+    for key in HISTORY_PATHS - {"km_by_highway", "crossing_status", "road_sidewalk_by_type"}:
         assert record[key] == 0, key
     assert record["km_by_highway"] == {}
     assert set(record["crossing_status"].values()) == {0}

@@ -1,14 +1,12 @@
 import json
 
+import geopandas as gpd
 from shapely.geometry import Point
 from shapely.strtree import STRtree
 
-from detect_tactile_paving_issues import (
-    _classify,
-    _is_footway_crossing,
-    _match_crossing_way,
-    detect_tactile_paving_issues,
-)
+from crossing_extremities import footway_crossings
+from crossing_extremities import match_crossing_way as _match_crossing_way
+from detect_tactile_paving_issues import _classify, detect_tactile_paving_issues
 from geo_fixtures import metric_xy as _xy
 from geo_fixtures import write_features as _write_geojson
 
@@ -435,12 +433,11 @@ def test_ambiguous_way_match_is_skipped_not_flagged_end_to_end(tmp_path, monkeyp
     assert stats["ambiguous_way_match"] == 1
 
 
-def test_is_footway_crossing():
-    assert _is_footway_crossing({"highway": "footway", "footway": "crossing"}) is True
-    assert _is_footway_crossing({"highway": "footway", "footway": "sidewalk"}) is False
-    assert _is_footway_crossing({"highway": "footway", "footway": ""}) is False
-    assert _is_footway_crossing({"highway": "path", "footway": "crossing"}) is False
-    assert _is_footway_crossing({}) is False
+def test_footway_crossings():
+    tags = [("footway", "crossing"), ("footway", "sidewalk"), ("footway", ""), ("path", "crossing"), (None, None)]
+    gdf = gpd.GeoDataFrame(tags, columns=["highway", "footway"], geometry=[Point(0, 0)] * len(tags))
+    assert list(footway_crossings(gdf)) == [True, False, False, False, False]
+    assert not footway_crossings(gdf[["geometry"]]).any()
 
 
 def test_sidewalk_way_sharing_the_crossing_nodes_vertex_is_never_used(

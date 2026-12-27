@@ -51,7 +51,7 @@ def folder_totals(files: dict[str, dict[str, int]], folder: str) -> tuple[int, i
 
 def js_sources(root: Path) -> list[str]:
     names = [p.relative_to(root).as_posix() for p in root.glob("*.js") if p.name != "eslint.config.mjs"]
-    for folder in (*EDIT_FLOORS, "map"):
+    for folder in (*EDIT_FLOORS, "map", "pages"):
         names += [p.relative_to(root).as_posix() for p in (root / folder).glob("*.js")]
     return sorted(names)
 

@@ -6,6 +6,7 @@ function clock(ms) {
 export function errorKind(err) {
   if (err && err.name === "ApiPausedError") return err.reason === "rate" ? "pausedRate" : "pausedBandwidth";
   if (err && err.name === "EditNotAllowedError") return "notAllowed";
+  if (err && err.name === "ApiTimeoutError") return "timeout";
   const status = err && err.cause;
   const message = String((err && err.message) || "");
   if (status === 401) return "auth";
@@ -31,6 +32,7 @@ export function errorMessage(err, t) {
   if (kind === "maintenance") return t("edit.error.maintenance");
   if (kind === "tooBig") return t("edit.error.tooBig");
   if (kind === "server") return t("edit.error.server");
+  if (kind === "timeout") return t("edit.error.timeout");
   if (kind === "network") return t("edit.error.network");
   return t("edit.error.unknown", { message: String((err && err.message) || err || "").replace(/^OSM API:\s*/, "") || "?" });
 }

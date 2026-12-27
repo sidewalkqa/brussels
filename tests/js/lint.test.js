@@ -48,8 +48,22 @@ test("the html tag and empty strings are accepted", options, async () => {
 
 test("scripts see the globals of the scripts loaded before them", options, async () => {
   assert.deepEqual(await rules("buildRoute(); makePopupLayers(); setFilterIfLayer(); I18N.fromDocument();"), []);
-  assert.deepEqual(await rules("Chart.defaults.color = '#000';", "stats.js"), []);
+  assert.deepEqual(await rules("Chart.defaults.color = '#000';", "pages/charts.js"), []);
   assert.deepEqual(await rules("Chart.defaults.color = '#000';", "map/main.js"), ["no-undef"]);
+  assert.deepEqual(await rules("Chart.defaults.color = '#000';", "pages/stats.js"), ["no-undef"]);
   assert.deepEqual(await rules("i18n.t('x');"), ["no-undef"]);
   assert.deepEqual(await rules("notDefinedAnywhere();"), ["no-undef"]);
+});
+
+test("edit logic and views never import a view", options, async () => {
+  const view = 'import { detailView } from "./views/detail.js";\ndetailView();';
+  assert.deepEqual(await rules(view, "edit/lock.js"), ["no-restricted-imports"]);
+  assert.deepEqual(await rules(view, "edit/main.js"), []);
+  assert.deepEqual(await rules('import { navView } from "./nav.js";\nnavView();', "edit/views/detail.js"), ["no-restricted-imports"]);
+  assert.deepEqual(await rules('import { editLock } from "../lock.js";\neditLock();', "edit/views/detail.js"), []);
+});
+
+test("edit/app only takes view functions from the views", options, async () => {
+  assert.deepEqual(await rules('import { detailView } from "../views/detail.js";\ndetailView();', "edit/app/selection.js"), []);
+  assert.deepEqual(await rules('import { editLock } from "../views/detail.js";\neditLock();', "edit/app/selection.js"), ["no-restricted-imports"]);
 });

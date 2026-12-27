@@ -1,26 +1,26 @@
 import { shortcutFor, sideForValue } from "../shortcuts.js";
-import { switchMode } from "../intent.js";
 
 export function installKeyboard(ctx) {
   let pendingKeys = [];
 
-  function runEditKey(action) {
+  function editableWay() {
     const d = ctx.state.detail;
-    if (d.kind !== "way" || !d.editable) return;
-    if (action.type === "value") {
-      ctx.applyValue(sideForValue(d.choice), action.value);
-    } else if (action.type === "mode" && !ctx.editBlocked()) {
-      ctx.state.detail = { ...d, choice: switchMode(d.choice, action.mode) };
-      ctx.renderDetail();
-    }
+    return d.kind === "way" && d.editable ? d : null;
+  }
+
+  function runEditKey(action) {
+    const d = editableWay();
+    if (!d) return;
+    if (action.type === "value") ctx.applyValue(sideForValue(d.choice), action.value);
+    else ctx.applyMode(action.mode);
   }
 
   function replayPendingKeys() {
     const keys = pendingKeys;
     pendingKeys = [];
-    const wayId = ctx.state.detail.kind === "way" ? ctx.state.detail.way.id : null;
+    const wayId = editableWay()?.way.id;
     for (const key of keys) {
-      if (ctx.state.detail.kind !== "way" || ctx.state.detail.way.id !== wayId || ctx.editBlocked()) return;
+      if (editableWay()?.way.id !== wayId || ctx.editBlocked()) return;
       runEditKey(key);
     }
   }
@@ -29,28 +29,27 @@ export function installKeyboard(ctx) {
     pendingKeys = [];
   }
 
-  document.addEventListener("keydown", (e) => {
-    if (!ctx.active) return;
-    const action = shortcutFor(e);
-    if (!action) return;
-    const d = ctx.state.detail;
-    const editing = d.kind === "way" && d.editable;
-    if ((action.type === "value" || action.type === "mode") && ctx.isWidening()) return;
-    if ((action.type === "value" || action.type === "mode") && editing && d.fitting) {
-      pendingKeys.push(action);
-      return;
-    }
-    if (action.type === "next") {
+  function onEditKey(action) {
+    if (ctx.isWidening()) return;
+    if (editableWay()?.fitting) pendingKeys.push(action);
+    else runEditKey(action);
+  }
+
+  const keys = {
+    value: onEditKey,
+    mode: onEditKey,
+    next: (_, e) => {
       e.preventDefault();
       e.stopPropagation();
       ctx.selectNext();
-    } else if (action.type === "deselect") {
-      if (d.kind !== "none") ctx.deselect();
-    } else if (action.type === "skip") {
-      if (d.kind === "way") ctx.skipSelected();
-    } else if ((action.type === "value" || action.type === "mode") && editing) {
-      runEditKey(action);
-    }
+    },
+    deselect: () => { if (ctx.state.detail.kind !== "none") ctx.deselect(); },
+    skip: () => { if (ctx.state.detail.kind === "way") ctx.skipSelected(); },
+  };
+
+  document.addEventListener("keydown", (e) => {
+    const action = ctx.active && shortcutFor(e);
+    if (action) keys[action.type]?.(action, e);
   }, true);
 
   Object.assign(ctx, { replayPendingKeys, clearPendingKeys });

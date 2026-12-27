@@ -121,6 +121,12 @@
       "partial": "documenté d'un seul côté",
       "unknown": "aucun tag"
     },
+    "crossingStatus": {
+      "complete": "complète (markings + signals)",
+      "legacy": "crossing=* à migrer",
+      "partial": "markings ou signals seul",
+      "missing": "aucun tag"
+    },
     "missingCrossing": {
       "missingWay": "Way non cartographié",
       "missingTag": "Tag footway=crossing absent",
@@ -316,13 +322,7 @@
       "legacyChart": "Ancien tag crossing=* (déprécié)",
       "noLegacyTag": "sans crossing=*",
       "other": "autre valeur",
-      "absent": "non renseigné",
-      "status": {
-        "complete": "complète (markings + signals)",
-        "legacy": "crossing=* à migrer",
-        "partial": "markings ou signals seul",
-        "missing": "aucun tag"
-      }
+      "absent": "non renseigné"
     },
     "network": {
       "title": "Réseau",
@@ -443,16 +443,9 @@
       "pctTitle": "Traversées : tags renseignés",
       "pctSubtitle": "% de nœuds highway=crossing complets (crossing:markings=* et crossing:signals=*), et part de chacun de ces deux tags. crossing=* est déprécié et n'entre pas dans le calcul.",
       "valuesTitle": "État des tags au {{date}}",
-      "valuesTitleUndated": "État des tags",
       "valuesSubtitle": "Répartition des nœuds highway=crossing selon les tags présents, pour le dernier point de la période choisie.",
       "noData": "État des tags pas encore disponible pour le {{date}}. Il apparaîtra quand l'historique aura été recalculé.",
-      "noHistory": "Pas encore de données sur ces tags dans l'historique. Elles apparaîtront quand l'historique aura été recalculé.",
-      "status": {
-        "complete": "complète (markings + signals)",
-        "legacy": "crossing=* à migrer",
-        "partial": "markings ou signals seul",
-        "missing": "aucun tag"
-      }
+      "noHistory": "Pas encore de données sur ces tags dans l'historique. Elles apparaîtront quand l'historique aura été recalculé."
     },
     "footways": {
       "title": "Composition des chemins piétons",
@@ -465,8 +458,7 @@
       "mixSubtitle": "separate / yes / partial / no / sans tag. Quand des routes passent de « yes » à « separate », leurs trottoirs ont été dessinés comme ways séparés.",
       "byTypeTitle": "Détail par type de route",
       "byTypeSubtitle": "Même composition (separate / yes / partial / no / sans tag), ventilée par type de route, pour le point le plus récent de la période sélectionnée.",
-      "noData": "Détail par type de route pas encore disponible pour le {{date}}. Il apparaîtra après la prochaine extraction.",
-      "noDataUndated": "Détail par type de route pas encore disponible."
+      "noData": "Détail par type de route pas encore disponible pour le {{date}}. Il apparaîtra après la prochaine extraction."
     },
     "series": {
       "pedestrian": "Piéton",
@@ -551,7 +543,8 @@
       "lastEdit": "Dernière modification",
       "editable": "Aucun tag sidewalk : éditable.",
       "alreadyFixed": "Ce way a déjà un tag sidewalk ou n'est plus une rue résidentielle : rien à faire.",
-      "gone": "{{way}} n'existe plus sur OSM (supprimé ou fusionné)."
+      "gone": "{{way}} n'existe plus sur OSM (supprimé ou fusionné).",
+      "retry": "Réessayer"
     },
     "land": {
       "title": "Connexion OpenStreetMap",
@@ -593,7 +586,8 @@
       "lookTime_other": "Prenez le temps de regarder la rue : encore {{count}} secondes.",
       "tooFast": "Vous éditez trop vite : privilégiez la qualité plutôt que la quantité.",
       "paceCooldown_one": "Vous éditez encore trop vite. Pause de {{count}} seconde avant de reprendre : privilégiez la qualité plutôt que la quantité.",
-      "paceCooldown_other": "Vous éditez encore trop vite. Pause de {{count}} secondes avant de reprendre : privilégiez la qualité plutôt que la quantité."
+      "paceCooldown_other": "Vous éditez encore trop vite. Pause de {{count}} secondes avant de reprendre : privilégiez la qualité plutôt que la quantité.",
+      "sending": "Cette rue est en cours d'envoi : elle ne peut pas être modifiée pour l'instant."
     },
     "value": {
       "separate": "separate (cartographié à part)",
@@ -610,7 +604,8 @@
       "zones_one": "{{count}} changeset sur {{max}} au plus par envoi.",
       "zones_other": "{{count}} changesets sur {{max}} au plus par envoi.",
       "full": "Limite atteinte : seules les rues proches des zones déjà en file peuvent encore être ajoutées.",
-      "notSaved": "La file n'a pas pu être enregistrée dans ce navigateur (stockage plein ou navigation privée) : elle sera perdue si l'onglet est fermé ou rechargé. Envoyez-la avant."
+      "notSaved": "La file n'a pas pu être enregistrée dans ce navigateur (stockage plein ou navigation privée) : elle sera perdue si l'onglet est fermé ou rechargé. Envoyez-la avant.",
+      "sending": "en cours d'envoi"
     },
     "upload": {
       "source": "Sources (obligatoire)",
@@ -647,7 +642,8 @@
       "comment": "Commentaire du changeset {{n}}",
       "nodeMoved": "un nœud a été déplacé de {{distance}} m depuis la mise en file : vérifiez l'historique du way dans iD ou JOSM, retiré de la file.",
       "nodeUnverified": "un nœud de la rue n'a pas pu être relu sur OSM : impossible de vérifier qu'il n'a pas bougé, retiré de la file. Vérifiez le way dans iD ou JOSM avant de le remettre en file.",
-      "invalid": "intention invalide (clés ou valeurs inattendues), retiré de la file sans rien envoyer : refaites ce choix."
+      "invalid": "intention invalide (clés ou valeurs inattendues), retiré de la file sans rien envoyer : refaites ce choix.",
+      "outdated": "Une rue de la file a changé pendant la préparation : préparez l'envoi à nouveau."
     },
     "result": {
       "sent_one": "{{count}} changeset envoyé :",
@@ -662,6 +658,7 @@
     },
     "error": {
       "network": "pas de connexion réseau, ou le serveur OSM est injoignable. Rien n'est perdu : réessayez une fois connecté.",
+      "timeout": "le serveur OSM ne répond pas. Réessayez ; votre file est conservée.",
       "auth": "votre session OSM a expiré ou l'autorisation a été révoquée. Reconnectez-vous ; votre file est conservée.",
       "forbidden": "OSM a refusé la demande : le compte est peut-être bloqué ou doit accepter de nouvelles conditions sur openstreetmap.org.",
       "rateLimit": "OSM limite le nombre de modifications qu'un compte récent peut envoyer par heure. Patientez un peu avant d'envoyer la suite ; votre file est conservée.",
@@ -733,6 +730,18 @@
       "error": "Impossible de lire les alentours de la rue : {{message}}",
       "retry": "Relire les alentours",
       "shown": "Alentours lus en direct sur OSM : trottoirs, chemins et escaliers en pointillés cyan, pistes cyclables en bleu."
+    },
+    "sending": {
+      "preparing": "Préparation de l'envoi :",
+      "title": "Envoi en cours :",
+      "titleMany": "Envoi du changeset {{current}} sur {{total}} :",
+      "step": {
+        "check": "vérification des rues sur OSM…",
+        "create": "création du changeset…",
+        "upload": "envoi des modifications…",
+        "close": "fermeture du changeset…"
+      },
+      "continue": "Vous pouvez continuer sur d'autres rues : elles attendront le prochain envoi."
     }
   }
 }

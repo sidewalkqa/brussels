@@ -358,7 +358,7 @@ test("the editor modules are only created after the environment guard and never 
     const src = fs.readFileSync(path.join(dir, name), "utf8");
     assert.doesNotMatch(src, /\bOSM\.\w+/, name);
     assert.doesNotMatch(src, /guardEnvironment|configure\(/, name);
-    assert.match(src, /^export function install\w+\(ctx|^export function addEditLayers/m, name);
+    assert.match(src, /^export function (?:install|create)\w+\(ctx|^export function addEditLayers/m, name);
   }
 });
 

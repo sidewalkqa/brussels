@@ -17,9 +17,8 @@ export class DevDataError extends Error {
   }
 }
 
-function clean(value) {
-  return value === undefined || value === null ? "" : String(value).trim().toLowerCase();
-}
+const trimmed = value => value === undefined || value === null ? "" : String(value).trim();
+const clean = value => trimmed(value).toLowerCase();
 
 export function classifyEdgeSidewalk(sw, swLeft, swRight, swBoth) {
   if (swBoth) {
@@ -90,7 +89,7 @@ export function sidewalkRoadsFromOsm({ nodes, ways }) {
       geometry: { type: "LineString", coordinates: coords },
       properties: {
         sw: sidewalkStatus(way.tags),
-        name: clean(way.tags.name),
+        name: trimmed(way.tags.name),
         osm_id: way.id,
         highway,
         length_m: Math.round(length * 10) / 10,

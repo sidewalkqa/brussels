@@ -21,7 +21,7 @@ test("dev ways become sidewalk features with their dev id, like the production t
   assert.equal(features.length, 2);
   const [first, second] = features;
   assert.equal(first.id, 4307569310);
-  assert.deepEqual(first.properties, { sw: "unknown", name: "rue stevens-delannoy - stevens-delannoystraat", osm_id: 4307569310, highway: "residential", length_m: 35.1, short: false });
+  assert.deepEqual(first.properties, { sw: "unknown", name: "Rue Stevens-Delannoy - Stevens-Delannoystraat", osm_id: 4307569310, highway: "residential", length_m: 35.1, short: false });
   assert.equal(second.properties.sw, "separate");
 });
 

@@ -121,6 +121,12 @@
       "partial": "partial (1 side)",
       "unknown": "no tag"
     },
+    "crossingStatus": {
+      "complete": "complete (markings + signals)",
+      "legacy": "crossing=* to migrate",
+      "partial": "markings or signals only",
+      "missing": "no tag"
+    },
     "missingCrossing": {
       "missingWay": "Way not mapped",
       "missingTag": "footway=crossing tag missing",
@@ -316,13 +322,7 @@
       "legacyChart": "Old crossing=* tag (deprecated)",
       "noLegacyTag": "no crossing=*",
       "other": "other value",
-      "absent": "not filled in",
-      "status": {
-        "complete": "complete (markings + signals)",
-        "legacy": "crossing=* to migrate",
-        "partial": "markings or signals only",
-        "missing": "no tag"
-      }
+      "absent": "not filled in"
     },
     "network": {
       "title": "Network",
@@ -443,16 +443,9 @@
       "pctTitle": "Crossings: tags filled in",
       "pctSubtitle": "% of highway=crossing nodes that are complete (crossing:markings=* and crossing:signals=*), and the share of each of these two tags. crossing=* is deprecated and not counted.",
       "valuesTitle": "Tag status on {{date}}",
-      "valuesTitleUndated": "Tag status",
       "valuesSubtitle": "Breakdown of highway=crossing nodes by the tags they carry, for the latest point of the selected period.",
       "noData": "Tag status not yet available for {{date}}. It will appear once the history has been recomputed.",
-      "noHistory": "No data on these tags in the history yet. It will appear once the history has been recomputed.",
-      "status": {
-        "complete": "complete (markings + signals)",
-        "legacy": "crossing=* to migrate",
-        "partial": "markings or signals only",
-        "missing": "no tag"
-      }
+      "noHistory": "No data on these tags in the history yet. It will appear once the history has been recomputed."
     },
     "footways": {
       "title": "Footway composition",
@@ -465,8 +458,7 @@
       "mixSubtitle": "separate / yes / partial / no / no tag. When roads move from “yes” to “separate”, their sidewalks have been drawn as separate ways.",
       "byTypeTitle": "Detail by road type",
       "byTypeSubtitle": "Same composition (separate / yes / partial / no / no tag), broken down by road type, for the latest point of the selected period.",
-      "noData": "Detail by road type not yet available for {{date}}. It will appear after the next extraction.",
-      "noDataUndated": "Detail by road type not yet available."
+      "noData": "Detail by road type not yet available for {{date}}. It will appear after the next extraction."
     },
     "series": {
       "pedestrian": "Pedestrian",
@@ -551,7 +543,8 @@
       "lastEdit": "Last edit",
       "editable": "Still matches the whitelist: editable.",
       "alreadyFixed": "No longer matches the whitelist: already fixed since.",
-      "gone": "{{way}} no longer exists on OSM (deleted or merged)."
+      "gone": "{{way}} no longer exists on OSM (deleted or merged).",
+      "retry": "Try again"
     },
     "land": {
       "title": "OpenStreetMap login",
@@ -593,7 +586,8 @@
       "lookTime_other": "Take the time to look at the street: {{count}} more seconds.",
       "tooFast": "You are editing too fast: favour quality over quantity.",
       "paceCooldown_one": "You are still editing too fast. {{count}} second pause before you can go on: favour quality over quantity.",
-      "paceCooldown_other": "You are still editing too fast. {{count}} second pause before you can go on: favour quality over quantity."
+      "paceCooldown_other": "You are still editing too fast. {{count}} second pause before you can go on: favour quality over quantity.",
+      "sending": "This street is being sent: it cannot be changed for now."
     },
     "value": {
       "separate": "separate (mapped as its own way)",
@@ -610,7 +604,8 @@
       "zones_one": "{{count}} changeset out of {{max}} at most per upload.",
       "zones_other": "{{count}} changesets out of {{max}} at most per upload.",
       "full": "Limit reached: only streets close to the areas already queued can still be added.",
-      "notSaved": "The queue could not be saved in this browser (storage full or private browsing): it will be lost if the tab is closed or reloaded. Send it first."
+      "notSaved": "The queue could not be saved in this browser (storage full or private browsing): it will be lost if the tab is closed or reloaded. Send it first.",
+      "sending": "being sent"
     },
     "upload": {
       "source": "Sources (required)",
@@ -647,7 +642,8 @@
       "comment": "Comment of changeset {{n}}",
       "nodeMoved": "a node was moved {{distance}} m since it was queued: check the way's history in iD or JOSM, removed from the queue.",
       "nodeUnverified": "a node of the street could not be read back from OSM: there is no way to check it has not moved, removed from the queue. Check the way in iD or JOSM before queueing it again.",
-      "invalid": "invalid intent (unexpected values or keys), removed from the queue without sending anything: make this choice again."
+      "invalid": "invalid intent (unexpected values or keys), removed from the queue without sending anything: make this choice again.",
+      "outdated": "A street in the queue changed during the preparation: prepare the sending again."
     },
     "result": {
       "sent_one": "{{count}} changeset sent:",
@@ -662,6 +658,7 @@
     },
     "error": {
       "network": "no network connection, or the OSM server cannot be reached. Nothing was lost: try again once connected.",
+      "timeout": "the OSM server is not answering. Try again; your queue is kept.",
       "auth": "your OSM session has expired or the authorisation was revoked. Log in again; your queue is kept.",
       "forbidden": "OSM refused the request: the account may be blocked or must accept new terms on openstreetmap.org.",
       "rateLimit": "OSM limits how many edits a recent account can send per hour. Wait a little before sending the rest; your queue is kept.",
@@ -733,6 +730,18 @@
       "error": "Could not read the street's surroundings: {{message}}",
       "retry": "Read the surroundings again",
       "shown": "Surroundings read live from OSM: sidewalks, paths and steps in dashed cyan, cycleways in blue."
+    },
+    "sending": {
+      "preparing": "Preparing to send:",
+      "title": "Sending:",
+      "titleMany": "Sending changeset {{current}} of {{total}}:",
+      "step": {
+        "check": "checking the streets on OSM…",
+        "create": "creating the changeset…",
+        "upload": "sending the changes…",
+        "close": "closing the changeset…"
+      },
+      "continue": "You can carry on with other streets: they will wait for the next sending."
     }
   }
 }

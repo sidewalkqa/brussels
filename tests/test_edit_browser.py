@@ -681,6 +681,30 @@ def test_n7_a_slow_server_cannot_be_hit_twice_by_a_double_click(session, fake):
     assert len(fake.creates) == 1
 
 
+def test_the_banner_follows_a_slow_sending_while_another_street_is_edited(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
+    fake.add_way(102, line_at(CENTER, dy=-0.0004), street("Rue B", "Bstraat"))
+    fake.add_way(103, line_at(FAR_WEST), street("Rue C", "Cstraat"))
+    s = session(queue=[intent_for(fake, 101), intent_for(fake, 103)])
+    step = "document.querySelector('[data-sending-step]')?.dataset.sendingStep"
+    wait_candidates(s.page, 2)
+    prepare(s.page)
+    s.page.check('input[name="cs-source"][value="survey"]')
+    hold_api(s.page, "changeset/create", 6000)
+    s.page.click('[data-edit-action="send"]')
+    wait(s.page, f"() => {step} === 'create'")
+    assert s.page.is_visible("#edit-sending")
+    assert s.page.locator('[data-edit-sending="101"]').count() == 1
+    click_way(s.page, CENTER[0], CENTER[1] - 0.0004 + 0.00001, 102)
+    s.page.click('[data-side="both"][data-value="separate"]')
+    assert queue_ids(s.page) == [101, 103, 102]
+    assert fake.uploads == []
+    wait_idle(s.page)
+    assert s.page.is_hidden("#edit-sending")
+    assert [u["ways"] for u in fake.uploads] == [[101], [103]]
+    assert queue_ids(s.page) == [102]
+
+
 def test_n8_a_failure_on_the_second_changeset_keeps_the_rest_queued(session, fake):
     fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
     fake.add_way(102, line_at(FAR_SOUTH), street("Rue B", "Bstraat"))
@@ -1389,6 +1413,19 @@ def test_a_slow_answer_for_an_earlier_click_never_replaces_the_latest_street(ses
     time.sleep(2.0)
     wait_selected(s.page, 102)
     assert "w101" not in s.page.inner_text("#edit-detail")
+
+
+def test_going_back_and_forth_while_the_api_is_slow_asks_for_each_street_once(session, fake):
+    three_streets(fake)
+    s = session()
+    wait_candidates(s.page, 3)
+    hold_way_reads(s.page, 101, 1500)
+    s.page.evaluate("BPNEdit.resetApiStats()")
+    for way_id, dy in ((101, 0), (102, -0.0004), (101, 0), (102, -0.0004), (101, 0)):
+        click_way(s.page, CENTER[0], CENTER[1] + dy + 0.00001, way_id, expect_form=False)
+    wait_selected(s.page, 101)
+    time.sleep(0.5)
+    assert s.page.evaluate("BPNEdit.apiStats().byKind.wayFull") == 2
 
 
 def selection_queued(page):
@@ -3046,7 +3083,7 @@ def test_the_flemish_orthophoto_is_allowed_for_editing_and_named_in_the_changese
     wait(s.page, "() => BPNMap.currentBasemap() === 'aiv-ortho'")
     wait(
         s.page,
-        "async () => { const { store } = await import('/map/store.js'); return !!store.map.getSource('wms-aiv-ortho'); }",
+        "async () => { const { store } = await import('/map/store.js'); return ['wms-aiv-ortho', 'wms-urbis-topolines'].every(id => store.map.getSource(id)?.tiles?.length); }",
     )
     assert map_eval(s.page, "return m.getSource('wms-aiv-ortho').tiles[0];").startswith(
         "https://geo.api.vlaanderen.be/ofw/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image%2Fjpeg"
