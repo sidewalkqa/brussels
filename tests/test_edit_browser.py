@@ -3083,7 +3083,7 @@ def test_the_flemish_orthophoto_is_allowed_for_editing_and_named_in_the_changese
     wait(s.page, "() => BPNMap.currentBasemap() === 'aiv-ortho'")
     wait(
         s.page,
-        "async () => { const { store } = await import('/map/store.js'); return !!store.map.getSource('wms-aiv-ortho'); }",
+        "async () => { const { store } = await import('/map/store.js'); return ['wms-aiv-ortho', 'wms-urbis-topolines'].every(id => store.map.getSource(id)?.tiles?.length); }",
     )
     assert map_eval(s.page, "return m.getSource('wms-aiv-ortho').tiles[0];").startswith(
         "https://geo.api.vlaanderen.be/ofw/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image%2Fjpeg"
