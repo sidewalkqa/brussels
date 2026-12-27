@@ -8,6 +8,16 @@ export function closePopups() {
   for (const p of openPopups) p.remove();
 }
 
+function isShown(map, id) {
+  try { return map.getLayoutProperty(id, "visibility") !== "none"; }
+  catch { return false; }
+}
+
+function featuresUnder(map, point, ids) {
+  const layers = ids.filter(id => isShown(map, id));
+  return layers.length ? map.queryRenderedFeatures(point, { layers }) : null;
+}
+
 export function bindPopups(map) {
   const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, maxWidth: "280px" });
   openPopups.push(popup);
@@ -15,12 +25,8 @@ export function bindPopups(map) {
 
   map.on("mousemove", (e) => {
     if (isPickingRoute() || store.editing) { popup.remove(); return; }
-    const visibleIds = allHoverIds.filter(id => {
-      try { return map.getLayoutProperty(id, "visibility") !== "none"; }
-      catch { return false; }
-    });
-    if (!visibleIds.length) { popup.remove(); return; }
-    const features = map.queryRenderedFeatures(e.point, { layers: visibleIds });
+    const features = featuresUnder(map, e.point, allHoverIds);
+    if (!features) { popup.remove(); return; }
     if (!features.length) { popup.remove(); if (!isNavigating()) map.getCanvas().style.cursor = ""; return; }
     if (!isNavigating()) map.getCanvas().style.cursor = "pointer";
     const f = features[0];
@@ -37,12 +43,8 @@ export function bindPopups(map) {
 
   map.on("click", (e) => {
     if (isNavigating() || store.editing) return;
-    const visibleIds = allClickIds.filter(id => {
-      try { return map.getLayoutProperty(id, "visibility") !== "none"; }
-      catch { return false; }
-    });
-    if (!visibleIds.length) return;
-    const features = map.queryRenderedFeatures(e.point, { layers: visibleIds });
+    const features = featuresUnder(map, e.point, allClickIds);
+    if (!features) return;
     if (!features.length) return;
     e.preventDefault && e.preventDefault();
     const f = features[0];
@@ -55,12 +57,8 @@ export function bindPopups(map) {
 
   map.on("mousemove", (e) => {
     if (isNavigating() || store.editing) return;
-    const visibleIds = allClickIds.filter(id => {
-      try { return map.getLayoutProperty(id, "visibility") !== "none"; }
-      catch { return false; }
-    });
-    if (!visibleIds.length) return;
-    const features = map.queryRenderedFeatures(e.point, { layers: visibleIds });
+    const features = featuresUnder(map, e.point, allClickIds);
+    if (!features) return;
     map.getCanvas().style.cursor = features.length ? "pointer" : "";
   });
 }

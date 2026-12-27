@@ -1,7 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const P = require("../../popups.js");
+const { escapeHTML, html } = require("../../html.js");
+const { formatWrongTagCrossing } = require("../../map/popup-crossings.js");
+const { formatLevels } = require("../../map/popup-islands.js");
+const { formatMeasure, formatShare, popupTitle } = require("../../map/popup-parts.js");
+const { makePopupLayers } = require("../../map/popups.js");
 const { LANGUAGES, i18nFor } = require("./dictionaries.js");
+
+globalThis.html = html;
 
 const fr = i18nFor("fr");
 const en = i18nFor("en");
@@ -15,7 +21,7 @@ const palette = {
   elevatorLayerIds: ["highway-elevator", "highway-elevator-line"],
 };
 
-const { hover, click } = P.makePopupLayers(palette, fr);
+const { hover, click } = makePopupLayers(palette, fr);
 const entries = [...hover.map(e => ["hover", e]), ...click.map(e => ["click", e])];
 const clickFormat = id => click.find(c => c.ids.includes(id)).format;
 const hoverFormat = id => hover.find(h => h.ids.includes(id)).format;
@@ -55,20 +61,20 @@ function assertInert(html, context) {
 }
 
 test("escapeHTML escapes the five HTML-sensitive characters", () => {
-  assert.equal(P.escapeHTML(`<a href="x">Tom & Jerry's</a>`), "&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&#039;s&lt;/a&gt;");
+  assert.equal(escapeHTML(`<a href="x">Tom & Jerry's</a>`), "&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&#039;s&lt;/a&gt;");
 });
 
 test("escapeHTML keeps empty values and stringifies numbers", () => {
-  assert.equal(P.escapeHTML(""), "");
-  assert.equal(P.escapeHTML(undefined), undefined);
-  assert.equal(P.escapeHTML(0), 0);
-  assert.equal(P.escapeHTML(12.5), "12.5");
+  assert.equal(escapeHTML(""), "");
+  assert.equal(escapeHTML(undefined), undefined);
+  assert.equal(escapeHTML(0), 0);
+  assert.equal(escapeHTML(12.5), "12.5");
 });
 
 test("popupTitle only draws a swatch when a colour is given", () => {
-  assert.match(String(P.popupTitle("#123456", "T")), /popup-swatch" style="--c:#123456"/);
-  assert.doesNotMatch(String(P.popupTitle(undefined, "T")), /popup-swatch/);
-  assert.equal(String(P.popupTitle(undefined, "<b>")), '<div class="popup-title">&lt;b&gt;</div>');
+  assert.match(String(popupTitle("#123456", "T")), /popup-swatch" style="--c:#123456"/);
+  assert.doesNotMatch(String(popupTitle(undefined, "T")), /popup-swatch/);
+  assert.equal(String(popupTitle(undefined, "<b>")), '<div class="popup-title">&lt;b&gt;</div>');
 });
 
 test("each layer id has at most one hover and one click popup", () => {
@@ -101,7 +107,7 @@ test("missing crossing popup dispatches wrong_tag to its own formatter", () => {
   const html = clickFormat("missing-crossings")({ type: "wrong_tag", osm_id: 5, way_osm_id: 7, footway_value: "sidewalk", name: "Rue A" });
   assert.match(html, /Traversée taguée footway=sidewalk/);
   assert.match(html, /load_object\?objects=n5,w7/);
-  assert.equal(html, String(P.formatWrongTagCrossing({ type: "wrong_tag", osm_id: 5, way_osm_id: 7, footway_value: "sidewalk", name: "Rue A" }, fr, "[missing-crossings:wrong_tag]")));
+  assert.equal(html, String(formatWrongTagCrossing({ type: "wrong_tag", osm_id: 5, way_osm_id: 7, footway_value: "sidewalk", name: "Rue A" }, fr, "[missing-crossings:wrong_tag]")));
 });
 
 test("nearest footway=crossing distance is shown for missing tags only", () => {
@@ -174,19 +180,19 @@ test("sidewalk status popup translates the status", () => {
 });
 
 test("formatLevels describes a level that the connected way does not reach", () => {
-  assert.equal(P.formatLevels({ level_values: "1;2", level_missing: "1" }, fr), "1;2 : niveau 1 non raccordé");
-  assert.equal(P.formatLevels({ level_values: "-2;-1", level_missing: -2 }, fr), "-2;-1 : niveau -2 non raccordé");
+  assert.equal(formatLevels({ level_values: "1;2", level_missing: "1" }, fr), "1;2 : niveau 1 non raccordé");
+  assert.equal(formatLevels({ level_values: "-2;-1", level_missing: -2 }, fr), "-2;-1 : niveau -2 non raccordé");
 });
 
 test("formatLevels lists mismatched levels and names untagged ones", () => {
-  assert.equal(P.formatLevels({ level_values: "-1|1", level_missing: "" }, fr), "-1 ≠ 1");
-  assert.equal(P.formatLevels({ level_values: "|1", level_missing: "" }, fr), "0 (non tagué) ≠ 1");
-  assert.equal(P.formatLevels({ level_values: "", level_missing: "0.5" }, fr), "0 (non tagué) : niveau 0.5 non raccordé");
+  assert.equal(formatLevels({ level_values: "-1|1", level_missing: "" }, fr), "-1 ≠ 1");
+  assert.equal(formatLevels({ level_values: "|1", level_missing: "" }, fr), "0 (non tagué) ≠ 1");
+  assert.equal(formatLevels({ level_values: "", level_missing: "0.5" }, fr), "0 (non tagué) : niveau 0.5 non raccordé");
 });
 
 test("formatLevels shows a dash when the feature carries no level data", () => {
-  assert.equal(P.formatLevels({}, fr), "—");
-  assert.equal(P.formatLevels({ level_values: null }, fr), "—");
+  assert.equal(formatLevels({}, fr), "—");
+  assert.equal(formatLevels({ level_values: null }, fr), "—");
 });
 
 test("graph island popup escapes level values", () => {
@@ -217,7 +223,7 @@ for (const lang of Object.keys(LANGUAGES.languages)) {
   test(`every popup renders in ${lang} without a missing key`, () => {
     const warnings = [];
     const i18n = i18nFor(lang, warnings);
-    const layers = P.makePopupLayers(palette, i18n);
+    const layers = makePopupLayers(palette, i18n);
     for (const [kind, id, props] of SAMPLES) {
       const entry = layers[kind].find(e => e.ids.includes(id));
       assert.ok(entry, `${kind} ${id}`);
@@ -229,34 +235,34 @@ for (const lang of Object.keys(LANGUAGES.languages)) {
 }
 
 test("popups speak English with English number formats", () => {
-  const layers = P.makePopupLayers(palette, en);
+  const layers = makePopupLayers(palette, en);
   const island = layers.click.find(c => c.ids.includes("graph-islands")).format;
   const html = island({ type: "isolated", gap_m: 1234.5, length_m: 40.4, way_ids: "1" });
   assert.match(html, /Island isolated from the network/);
   assert.match(html, /Gap to the network/);
   assert.match(html, /1,234\.5 m/);
-  assert.equal(P.formatLevels({ level_values: "1;2", level_missing: "1" }, en), "1;2: level 1 not connected");
-  assert.equal(P.formatLevels({ level_values: "|1", level_missing: "" }, en), "0 (untagged) ≠ 1");
+  assert.equal(formatLevels({ level_values: "1;2", level_missing: "1" }, en), "1;2: level 1 not connected");
+  assert.equal(formatLevels({ level_values: "|1", level_missing: "" }, en), "0 (untagged) ≠ 1");
 });
 
 test("translated wording is escaped like OSM values", () => {
-  const layers = P.makePopupLayers(palette, { ...en, t: () => "<img src=x onerror=alert(1)>" });
+  const layers = makePopupLayers(palette, { ...en, t: () => "<img src=x onerror=alert(1)>" });
   const html = layers.hover.find(h => h.ids.includes("sidewalk-gaps")).format({ name: "Rue A" });
   assert.doesNotMatch(html, /<img/);
 });
 
 test("measures and shares return plain text and fall back to the raw value", () => {
-  assert.equal(P.formatMeasure(en, "12.345"), "12.3");
-  assert.equal(P.formatMeasure(en, "<b>"), "<b>");
-  assert.equal(P.formatMeasure(en, undefined), undefined);
-  assert.equal(P.formatShare(en, 42.5), "42.5%");
-  assert.equal(P.formatShare(en, undefined), "0%");
-  assert.equal(P.formatShare(en, "<b>"), "<b> %");
+  assert.equal(formatMeasure(en, "12.345"), "12.3");
+  assert.equal(formatMeasure(en, "<b>"), "<b>");
+  assert.equal(formatMeasure(en, undefined), undefined);
+  assert.equal(formatShare(en, 42.5), "42.5%");
+  assert.equal(formatShare(en, undefined), "0%");
+  assert.equal(formatShare(en, "<b>"), "<b> %");
 });
 
 test("benign data never produces escaped markup, so no template is double-escaped", () => {
   for (const lang of Object.keys(LANGUAGES.languages)) {
-    const layers = P.makePopupLayers(palette, i18nFor(lang));
+    const layers = makePopupLayers(palette, i18nFor(lang));
     for (const [kind, id, props] of SAMPLES) {
       const html = layers[kind].find(e => e.ids.includes(id)).format(props);
       assert.doesNotMatch(html, /&lt;|&gt;|&amp;lt;|&amp;quot;/, `${lang} ${kind} ${id}`);
@@ -287,7 +293,7 @@ test("the sidewalk road popup shows no edit link without a way id", () => {
 });
 
 test("every iD link forces the iD editor whatever the user's OSM preference", () => {
-  const layers = P.makePopupLayers(palette, fr);
+  const layers = makePopupLayers(palette, fr);
   let checked = 0;
   for (const [kind, id, props] of SAMPLES) {
     const html = layers[kind].find(e => e.ids.includes(id)).format(props);
@@ -301,7 +307,7 @@ test("every iD link forces the iD editor whatever the user's OSM preference", ()
 
 test("sidewalk popups offer Éditer ici only when the editor accepts the way", () => {
   const seen = [];
-  const editable = P.makePopupLayers({ ...palette, editHere: p => { seen.push(p.osm_id); return p.sw === "unknown"; } }, fr);
+  const editable = makePopupLayers({ ...palette, editHere: p => { seen.push(p.osm_id); return p.sw === "unknown"; } }, fr);
   const format = editable.click.find(c => c.ids.includes("sidewalk-roads")).format;
   const html = format({ sw: "unknown", name: "Rue A", osm_id: 4242, highway: "residential", length_m: 87 });
   assert.match(html, /<button type="button" class="popup-edit" data-bpn-edit-way="4242">Éditer ici<\/button>/);

@@ -25,9 +25,6 @@ STATIC = (
     "i18n.js",
     "lang.js",
     "html.js",
-    "nav.js",
-    "filters.js",
-    "popups.js",
 )
 STATIC_DIRS = ("map", "edit", "pages")
 PACKAGE_JSON = ROOT / "package.json"

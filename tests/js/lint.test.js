@@ -47,7 +47,8 @@ test("the html tag and empty strings are accepted", options, async () => {
 });
 
 test("scripts see the globals of the scripts loaded before them", options, async () => {
-  assert.deepEqual(await rules("buildRoute(); makePopupLayers(); setFilterIfLayer(); I18N.fromDocument();"), []);
+  assert.deepEqual(await rules("maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile); I18N.fromDocument();", "map/main.js"), []);
+  assert.deepEqual(await rules("buildRoute();", "map/main.js"), ["no-undef"]);
   assert.deepEqual(await rules("Chart.defaults.color = '#000';", "pages/charts.js"), []);
   assert.deepEqual(await rules("Chart.defaults.color = '#000';", "map/main.js"), ["no-undef"]);
   assert.deepEqual(await rules("Chart.defaults.color = '#000';", "pages/stats.js"), ["no-undef"]);

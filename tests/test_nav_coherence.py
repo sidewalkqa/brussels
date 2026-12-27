@@ -34,25 +34,26 @@ _TYPES = [
 ]
 
 _JS = """
-const nav = require(process.argv[1]);
 const fs = require("fs");
-const graph = JSON.parse(fs.readFileSync(process.argv[2]));
-const pairs = JSON.parse(fs.readFileSync(process.argv[3]));
-const adj = nav.buildAdjacency(graph);
-const out = pairs.map(([a, b]) => {
-  const ei = graph.e.findIndex(e => e[0] === a);
-  const fi = graph.e.findIndex(e => e[1] === b);
-  if (ei < 0 || fi < 0) return null;
-  const r = nav.routeBetween(graph, adj, { edge: ei, t: 0 }, { edge: fi, t: 1 });
-  if (!r) return null;
-  const legsCost = r.legs.reduce((sum, l) => sum + (l.to - l.from) * graph.e[l.edge][2], 0);
-  let chained = true;
-  for (let i = 1; i < r.legs.length; i++) {
-    if (graph.e[r.legs[i - 1].edge][1] !== graph.e[r.legs[i].edge][0]) chained = false;
-  }
-  return [r.cost, r.legs.length, legsCost, chained];
+import(process.argv[1]).then((nav) => {
+  const graph = JSON.parse(fs.readFileSync(process.argv[2]));
+  const pairs = JSON.parse(fs.readFileSync(process.argv[3]));
+  const adj = nav.buildAdjacency(graph);
+  const out = pairs.map(([a, b]) => {
+    const ei = graph.e.findIndex(e => e[0] === a);
+    const fi = graph.e.findIndex(e => e[1] === b);
+    if (ei < 0 || fi < 0) return null;
+    const r = nav.routeBetween(graph, adj, { edge: ei, t: 0 }, { edge: fi, t: 1 });
+    if (!r) return null;
+    const legsCost = r.legs.reduce((sum, l) => sum + (l.to - l.from) * graph.e[l.edge][2], 0);
+    let chained = true;
+    for (let i = 1; i < r.legs.length; i++) {
+      if (graph.e[r.legs[i - 1].edge][1] !== graph.e[r.legs[i].edge][0]) chained = false;
+    }
+    return [r.cost, r.legs.length, legsCost, chained];
+  });
+  process.stdout.write(JSON.stringify(out));
 });
-process.stdout.write(JSON.stringify(out));
 """
 
 
@@ -116,7 +117,7 @@ def exported(request, tmp_path_factory):
     pairs_path = folder / "pairs.json"
     pairs_path.write_text(json.dumps(pairs))
     proc = subprocess.run(
-        [_NODE, "-e", _JS, str(_ROOT / "nav.js"), str(graph_path), str(pairs_path)],
+        [_NODE, "-e", _JS, (_ROOT / "map" / "routing.js").as_uri(), str(graph_path), str(pairs_path)],
         capture_output=True,
         text=True,
         check=True,

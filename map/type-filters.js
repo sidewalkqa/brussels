@@ -1,3 +1,4 @@
+import { makeMembershipFilterUpdater } from "./filters.js";
 import { i18n } from "./i18n.js";
 import { QUALITY_LAYERS } from "./quality-layers.js";
 import { store } from "./store.js";

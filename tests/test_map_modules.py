@@ -40,7 +40,7 @@ def test_map_page_loads_only_the_maplibre_loader_then_the_entry_point_as_modules
     html = page_text("index.html")
     modules = re.findall(r'<script type="module" src="\./([^"]+)"', html)
     assert modules == [build_site.vendor_paths()["maplibre-gl"]["global"], "map/main.js"]
-    assert html.index('src="./popups.js"') < html.index('src="./map/main.js"')
+    assert html.index('src="./html.js"') < html.index('src="./map/main.js"')
 
 
 def test_modules_touch_window_only_to_expose_the_test_api():

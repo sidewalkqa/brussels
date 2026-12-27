@@ -1,20 +1,10 @@
-import { readFileSync } from "node:fs";
 import js from "@eslint/js";
 import globals from "globals";
 
 const readonly = names => Object.fromEntries(names.map(name => [name, "readonly"]));
 
-const topLevelFunctions = file =>
-  [...readFileSync(new URL(file, import.meta.url), "utf8").matchAll(/^function (\w+)\(/gm)].map(m => m[1]);
-
 const PAGE_RUNTIME = readonly(["I18N", "BPNLang", "html", "escapeHTML", "SafeHTML"]);
-const MAP_SCRIPTS = readonly([
-  "maplibregl",
-  "pmtiles",
-  ...topLevelFunctions("./nav.js"),
-  ...topLevelFunctions("./filters.js"),
-  ...topLevelFunctions("./popups.js"),
-]);
+const MAP_SCRIPTS = readonly(["maplibregl", "pmtiles"]);
 const CHART_SCRIPTS = readonly(["Chart"]);
 
 const SAFE_HTML_ONLY = "Build markup with the html`` tag from html.js so every value is escaped.";

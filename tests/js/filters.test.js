@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const f = require("../../filters.js");
+const f = require("../../map/filters.js");
 
 function fakeMap(layers, { throwOnSet = false } = {}) {
   const calls = [];
