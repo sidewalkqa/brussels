@@ -8,6 +8,7 @@ on:
       - "tests/**"
       - "pwg/**"
       - "*.js"
+      - "shared/**"
       - "map/**"
       - "edit/**"
       - "pages/**"
@@ -30,6 +31,7 @@ on:
       - "tests/**"
       - "pwg/**"
       - "*.js"
+      - "shared/**"
       - "map/**"
       - "edit/**"
       - "pages/**"
@@ -117,7 +119,7 @@ jobs:
           --temp-directory coverage-js/raw
           --reports-dir coverage-js
           --reporter=lcovonly --reporter=text-summary
-          --include 'edit/**' --include 'map/**' --include 'pages/**' --include '*.js'
+          --include 'shared/**' --include 'edit/**' --include 'map/**' --include 'pages/**' --include '*.js'
           --exclude 'tests/**' --exclude 'vendor/**' --exclude 'node_modules/**' --exclude 'eslint.config.mjs'
           --all --src .
 
