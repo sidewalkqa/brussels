@@ -1,7 +1,8 @@
 import { html } from "../../shared/html.js";
 import { i18n } from "../../shared/i18n.js";
 import { bboxCenter } from "../geo.js";
-import { nextCandidate } from "../next.js";
+import { featureCenter, nextCandidate } from "../next.js";
+import { selectedWayId } from "../selected.js";
 import { navView } from "../views/nav.js";
 import { mapCenter } from "../viewport.js";
 
@@ -29,19 +30,21 @@ export function installNavigation(ctx) {
     const map = ctx.map;
     if (!map) return false;
     const d = ctx.state.detail;
-    const current = d.kind === "way" ? d.way.id : null;
-    const from = current && d.bbox ? bboxCenter(d.bbox) : mapCenter(map);
+    const current = selectedWayId(d);
+    const known = ctx.liveFeatures.get(current);
+    const from = d.bbox ? bboxCenter(d.bbox) : known ? featureCenter(known) : mapCenter(map);
     const pool = ctx.shownCandidates();
     const base = new Set([...skipped.list(), ...queue.list().map(i => i.wayId)]);
     if (current) base.add(current);
-    const street = { name: d.kind === "way" ? d.way.tags.name : "", maxM: env.sameStreetMaxM };
+    const street = { name: d.kind === "way" ? d.way.tags.name : known?.properties.name, maxM: env.sameStreetMaxM };
     let next = nextCandidate(pool, from, new Set([...base, ...visited]), street);
     if (!next && visited.size) {
       visited.clear();
       next = nextCandidate(pool, from, base, street);
     }
+    if (!next && !widen) return false;
     if (!next) {
-      const searching = widen && ctx.searchWider(onNone ? { onNone } : {});
+      const searching = ctx.searchWider(onNone ? { onNone } : {});
       navHint = searching ? i18n.t("edit.nav.searching") : ctx.candidatesBlocked() === "zoom" ? i18n.t("edit.status.zoomIn", { zoom: env.candidateFloorZoom }) : i18n.t("edit.nav.none");
       renderNav();
       return false;
@@ -52,15 +55,15 @@ export function installNavigation(ctx) {
   }
 
   function skipSelected() {
-    const d = ctx.state.detail;
-    if (d.kind !== "way") return;
-    if (ctx.isSending(d.way.id)) {
+    const wayId = selectedWayId(ctx.state.detail);
+    if (wayId === null) return;
+    if (ctx.isSending(wayId)) {
       selectNext();
       return;
     }
-    skipped.add(d.way.id);
-    if (queue.has(d.way.id)) {
-      queue.remove(d.way.id);
+    skipped.add(wayId);
+    if (queue.has(wayId)) {
+      queue.remove(wayId);
       ctx.state.plan = null;
       ctx.renderQueue();
     }

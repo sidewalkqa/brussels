@@ -1124,6 +1124,40 @@ def test_next_is_offered_when_no_candidate_is_in_view(session, fake):
     wait_selected(s.page, 101)
 
 
+def test_skipping_works_while_the_street_is_still_loading(session, fake):
+    three_streets(fake)
+    s = session()
+    wait_candidates(s.page, 3)
+    hold_way_reads(s.page, 101, 1500)
+    s.page.keyboard.press("ArrowRight")
+    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('Lecture du way')")
+    s.page.keyboard.press("p")
+    wait_selected(s.page, 102)
+    assert json.loads(s.page.evaluate("localStorage.getItem('bpn.skipped.dev')")) == [101]
+    time.sleep(1.6)
+    assert selected_way(s.page) == 102
+
+
+def test_the_panel_says_it_is_searching_until_the_search_ends(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
+    s = session()
+    wait_candidates(s.page, 1)
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 101)
+    s.page.evaluate("""() => { window.hints = []; new MutationObserver(() => {
+      const text = document.getElementById('edit-nav').textContent;
+      const shown = document.getElementById('edit-detail').textContent.includes('w101') ? 'w101' : 'closed';
+      if (text.includes('Recherche de rues')) window.hints.push(`search ${shown}`);
+      if (text.includes('ont été parcourus')) window.hints.push(`none ${shown}`);
+    }).observe(document.getElementById('edit-nav'), { childList: true, subtree: true }); }""")
+    hold_api(s.page, "map?bbox", 800, times=2)
+    s.page.keyboard.press("p")
+    wait(s.page, "() => window.hints.includes('none closed')")
+    hints = s.page.evaluate("window.hints")
+    assert hints[0] == "search w101"
+    assert "none w101" not in hints
+
+
 def test_next_finishes_the_street_before_a_nearer_one(session, fake):
     fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
     fake.add_way(102, line_at(CENTER, dy=-0.0004), street("Rue B", "Bstraat"))

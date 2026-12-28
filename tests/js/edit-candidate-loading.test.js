@@ -232,7 +232,7 @@ test("live: selecting another street while loading around the first keeps only t
 });
 
 test("live: a wider search stops when the selection changes or the editor closes", async (t) => {
-  for (const interrupt of [async (s) => { s.ctx.state.detail = wayAt(9, AWAY); }, s => s.leave()]) {
+  for (const [interrupt, hints] of [[async (s) => { s.ctx.state.detail = wayAt(9, AWAY); }, [""]], [s => s.leave(), []]]) {
     t.mock.timers.reset();
     const s = await loader(t);
     let picks = 0;
@@ -240,7 +240,7 @@ test("live: a wider search stops when the selection changes or the editor closes
     assert.equal(s.ctx.searchWider(), true);
     await interrupt(s);
     await s.answer(0, [1, HERE]);
-    assert.deepEqual([picks, s.hints, s.calls.length, s.ctx.isWidening()], [0, [], 1, false]);
+    assert.deepEqual([picks, s.hints, s.calls.length, s.ctx.isWidening()], [0, hints, 1, false]);
   }
 });
 
