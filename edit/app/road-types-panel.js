@@ -1,11 +1,11 @@
 import { html } from "../../shared/html.js";
 import { i18n } from "../../shared/i18n.js";
 import { roadTypesView } from "../views/road-types.js";
-import { ROAD_FAMILIES } from "../whitelist.js";
+import { EDITABLE_HIGHWAYS } from "../whitelist.js";
 
 export function installRoadTypesPanel({ el, roadTypes, refreshCandidates }) {
   function render() {
-    el.innerHTML = html`${roadTypesView({ families: ROAD_FAMILIES, chosen: roadTypes.list() }, i18n)}`;
+    el.innerHTML = html`${roadTypesView({ highways: EDITABLE_HIGHWAYS, chosen: roadTypes.list() }, i18n)}`;
   }
 
   el.addEventListener("change", ({ target }) => {

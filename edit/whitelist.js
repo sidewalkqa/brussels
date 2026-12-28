@@ -1,10 +1,12 @@
-export const ROAD_FAMILIES = Object.freeze([
-  Object.freeze({ id: "local", highways: Object.freeze(["residential", "unclassified"]) }),
-  Object.freeze({ id: "tertiary", highways: Object.freeze(["tertiary", "tertiary_link"]) }),
+export const EDITABLE_HIGHWAYS = Object.freeze([
+  "residential", "unclassified",
+  "tertiary", "tertiary_link",
+  "secondary", "secondary_link",
+  "primary", "primary_link",
 ]);
 
 export const WHITELIST = Object.freeze([
-  Object.freeze({ key: "highway", values: Object.freeze(ROAD_FAMILIES.flatMap(({ highways }) => highways)) }),
+  Object.freeze({ key: "highway", values: EDITABLE_HIGHWAYS }),
 ]);
 
 export function hasSidewalkTag(tags) {

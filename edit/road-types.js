@@ -1,18 +1,18 @@
-import { ROAD_FAMILIES } from "./whitelist.js";
+import { EDITABLE_HIGHWAYS } from "./whitelist.js";
 
-const DEFAULT_FAMILIES = Object.freeze(["local"]);
+const DEFAULT_HIGHWAYS = Object.freeze(["residential", "unclassified"]);
 
 export function roadTypesKey(env) {
-  return `bpn.roadTypes.${env}`;
+  return `bpn.highways.${env}`;
 }
 
 function load(storage, key) {
   try {
     const saved = JSON.parse(storage.getItem(key) || "[]");
-    const known = ROAD_FAMILIES.map(({ id }) => id).filter(id => Array.isArray(saved) && saved.includes(id));
-    return known.length ? known : [...DEFAULT_FAMILIES];
+    const known = EDITABLE_HIGHWAYS.filter(highway => Array.isArray(saved) && saved.includes(highway));
+    return known.length ? known : [...DEFAULT_HIGHWAYS];
   } catch {
-    return [...DEFAULT_FAMILIES];
+    return [...DEFAULT_HIGHWAYS];
   }
 }
 
@@ -21,9 +21,9 @@ export function createRoadTypes({ storage, env }) {
   let chosen = load(storage, key);
   return {
     list: () => chosen.slice(),
-    accepts: highway => ROAD_FAMILIES.some(({ id, highways }) => chosen.includes(id) && highways.includes(highway)),
-    choose(id, wanted) {
-      const next = ROAD_FAMILIES.map(family => family.id).filter(known => (known === id ? wanted : chosen.includes(known)));
+    accepts: highway => chosen.includes(highway),
+    choose(highway, wanted) {
+      const next = EDITABLE_HIGHWAYS.filter(known => (known === highway ? wanted : chosen.includes(known)));
       if (!next.length) return false;
       chosen = next;
       try { storage.setItem(key, JSON.stringify(chosen)); } catch {}

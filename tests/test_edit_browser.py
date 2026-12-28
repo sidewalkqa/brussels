@@ -1116,7 +1116,10 @@ def test_tertiary_roads_appear_once_ticked_and_join_the_same_changeset(session, 
     wait_candidates(s.page, 2)
     wait_candidate_ids(s.page, [101, 103])
     calls = fake.count("map")
-    assert s.page.is_disabled('input[name="edit-type"][value="local"]')
+    assert [box.input_value() for box in s.page.locator('input[name="edit-type"]:checked').all()] == [
+        "residential",
+        "unclassified",
+    ]
     s.page.check('input[name="edit-type"][value="tertiary"]')
     wait_candidates(s.page, 3)
     wait_candidate_ids(s.page, [101, 102, 103])
@@ -1859,7 +1862,8 @@ def test_edit_here_in_the_popup_opens_the_editor_on_that_way(session, fake):
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'residential' })") is True
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'unclassified' })") is True
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'tertiary' })") is True
-    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'secondary' })") is False
+    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'primary' })") is True
+    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'service' })") is False
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'partial', highway: 'residential' })") is False
     html = s.page.evaluate("""() => BPNMap.clickPopups.find(c => c.ids.includes('sidewalk-roads'))
       .format({ osm_id: 102, sw: 'unknown', highway: 'residential', name: 'rue b', length_m: 70 })""")

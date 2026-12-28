@@ -179,7 +179,7 @@ _INDEX_ROADS = [
     (100, {"highway": "residential", "name": "Rue Sans"}),
     (8, {"highway": "residential", "name": "Bout court"}),
     (100, {"highway": "residential", "sidewalk": "no"}),
-    (100, {"highway": "secondary", "name": "Grand axe"}),
+    (100, {"highway": "secondary", "name": "Grand axe", "sidewalk:both": "separate"}),
     (100, {"highway": "residential", "sidewalk:both:surface": "asphalt"}),
     (100, {"highway": "unclassified", "name": "Rue Industrielle"}),
 ]
@@ -198,7 +198,7 @@ def test_short_streets_are_exported_flagged_but_never_counted(indexed, tmp_path)
     assert list(gdf["osm_id"]) == [1000, 1001, 1002, 1003, 1004, 1005]
     assert list(gdf["short"]) == [False, True, False, False, False, False]
     assert stats["total_road_ways"] == 5
-    assert stats["by_status"]["unknown"] == 4
+    assert stats["by_status"]["unknown"] == 3
 
 
 def test_the_edit_index_lists_every_editable_street_without_a_sidewalk_tag(indexed):
@@ -240,9 +240,9 @@ def test_the_edit_index_skips_ways_without_an_id(tmp_path):
 
 def test_the_edit_index_follows_the_editor_whitelist():
     js = (Path(__file__).resolve().parent.parent / "edit" / "whitelist.js").read_text(encoding="utf-8")
-    families = re.findall(r"highways: Object\.freeze\(\[([^\]]*)\]", js)
-    assert families
-    assert {value for family in families for value in re.findall(r'"([^"]+)"', family)} == set(EDIT_CANDIDATE_HIGHWAYS)
+    found = re.search(r"EDITABLE_HIGHWAYS = Object\.freeze\(\[([^\]]*)\]", js)
+    assert found
+    assert set(re.findall(r'"([^"]+)"', found.group(1))) == set(EDIT_CANDIDATE_HIGHWAYS)
 
 
 def test_missing_osm_id_falls_back_to_zero(tmp_path, monkeypatch):

@@ -683,9 +683,7 @@
       "right": "Paneel rechts"
     },
     "types": {
-      "title": "Straattypes",
-      "local": "Lokale straten",
-      "tertiary": "Tertiaire wegen"
+      "title": "Straattypes"
     },
     "nav": {
       "next": "Volgende kandidaat",

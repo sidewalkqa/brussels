@@ -450,7 +450,7 @@ test("live: the chosen road types filter what is shown without another request",
   s.ctx.roadTypes.choose("tertiary", true);
   s.ctx.refreshCandidates();
   assert.deepEqual([visible(), s.map.drawn, s.status().count], [[1, 2], [1, 2], 2]);
-  s.ctx.roadTypes.choose("local", false);
+  s.ctx.roadTypes.choose("residential", false);
   s.ctx.refreshCandidates();
   assert.deepEqual([visible(), s.map.drawn], [[2], [2]]);
   assert.equal(s.calls.length, 1);

@@ -277,25 +277,28 @@ test("the chosen road types are remembered and never empty", async () => {
   const { createRoadTypes, roadTypesKey } = await load("road-types.js");
   const storage = memoryStorage();
   const types = createRoadTypes({ storage, env: "dev" });
-  const accepted = () => ["residential", "unclassified", "tertiary", "tertiary_link", "secondary"].filter(types.accepts);
-  assert.deepEqual(accepted(), ["residential", "unclassified"]);
-  assert.equal(types.choose("local", false), false);
-  assert.equal(types.choose("unknown", true), true);
-  assert.deepEqual(types.list(), ["local"]);
-  types.choose("tertiary", true);
-  types.choose("local", false);
-  assert.deepEqual(accepted(), ["tertiary", "tertiary_link"]);
-  assert.deepEqual(createRoadTypes({ storage, env: "dev" }).list(), ["tertiary"]);
-  assert.deepEqual(createRoadTypes({ storage, env: "prod" }).list(), ["local"]);
-  for (const broken of ["{", "null", '"local"', '["gone"]', "[]"]) {
-    assert.deepEqual(createRoadTypes({ storage: memoryStorage({ [roadTypesKey("dev")]: broken }), env: "dev" }).list(), ["local"], broken);
+  const usual = ["residential", "unclassified"];
+  assert.deepEqual(types.list(), usual);
+  types.choose("secondary", true);
+  types.choose("residential", false);
+  types.choose("service", true);
+  assert.deepEqual(types.list(), ["unclassified", "secondary"]);
+  assert.deepEqual(["unclassified", "secondary", "secondary_link", "residential", "service"].filter(types.accepts), ["unclassified", "secondary"]);
+  types.choose("unclassified", false);
+  assert.equal(types.choose("secondary", false), false);
+  assert.deepEqual(types.list(), ["secondary"]);
+  assert.deepEqual(createRoadTypes({ storage, env: "dev" }).list(), ["secondary"]);
+  assert.deepEqual(createRoadTypes({ storage, env: "prod" }).list(), usual);
+  for (const broken of ["{", "null", '"primary"', '["service"]', "[]"]) {
+    assert.deepEqual(createRoadTypes({ storage: memoryStorage({ [roadTypesKey("dev")]: broken }), env: "dev" }).list(), usual, broken);
   }
 });
 
-test("the last chosen road type cannot be unticked", async () => {
+test("every editable road type has its own box and the last ticked one stays", async () => {
   const { roadTypesView } = await load("views/road-types.js");
-  const { ROAD_FAMILIES } = await load("whitelist.js");
-  const boxes = chosen => [...String(roadTypesView({ families: ROAD_FAMILIES, chosen }, i18nFor("fr"))).matchAll(/value="(\w+)"([^>]*)>/g)].map(m => [m[1], m[2].trim()]);
-  assert.deepEqual(boxes(["local"]), [["local", "checked disabled"], ["tertiary", ""]]);
-  assert.deepEqual(boxes(["local", "tertiary"]), [["local", "checked"], ["tertiary", "checked"]]);
+  const { EDITABLE_HIGHWAYS } = await load("whitelist.js");
+  const boxes = chosen => [...String(roadTypesView({ highways: EDITABLE_HIGHWAYS, chosen }, i18nFor("fr"))).matchAll(/value="(\w+)"([^>]*)> (\w+)</g)].map(m => [m[1], m[2].trim(), m[3]]);
+  assert.deepEqual(boxes(["primary"]).map(([value, , label]) => [value, label]), EDITABLE_HIGHWAYS.map(highway => [highway, highway]));
+  assert.deepEqual(boxes(["primary"]).filter(([, state]) => state), [["primary", "checked disabled", "primary"]]);
+  assert.deepEqual(boxes(["residential", "primary"]).filter(([, state]) => state).map(([, state]) => state), ["checked", "checked"]);
 });

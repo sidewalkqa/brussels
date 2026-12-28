@@ -683,9 +683,7 @@
       "right": "Panneau à droite"
     },
     "types": {
-      "title": "Types de rues",
-      "local": "Rues locales",
-      "tertiary": "Tertiaires"
+      "title": "Types de rues"
     },
     "nav": {
       "next": "Candidat suivant",

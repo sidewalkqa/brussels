@@ -64,7 +64,18 @@ PED_HIGHWAY_TYPES = frozenset(
     }
 )
 
-EDIT_CANDIDATE_HIGHWAYS = frozenset({"residential", "unclassified", "tertiary", "tertiary_link"})
+EDIT_CANDIDATE_HIGHWAYS = frozenset(
+    {
+        "residential",
+        "unclassified",
+        "tertiary",
+        "tertiary_link",
+        "secondary",
+        "secondary_link",
+        "primary",
+        "primary_link",
+    }
+)
 
 ROAD_TYPES_SIDEWALK_EXPECTED = frozenset(
     {

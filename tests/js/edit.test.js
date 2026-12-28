@@ -256,7 +256,8 @@ test("the whitelist keeps the editable road types without any sidewalk key", asy
   assert.equal(isEditableCandidate({ highway: "residential", sidewalks: "x" }), true);
   assert.equal(isEditableCandidate({ highway: "tertiary" }), true);
   assert.equal(isEditableCandidate({ highway: "tertiary_link" }), true);
-  assert.equal(isEditableCandidate({ highway: "secondary" }), false);
+  for (const highway of ["secondary", "secondary_link", "primary", "primary_link"]) assert.equal(isEditableCandidate({ highway }), true);
+  for (const highway of ["living_street", "trunk", "motorway"]) assert.equal(isEditableCandidate({ highway }), false);
   assert.equal(isEditableCandidate({ highway: "service" }), false);
   assert.equal(isEditableCandidate(undefined), false);
 });
@@ -269,7 +270,7 @@ test("candidates are built from live map data only when every node is known", as
     { type: "node", id: 3, lat: 50.82, lon: 4.52 },
     { type: "way", id: 10, version: 3, nodes: [1, 2], tags: { highway: "residential", name: "Rue A" } },
     { type: "way", id: 11, version: 1, nodes: [2, 3], tags: { highway: "residential", "sidewalk:both": "no" } },
-    { type: "way", id: 12, version: 1, nodes: [2, 3], tags: { highway: "secondary" } },
+    { type: "way", id: 12, version: 1, nodes: [2, 3], tags: { highway: "service" } },
     { type: "way", id: 13, version: 1, nodes: [2, 99], tags: { highway: "residential" } },
     { type: "way", id: 14, version: 1, nodes: [1, 3], tags: { highway: "residential" }, visible: false },
     { type: "way", id: 15, version: 1, nodes: [1], tags: { highway: "residential" } },

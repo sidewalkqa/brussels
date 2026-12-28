@@ -1,18 +1,13 @@
 import { html } from "../../shared/html.js";
 
-function familyLabel(id, t) {
-  if (id === "local") return t("edit.types.local");
-  return t("edit.types.tertiary");
-}
-
-export function roadTypesView({ families, chosen }, { t }) {
+export function roadTypesView({ highways, chosen }, { t }) {
   return html`
     <fieldset class="edit-types">
       <legend>${t("edit.types.title")}</legend>
-      ${families.map(({ id, highways }) => {
-        const checked = chosen.includes(id);
+      ${highways.map((highway) => {
+        const checked = chosen.includes(highway);
         const only = checked && chosen.length === 1;
-        return html`<label class="edit-check" title="${highways.join(", ")}"><input type="checkbox" name="edit-type" value="${id}"${checked ? html` checked` : ""}${only ? html` disabled` : ""}> ${familyLabel(id, t)}</label>`;
+        return html`<label class="edit-check"><input type="checkbox" name="edit-type" value="${highway}"${checked ? html` checked` : ""}${only ? html` disabled` : ""}> ${highway}</label>`;
       })}
     </fieldset>
   `;
