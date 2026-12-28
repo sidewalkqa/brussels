@@ -571,8 +571,9 @@ test("choosing both sides first, switching to sides and back keeps a coherent ch
   c = chooseValue(c, "right", "no");
   assert.deepEqual(completeChoice(c), { left: "separate", right: "no" });
   assert.deepEqual(switchMode(c, "both"), { mode: "both", both: "", left: "", right: "" });
-  assert.equal(completeChoice(chooseValue(c, "left", "separate")), null);
-  assert.equal(completeChoice(chooseValue(chooseValue(EMPTY_CHOICE, "both", "yes"), "both", "yes")), null);
+  assert.deepEqual(chooseValue(c, "left", "separate"), c);
+  const yes = chooseValue(EMPTY_CHOICE, "both", "yes");
+  assert.deepEqual(chooseValue(yes, "both", "yes"), yes);
   assert.throws(() => chooseValue(EMPTY_CHOICE, "both", "maybe"), /invalid-choice/);
   assert.throws(() => chooseValue(EMPTY_CHOICE, "top", "yes"), /invalid-side/);
   assert.deepEqual(choiceFromIntent(await intentFor(way(1, { highway: "residential" }), "no", "no")), { mode: "both", both: "no", left: "no", right: "no" });

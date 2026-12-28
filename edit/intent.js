@@ -109,12 +109,9 @@ export function switchMode(choice, mode) {
 
 export function chooseValue(choice, side, value) {
   if (!SIDEWALK_VALUES.includes(value)) throw new Error("invalid-choice");
-  if (side === "both") {
-    const next = choice.both === value ? "" : value;
-    return { mode: "both", both: next, left: next, right: next };
-  }
+  if (side === "both") return { mode: "both", both: value, left: value, right: value };
   if (side !== "left" && side !== "right") throw new Error("invalid-side");
-  return { ...choice, mode: "sides", both: "", [side]: choice[side] === value ? "" : value };
+  return { ...choice, mode: "sides", both: "", [side]: value };
 }
 
 export function completeChoice(choice) {

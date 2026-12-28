@@ -35,7 +35,8 @@ test("in different-sides mode a value key fills the left side first, then the ri
   assert.equal(sideForValue({ mode: "both", both: "", left: "", right: "" }), "both");
   assert.equal(sideForValue({ mode: "sides", both: "", left: "", right: "" }), "left");
   assert.equal(sideForValue({ mode: "sides", both: "", left: "yes", right: "" }), "right");
-  assert.equal(sideForValue({ mode: "sides", both: "", left: "yes", right: "no" }), "left");
+  assert.equal(sideForValue({ mode: "sides", both: "", left: "yes", right: "no" }, "yes"), "left");
+  assert.equal(sideForValue({ mode: "sides", both: "", left: "yes", right: "no" }, "no"), "right");
 });
 
 const line = (id, x, y, name = "") => ({ type: "Feature", properties: { osm_id: id, name }, geometry: { type: "LineString", coordinates: [[x - 0.0002, y], [x + 0.0002, y]] } });

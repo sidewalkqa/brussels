@@ -21,9 +21,9 @@ export function shortcutFor(event) {
   return null;
 }
 
-export function sideForValue(choice) {
+export function sideForValue(choice, value) {
   if (choice.mode !== "sides") return "both";
   if (!choice.left) return "left";
-  if (!choice.right) return "right";
+  if (!choice.right || choice.right === value) return "right";
   return "left";
 }

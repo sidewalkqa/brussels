@@ -580,6 +580,7 @@
       "reviewDone": "Street checked at zoom {{zoom}}: you can choose.",
       "wholeSeen": "Whole street seen: you can choose.",
       "reviewFinished": "Check complete",
+      "wait": "One moment…",
       "needOrtho": "Switch to an orthophoto (UrbIS or Digitaal Vlaanderen) to edit: a sidewalk is judged on the image, not on a drawn map.",
       "showOrtho": "Show the UrbIS orthophoto",
       "lookTime_one": "Take the time to look at the street: {{count}} more second.",
@@ -734,7 +735,7 @@
       "errorRead": "The file could not be read."
     },
     "context": {
-      "loading": "Reading the surroundings on OSM ({{loaded}}/{{total}})…",
+      "loading": "Reading the surroundings on OSM ({{loaded}}/{{total}})… You can choose right after.",
       "error": "Could not read the street's surroundings: {{message}}",
       "retry": "Read the surroundings again",
       "shown": "Surroundings read live from OSM: sidewalks, paths and steps in dashed cyan, cycleways in blue."

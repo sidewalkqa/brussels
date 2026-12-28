@@ -26,23 +26,11 @@ function chips(side, selected, i18n, locked = false) {
 function lockView(lock, state, i18n) {
   const { t } = i18n;
   if (lock === "sending") return html`<p class="edit-warn" role="status">${t("edit.form.sending")}</p>`;
-  if (lock === "moving") return html`<p class="edit-help" role="status">${t("edit.form.fitting")}</p>`;
   if (lock === "basemap") {
     return html`<div class="edit-lock" role="status">
       <p class="edit-warn">${t("edit.form.needOrtho")}</p>
       <button type="button" class="btn" data-edit-action="basemap">${t("edit.form.showOrtho")}</button>
     </div>`;
-  }
-  if (lock === "context") {
-    const context = state.context;
-    if (context.error) {
-      return html`<div class="edit-lock" role="status">
-      <p class="edit-warn">${t("edit.context.error", { message: context.error })}</p>
-      <button type="button" class="btn" data-edit-action="context-retry">${t("edit.context.retry")}</button>
-    </div>`;
-    }
-    if (context.paused) return html`<div class="edit-lock" role="status"><p class="edit-warn">${context.paused}</p></div>`;
-    return html`<p class="edit-help" role="status">${t("edit.context.loading", { loaded: context.loaded, total: context.total })}</p>`;
   }
   if (lock === "pace") {
     return html`<div class="edit-lock" role="status">
@@ -59,6 +47,20 @@ function lockView(lock, state, i18n) {
     </div>`;
   }
   return "";
+}
+
+function waitingFor(lock, { context }, { t }) {
+  const wait = html`<div class="btn edit-gate-done" aria-hidden="true">${t("edit.form.wait")}</div>`;
+  if (lock === "moving") return { text: html`<p class="edit-help">${t("edit.form.fitting")}</p>`, action: wait };
+  if (lock !== "context") return null;
+  if (context.error) {
+    return {
+      text: html`<p class="edit-warn">${t("edit.context.error", { message: context.error })}</p>`,
+      action: html`<button type="button" class="btn" data-edit-action="context-retry">${t("edit.context.retry")}</button>`,
+    };
+  }
+  if (context.paused) return { text: html`<p class="edit-warn">${context.paused}</p>`, action: wait };
+  return { text: html`<p class="edit-help">${t("edit.context.loading", { loaded: context.loaded, total: context.total })}</p>`, action: wait };
 }
 
 function gateView(lock, state, i18n) {
@@ -79,11 +81,14 @@ function gateView(lock, state, i18n) {
       <button type="button" class="btn" data-edit-action="review-next">${t("edit.form.reviewNext")}</button>
     </div>`;
   }
-  if (lock === "moving" || state.seenWhole === false || (review && !review.done)) return "";
+  const { text, action } = waitingFor(lock, state, i18n) || {
+    text: html`<p class="edit-ok">${lock ? "" : review ? t("edit.form.reviewDone", { zoom }) : t("edit.form.wholeSeen")}</p>`,
+    action: html`<div class="btn edit-gate-done" aria-hidden="true">${t("edit.form.reviewFinished")}</div>`,
+  };
   return html`<div class="edit-gate" role="status">
-    <p class="edit-ok">${review ? t("edit.form.reviewDone", { zoom }) : t("edit.form.wholeSeen")}</p>
-    ${review && html`<progress class="edit-progress" max="100" value="100"></progress>`}
-    <div class="btn edit-gate-done" aria-hidden="true">${t("edit.form.reviewFinished")}</div>
+    ${text}
+    ${review && html`<progress class="edit-progress" max="100" value="${review.done ? 100 : review.percent}"></progress>`}
+    ${action}
   </div>`;
 }
 
@@ -98,7 +103,6 @@ export function editFormView(state, i18n, settings = {}) {
     <div class="edit-form${locked ? " locked" : ""}">
       ${lockView(lock, state, i18n)}
       ${gateView(lock, state, i18n)}
-      ${state.context && state.context.done && !lock && html`<p class="edit-help edit-context">${t("edit.context.shown")}</p>`}
       ${sides
         ? html`
           <p class="edit-help">${t("edit.form.direction")}</p>
@@ -111,6 +115,7 @@ export function editFormView(state, i18n, settings = {}) {
           <div class="edit-side">${t("edit.form.both")}</div>
           ${chips("both", choice.both, i18n, locked)}
           <button type="button" class="edit-link" data-edit-action="mode" data-mode="sides">${t("edit.form.differentSides")} <kbd>d</kbd></button>`}
+      ${state.context && state.context.done && !lock && html`<p class="edit-help edit-context">${t("edit.context.shown")}</p>`}
       ${state.lookLeftMs > 0 && !state.queued && state.lookMode !== "block" && state.lookHasty && !lock && html`<p class="edit-help edit-look" role="status">${t("edit.form.lookTime", { count: Math.ceil(state.lookLeftMs / 1000) })}</p>`}
       ${state.tooFast && !lock && html`<p class="edit-warn" role="alert">${t("edit.form.tooFast")}</p>`}
       ${!settings.autoQueue && html`

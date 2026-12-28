@@ -1124,6 +1124,44 @@ def test_next_is_offered_when_no_candidate_is_in_view(session, fake):
     wait_selected(s.page, 101)
 
 
+REAL_PACE = {
+    "reviewZoom": "18.7",
+    "minLookMs": "3000",
+    "contextEnabled": "true",
+}
+
+
+def test_clicking_the_chosen_value_again_keeps_the_street_queued(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
+    s = session()
+    wait_candidates(s.page, 1)
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 101)
+    for _ in range(2):
+        s.page.click('[data-side="both"][data-value="yes"]')
+        assert queue_ids(s.page) == [101]
+    s.page.keyboard.press("y")
+    assert queue_ids(s.page) == [101]
+    s.page.click('[data-edit-action="unqueue"]')
+    assert queue_ids(s.page) == []
+
+
+def test_the_value_buttons_do_not_move_when_the_surroundings_are_read(session, fake):
+    three_streets(fake)
+    s = session(zoom=18.75, settings=REAL_PACE)
+    wait_candidates(s.page, 2)
+    hold_api(s.page, "map.json", 1200, times=5)
+    top = "() => Math.round(document.querySelector('[data-value=yes]').getBoundingClientRect().top)"
+    s.page.keyboard.press("ArrowRight")
+    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('Lecture des alentours')")
+    assert "vous pouvez choisir" not in s.page.inner_text("#edit-detail")
+    s.page.wait_for_timeout(500)
+    locked_at = s.page.evaluate(top)
+    wait(s.page, "() => !!document.querySelector('[data-value=yes]:not([disabled])')")
+    assert "vous pouvez choisir" in s.page.inner_text("#edit-detail")
+    assert s.page.evaluate(top) == locked_at
+
+
 def test_skipping_works_while_the_street_is_still_loading(session, fake):
     three_streets(fake)
     s = session()

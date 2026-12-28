@@ -580,6 +580,7 @@
       "reviewDone": "Straat bekeken op zoom {{zoom}}: je kunt kiezen.",
       "wholeSeen": "Straat volledig bekeken: je kunt kiezen.",
       "reviewFinished": "Controle voltooid",
+      "wait": "Een ogenblik…",
       "needOrtho": "Schakel naar een orthofoto (UrbIS of Digitaal Vlaanderen) om te bewerken: een voetpad beoordeel je op het beeld, niet op een getekende kaart.",
       "showOrtho": "UrbIS-orthofoto tonen",
       "lookTime_one": "Neem de tijd om de straat te bekijken: nog {{count}} seconde.",
@@ -734,7 +735,7 @@
       "errorRead": "Het bestand kon niet gelezen worden."
     },
     "context": {
-      "loading": "Omgeving wordt gelezen op OSM ({{loaded}}/{{total}})…",
+      "loading": "Omgeving wordt gelezen op OSM ({{loaded}}/{{total}})… Daarna kun je kiezen.",
       "error": "De omgeving van de straat kan niet worden gelezen: {{message}}",
       "retry": "Omgeving opnieuw lezen",
       "shown": "Omgeving live gelezen op OSM: stoepen, paden en trappen in cyaan stippellijn, fietspaden in blauw."

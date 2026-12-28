@@ -11,7 +11,7 @@ export function installKeyboard(ctx) {
   function runEditKey(action) {
     const d = editableWay();
     if (!d) return;
-    if (action.type === "value") ctx.applyValue(sideForValue(d.choice), action.value);
+    if (action.type === "value") ctx.applyValue(sideForValue(d.choice, action.value), action.value);
     else ctx.applyMode(action.mode);
   }
 

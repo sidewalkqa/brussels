@@ -580,6 +580,7 @@
       "reviewDone": "Rue parcourue au zoom {{zoom}} : vous pouvez choisir.",
       "wholeSeen": "Rue vue en entier : vous pouvez choisir.",
       "reviewFinished": "Vérification terminée",
+      "wait": "Un instant…",
       "needOrtho": "Passez sur une orthophoto (UrbIS ou Digitaal Vlaanderen) pour éditer : un trottoir se juge sur l'image, pas sur un fond de carte dessiné.",
       "showOrtho": "Afficher l'orthophoto UrbIS",
       "lookTime_one": "Prenez le temps de regarder la rue : encore {{count}} seconde.",
@@ -734,7 +735,7 @@
       "errorRead": "Le fichier n'a pas pu être lu."
     },
     "context": {
-      "loading": "Lecture des alentours sur OSM ({{loaded}}/{{total}})…",
+      "loading": "Lecture des alentours sur OSM ({{loaded}}/{{total}})… Vous pourrez choisir juste après.",
       "error": "Impossible de lire les alentours de la rue : {{message}}",
       "retry": "Relire les alentours",
       "shown": "Alentours lus en direct sur OSM : trottoirs, chemins et escaliers en pointillés cyan, pistes cyclables en bleu."
