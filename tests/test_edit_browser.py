@@ -1046,6 +1046,25 @@ def three_streets(fake):
     fake.add_way(103, line_at(CENTER, dy=-0.0009), street("Rue C", "Cstraat"))
 
 
+def test_road_types_share_a_changeset_and_the_comment_counts_them(session, fake):
+    three_streets(fake)
+    fake.ways[102]["tags"]["highway"] = "unclassified"
+    s = session()
+    wait_candidates(s.page, 3)
+    s.page.keyboard.press("ArrowRight")
+    for way in (101, 102, 103):
+        wait_selected(s.page, way)
+        s.page.keyboard.press("s")
+    wait(s.page, "() => document.querySelectorAll('.edit-queue li').length === 3")
+    prepare(s.page)
+    send(s.page)
+    assert [c["tags"]["comment"] for c in fake.creates] == [
+        "Woluwe-Saint-Lambert - Sint-Lambrechts-Woluwe : add sidewalk tags on 3 streets (2 residential, 1 unclassified)"
+    ]
+    assert fake.ways[102]["tags"]["sidewalk:both"] == "separate"
+    assert fake.ways[102]["tags"]["highway"] == "unclassified"
+
+
 def test_a_neighbourhood_is_tagged_from_the_keyboard_alone(session, fake):
     three_streets(fake)
     s = session()
@@ -1770,6 +1789,7 @@ def test_edit_here_in_the_popup_opens_the_editor_on_that_way(session, fake):
     s = session(editing=False)
     wait(s.page, "async () => (await import('/map/store.js')).store.mapReady")
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'residential' })") is True
+    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'unclassified' })") is True
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'tertiary' })") is False
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'partial', highway: 'residential' })") is False
     html = s.page.evaluate("""() => BPNMap.clickPopups.find(c => c.ids.includes('sidewalk-roads'))

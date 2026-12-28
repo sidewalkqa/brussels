@@ -243,9 +243,12 @@ test("nothing is sent when there is no token for this environment", async () => 
   assert.equal(calls.length, 0);
 });
 
-test("the whitelist keeps residential roads without any sidewalk key", async () => {
+test("the whitelist keeps residential and unclassified roads without any sidewalk key", async () => {
   const { isEditableCandidate } = await load("whitelist.js");
   assert.equal(isEditableCandidate({ highway: "residential", name: "Rue A" }), true);
+  assert.equal(isEditableCandidate({ highway: "unclassified", name: "Rue B" }), true);
+  assert.equal(isEditableCandidate({ highway: "unclassified", "sidewalk:both": "no" }), false);
+  assert.equal(isEditableCandidate({ highway: "residential", tunnel: "yes" }), true);
   assert.equal(isEditableCandidate({ highway: "residential", sidewalk: "no" }), false);
   assert.equal(isEditableCandidate({ highway: "residential", "sidewalk:left": "separate" }), false);
   assert.equal(isEditableCandidate({ highway: "residential", "sidewalk:both": "separate" }), false);

@@ -1,5 +1,5 @@
 export const WHITELIST = Object.freeze([
-  Object.freeze({ key: "highway", values: Object.freeze(["residential"]) }),
+  Object.freeze({ key: "highway", values: Object.freeze(["residential", "unclassified"]) }),
 ]);
 
 export function hasSidewalkTag(tags) {

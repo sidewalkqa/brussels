@@ -542,7 +542,7 @@
       "version": "Version",
       "lastEdit": "Dernière modification",
       "editable": "Aucun tag sidewalk : éditable.",
-      "alreadyFixed": "Ce way a déjà un tag sidewalk ou n'est plus une rue résidentielle : rien à faire.",
+      "alreadyFixed": "Ce way a déjà un tag sidewalk ou n'est plus d'un type de rue modifiable ici : rien à faire.",
       "gone": "{{way}} n'existe plus sur OSM (supprimé ou fusionné).",
       "retry": "Réessayer"
     },

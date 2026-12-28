@@ -493,7 +493,7 @@ test("tag lengths are counted in unicode codepoints, as the OSM API does", async
 
 test("generated comments never cut an emoji in half", async () => {
   const { composeComment } = await load("places.js");
-  const text = composeComment({ streets: [], unnamed: 1, communes: [], count: 1 }, { hashtags: ["#" + "🚶".repeat(300)] });
+  const text = composeComment({ streets: [], unnamed: 1, communes: [], count: 1, types: [{ type: "residential", count: 1 }] }, { hashtags: ["#" + "🚶".repeat(300)] });
   assert.equal([...text].length, 255);
   assert.equal(text.endsWith("\ud83d"), false);
 });

@@ -181,6 +181,7 @@ _INDEX_ROADS = [
     (100, {"highway": "residential", "sidewalk": "no"}),
     (100, {"highway": "tertiary", "name": "Grand axe"}),
     (100, {"highway": "residential", "sidewalk:both:surface": "asphalt"}),
+    (100, {"highway": "unclassified", "name": "Rue Industrielle"}),
 ]
 
 
@@ -194,15 +195,15 @@ def indexed(tmp_path, monkeypatch):
 def test_short_streets_are_exported_flagged_but_never_counted(indexed, tmp_path):
     stats, _ = indexed
     gdf = gpd.read_file(tmp_path / "sidewalk_roads.geojson")
-    assert list(gdf["osm_id"]) == [1000, 1001, 1002, 1003, 1004]
-    assert list(gdf["short"]) == [False, True, False, False, False]
-    assert stats["total_road_ways"] == 4
-    assert stats["by_status"]["unknown"] == 3
+    assert list(gdf["osm_id"]) == [1000, 1001, 1002, 1003, 1004, 1005]
+    assert list(gdf["short"]) == [False, True, False, False, False, False]
+    assert stats["total_road_ways"] == 5
+    assert stats["by_status"]["unknown"] == 4
 
 
-def test_the_edit_index_lists_every_residential_street_without_a_sidewalk_tag(indexed):
+def test_the_edit_index_lists_every_editable_street_without_a_sidewalk_tag(indexed):
     _, index = indexed
-    assert [way[0] for way in index["ways"]] == [1000, 1001, 1004]
+    assert [way[0] for way in index["ways"]] == [1000, 1001, 1004, 1005]
     lon, lat = _TO_WGS84.transform(_X0 + 50, _Y0)
     assert index["ways"][0][1:] == pytest.approx([lon, lat], abs=1e-6)
     lon, lat = _TO_WGS84.transform(_X0 + 4, _Y0 + 50)

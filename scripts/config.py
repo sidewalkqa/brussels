@@ -64,7 +64,7 @@ PED_HIGHWAY_TYPES = frozenset(
     }
 )
 
-EDIT_CANDIDATE_HIGHWAYS = frozenset({"residential"})
+EDIT_CANDIDATE_HIGHWAYS = frozenset({"residential", "unclassified"})
 
 ROAD_TYPES_SIDEWALK_EXPECTED = frozenset(
     {
