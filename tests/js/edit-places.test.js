@@ -79,6 +79,18 @@ test("a group across two municipalities names both, outside Brussels only the ac
   assert.equal(composeComment(describeGroup([entry(1, PAUWELS, [4.43, 50.86])], [])), "Avenue Henri Pauwels - Henri Pauwelslaan : add sidewalk tags");
 });
 
+test("a group with several road types counts the streets of each type", async () => {
+  const { describeGroup, composeComment } = await load("places.js");
+  const comment = (...tags) => composeComment(describeGroup(tags.map((t, i) => entry(i + 1, t, [4.59, 50.83])), []));
+  const [a, b, c] = ["A", "B", "C"].map(n => street(`Rue ${n}`, `${n}straat`));
+  const unclassified = tags => ({ ...tags, highway: "unclassified" });
+  assert.equal(comment(unclassified(a), unclassified(b)), "Add sidewalk tags on 2 unclassified streets");
+  assert.equal(comment(unclassified(a), b, c), "Add sidewalk tags on 3 streets (2 residential, 1 unclassified)");
+  assert.equal(comment(a, unclassified(b), { highway: "unclassified" }), "Add sidewalk tags on 3 streets (2 unclassified, 1 residential)");
+  assert.equal(comment(a, unclassified(a), b), "Add sidewalk tags on 2 streets (1 residential, 1 residential/unclassified)");
+  assert.equal(comment(a, unclassified(a)), "Rue A - Astraat : add sidewalk tags");
+});
+
 test("the remark and hashtags follow the generated text without duplicates", async () => {
   const { indexCommunes, describeGroup, composeComment } = await load("places.js");
   const d = describeGroup([entry(1, PAUWELS, [4.43, 50.86])], indexCommunes(COMMUNES));
@@ -90,10 +102,10 @@ test("the remark and hashtags follow the generated text without duplicates", asy
 
 test("a comment never exceeds 255 characters and falls back to shorter forms", async () => {
   const { composeComment, MAX_COMMENT } = await load("places.js");
-  const long = { streets: ["S".repeat(240)], unnamed: 0, communes: ["Ixelles - Elsene"], count: 1 };
+  const long = { streets: ["S".repeat(240)], unnamed: 0, communes: ["Ixelles - Elsene"], count: 1, types: [{ type: "residential", count: 1 }] };
   const out = composeComment(long, { hashtags: ["#bpn"] });
   assert.equal(out, "Ixelles - Elsene : add sidewalk tags on 1 residential street #bpn");
-  const huge = { streets: ["a", "b"], unnamed: 0, communes: ["C".repeat(300)], count: 2 };
+  const huge = { streets: ["a", "b"], unnamed: 0, communes: ["C".repeat(300)], count: 2, types: [{ type: "residential", count: 2 }] };
   assert.equal(composeComment(huge, { remark: "r".repeat(120) }), `Add sidewalk tags on 2 residential streets - ${"r".repeat(120)}`);
   assert.equal(composeComment(huge), "Add sidewalk tags on 2 residential streets");
   const overflow = composeComment(huge, { remark: "r".repeat(250), hashtags: ["#bpn"] });

@@ -3,7 +3,7 @@ const VALUE_KEYS = Object.freeze({ s: "separate", y: "yes", n: "no" });
 export function isTypingTarget(target) {
   if (!target || !target.tagName) return false;
   const tag = target.tagName.toUpperCase();
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable === true;
+  return (tag === "INPUT" && target.type !== "checkbox") || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable === true;
 }
 
 export function shortcutFor(event) {
@@ -21,9 +21,9 @@ export function shortcutFor(event) {
   return null;
 }
 
-export function sideForValue(choice) {
+export function sideForValue(choice, value) {
   if (choice.mode !== "sides") return "both";
   if (!choice.left) return "left";
-  if (!choice.right) return "right";
+  if (!choice.right || choice.right === value) return "right";
   return "left";
 }

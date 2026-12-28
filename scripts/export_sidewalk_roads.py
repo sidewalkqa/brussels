@@ -61,7 +61,7 @@ def write_edit_candidates(rows: list[dict], path: str = EDIT_CANDIDATES_FILE) ->
             continue
         mid = row["geometry"].interpolate(0.5, normalized=True)
         lon, lat = _TO_WGS84.transform(mid.x, mid.y)
-        ways.append([row["osm_id"], round(lon, 6), round(lat, 6)])
+        ways.append([row["osm_id"], round(lon, 6), round(lat, 6), row["highway"]])
     ways.sort()
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"ways": ways}, f, separators=(",", ":"))

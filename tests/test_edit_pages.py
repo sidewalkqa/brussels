@@ -231,7 +231,7 @@ def test_editing_lives_in_its_own_panel_outside_the_header(site):
     header = html[html.index('<div id="header"') : html.index('<div id="route-panel"')]
     assert 'id="edit-panel"' not in header
     dock = html[html.index('<aside id="edit-dock"') : html.index("</aside>")]
-    for part in ("edit-dock-toggle", "edit-auth", "edit-status", "edit-detail", "edit-queue"):
+    for part in ("edit-dock-toggle", "edit-auth", "edit-status", "edit-types", "edit-detail", "edit-queue"):
         assert f'id="{part}"' in dock
 
 

@@ -542,7 +542,7 @@
       "version": "Version",
       "lastEdit": "Dernière modification",
       "editable": "Aucun tag sidewalk : éditable.",
-      "alreadyFixed": "Ce way a déjà un tag sidewalk ou n'est plus une rue résidentielle : rien à faire.",
+      "alreadyFixed": "Ce way a déjà un tag sidewalk ou n'est plus d'un type de rue modifiable ici : rien à faire.",
       "gone": "{{way}} n'existe plus sur OSM (supprimé ou fusionné).",
       "retry": "Réessayer"
     },
@@ -580,6 +580,7 @@
       "reviewDone": "Rue parcourue au zoom {{zoom}} : vous pouvez choisir.",
       "wholeSeen": "Rue vue en entier : vous pouvez choisir.",
       "reviewFinished": "Vérification terminée",
+      "wait": "Un instant…",
       "needOrtho": "Passez sur une orthophoto (UrbIS ou Digitaal Vlaanderen) pour éditer : un trottoir se juge sur l'image, pas sur un fond de carte dessiné.",
       "showOrtho": "Afficher l'orthophoto UrbIS",
       "lookTime_one": "Prenez le temps de regarder la rue : encore {{count}} seconde.",
@@ -603,6 +604,11 @@
       "open": "Rouvrir cette rue pour corriger le choix",
       "zones_one": "{{count}} changeset sur {{max}} au plus par envoi.",
       "zones_other": "{{count}} changesets sur {{max}} au plus par envoi.",
+      "zone": "Zone {{n}} ({{size}})",
+      "dropZone": "Retirer la zone",
+      "dropZoneConfirm_one": "Retirer {{count}} rue",
+      "dropZoneConfirm_other": "Retirer {{count}} rues",
+      "keepZone": "Garder",
       "full": "Limite atteinte : seules les rues proches des zones déjà en file peuvent encore être ajoutées.",
       "notSaved": "La file n'a pas pu être enregistrée dans ce navigateur (stockage plein ou navigation privée) : elle sera perdue si l'onglet est fermé ou rechargé. Envoyez-la avant.",
       "sending": "en cours d'envoi"
@@ -677,6 +683,9 @@
       "bottom": "Panneau en bas",
       "right": "Panneau à droite"
     },
+    "types": {
+      "title": "Types de rues"
+    },
     "nav": {
       "next": "Candidat suivant",
       "none": "Tous les candidats de la vue ont été parcourus.",
@@ -726,7 +735,7 @@
       "errorRead": "Le fichier n'a pas pu être lu."
     },
     "context": {
-      "loading": "Lecture des alentours sur OSM ({{loaded}}/{{total}})…",
+      "loading": "Lecture des alentours sur OSM ({{loaded}}/{{total}})… Vous pourrez choisir juste après.",
       "error": "Impossible de lire les alentours de la rue : {{message}}",
       "retry": "Relire les alentours",
       "shown": "Alentours lus en direct sur OSM : trottoirs, chemins et escaliers en pointillés cyan, pistes cyclables en bleu."

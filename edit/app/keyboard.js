@@ -11,7 +11,7 @@ export function installKeyboard(ctx) {
   function runEditKey(action) {
     const d = editableWay();
     if (!d) return;
-    if (action.type === "value") ctx.applyValue(sideForValue(d.choice), action.value);
+    if (action.type === "value") ctx.applyValue(sideForValue(d.choice, action.value), action.value);
     else ctx.applyMode(action.mode);
   }
 
@@ -44,7 +44,7 @@ export function installKeyboard(ctx) {
       ctx.selectNext();
     },
     deselect: () => { if (ctx.state.detail.kind !== "none") ctx.deselect(); },
-    skip: () => { if (ctx.state.detail.kind === "way") ctx.skipSelected(); },
+    skip: () => ctx.skipSelected(),
   };
 
   document.addEventListener("keydown", (e) => {

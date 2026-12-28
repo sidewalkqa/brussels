@@ -14,7 +14,7 @@ test("tile pieces of one way become one candidate, the others are filtered out",
     piece(101, [[4.001, 50.0], [4.002, 50.0]]),
     piece("102", [[4.0, 50.001], [4.001, 50.001]]),
     piece(103, [[4.0, 50.002], [4.001, 50.002]], { sw: "documented" }),
-    piece(104, [[4.0, 50.003], [4.001, 50.003]], { highway: "tertiary" }),
+    piece(104, [[4.0, 50.003], [4.001, 50.003]], { highway: "service" }),
     piece(0, [[4.0, 50.004], [4.001, 50.004]]),
     piece(105, [[4.0, 50.005]]),
     { geometry: { type: "Point", coordinates: [4, 50] }, properties: { osm_id: 106, sw: "unknown", highway: "residential" } },
@@ -111,12 +111,12 @@ test("the handled list survives broken storage and keeps the newest ways when fu
 
 test("the nightly candidate index is read defensively", async () => {
   const { parseCandidateIndex, pointsOf } = await load("candidates.js");
-  assert.deepEqual(parseCandidateIndex(JSON.stringify({ ways: [[101, 4.35, 50.84], [102, 4.36, 50.85]] })), [
-    { id: 101, lon: 4.35, lat: 50.84 },
-    { id: 102, lon: 4.36, lat: 50.85 },
+  assert.deepEqual(parseCandidateIndex(JSON.stringify({ ways: [[101, 4.35, 50.84], [102, 4.36, 50.85, "tertiary"]] })), [
+    { id: 101, lon: 4.35, lat: 50.84, highway: "residential" },
+    { id: 102, lon: 4.36, lat: 50.85, highway: "tertiary" },
   ]);
   const messy = { ways: [[0, 4, 50], [-3, 4, 50], [1.5, 4, 50], ["7", 4, 50], [8, "4", 50], [9, 4], [10, 200, 50], [11, 4, -95], null, [12, 4.1, 50.1]] };
-  assert.deepEqual(parseCandidateIndex(JSON.stringify(messy)), [{ id: 12, lon: 4.1, lat: 50.1 }]);
+  assert.deepEqual(parseCandidateIndex(JSON.stringify(messy)), [{ id: 12, lon: 4.1, lat: 50.1, highway: "residential" }]);
   for (const text of ["", "not json", "null", "[]", '{"ways":{}}', '{"other":[]}']) assert.deepEqual(parseCandidateIndex(text), [], text);
   assert.deepEqual(pointsOf({ type: "Point", coordinates: [4, 50] }), [[4, 50]]);
 });

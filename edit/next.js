@@ -15,7 +15,7 @@ export function featureCenter(feature) {
   return [(w + e) / 2, (s + n) / 2];
 }
 
-export function nextCandidate(features, from, exclude) {
+function nearest(features, from, exclude) {
   let best = null;
   let bestDistance = Infinity;
   for (const feature of features) {
@@ -29,4 +29,11 @@ export function nextCandidate(features, from, exclude) {
     }
   }
   return best;
+}
+
+export function nextCandidate(features, from, exclude, { name = "", maxM = 0 } = {}) {
+  const pool = [...features];
+  const street = String(name || "").trim();
+  const sameStreet = street ? pool.filter(f => f.properties.name === street && distanceM(from, featureCenter(f)) <= maxM) : [];
+  return nearest(sameStreet, from, exclude) || nearest(pool, from, exclude);
 }

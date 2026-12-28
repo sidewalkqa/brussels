@@ -10,6 +10,11 @@ test("the detail buttons queue a choice, take it back and switch between one and
   assert.equal(called("recordChoice").length, 1);
   assert.equal(called("selectNext").length, 1);
 
+  await press(detail, { editAction: "choose", side: "both", value: "separate" });
+  assert.equal(ctx.queue.size(), 1);
+  assert.equal(called("recordChoice").length, 1);
+  assert.equal(called("selectNext").length, 2);
+
   await press(detail, { editAction: "unqueue" });
   assert.equal(ctx.queue.size(), 0);
   assert.equal(ctx.state.detail.queued, null);

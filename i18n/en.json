@@ -580,6 +580,7 @@
       "reviewDone": "Street checked at zoom {{zoom}}: you can choose.",
       "wholeSeen": "Whole street seen: you can choose.",
       "reviewFinished": "Check complete",
+      "wait": "One moment…",
       "needOrtho": "Switch to an orthophoto (UrbIS or Digitaal Vlaanderen) to edit: a sidewalk is judged on the image, not on a drawn map.",
       "showOrtho": "Show the UrbIS orthophoto",
       "lookTime_one": "Take the time to look at the street: {{count}} more second.",
@@ -603,6 +604,11 @@
       "open": "Reopen this street to correct the choice",
       "zones_one": "{{count}} changeset out of {{max}} at most per upload.",
       "zones_other": "{{count}} changesets out of {{max}} at most per upload.",
+      "zone": "Area {{n}} ({{size}})",
+      "dropZone": "Remove this area",
+      "dropZoneConfirm_one": "Remove {{count}} street",
+      "dropZoneConfirm_other": "Remove {{count}} streets",
+      "keepZone": "Keep",
       "full": "Limit reached: only streets close to the areas already queued can still be added.",
       "notSaved": "The queue could not be saved in this browser (storage full or private browsing): it will be lost if the tab is closed or reloaded. Send it first.",
       "sending": "being sent"
@@ -677,6 +683,9 @@
       "bottom": "Panel at the bottom",
       "right": "Panel on the right"
     },
+    "types": {
+      "title": "Road types"
+    },
     "nav": {
       "next": "Next candidate",
       "none": "Every candidate in view has been visited.",
@@ -726,7 +735,7 @@
       "errorRead": "The file could not be read."
     },
     "context": {
-      "loading": "Reading the surroundings on OSM ({{loaded}}/{{total}})…",
+      "loading": "Reading the surroundings on OSM ({{loaded}}/{{total}})… You can choose right after.",
       "error": "Could not read the street's surroundings: {{message}}",
       "retry": "Read the surroundings again",
       "shown": "Surroundings read live from OSM: sidewalks, paths and steps in dashed cyan, cycleways in blue."

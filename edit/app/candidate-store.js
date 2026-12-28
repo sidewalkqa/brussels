@@ -4,9 +4,11 @@ import { SOURCE } from "./layers.js";
 const MAX_LOADED_BOXES = 20;
 
 export function createCandidateStore(ctx, { now }) {
-  const { env, queue, skipped } = ctx;
+  const { env, queue, skipped, roadTypes } = ctx;
   const features = new Map();
   let loadedBoxes = [];
+
+  const shown = () => [...features.values()].filter(({ properties: p }) => roadTypes.accepts(p.highway) || queue.has(p.osm_id));
 
   function syncQueuedState() {
     const map = ctx.map;
@@ -15,7 +17,7 @@ export function createCandidateStore(ctx, { now }) {
   }
 
   function redraw() {
-    ctx.map.getSource(SOURCE)?.setData({ type: "FeatureCollection", features: [...features.values()] });
+    ctx.map?.getSource(SOURCE)?.setData({ type: "FeatureCollection", features: shown() });
   }
 
   function merge(collection, box) {
@@ -50,7 +52,7 @@ export function createCandidateStore(ctx, { now }) {
     return loadedBoxes.some(entry => entry.at >= since && boxWithin(box, entry.box));
   }
 
-  const countInView = () => countInBox(features.values(), boundsBox(ctx.map.getBounds()));
+  const countInView = () => countInBox(shown(), boundsBox(ctx.map.getBounds()));
 
-  return { features, syncQueuedState, redraw, merge, add, clear, forget, freshlyLoaded, countInView };
+  return { features, shown, syncQueuedState, redraw, merge, add, clear, forget, freshlyLoaded, countInView };
 }

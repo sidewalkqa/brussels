@@ -76,15 +76,31 @@ function uniqueInOrder(values) {
   return out;
 }
 
-export function describeGroup(entries, communes) {
-  const streets = uniqueInOrder(entries.map(e => streetLabel(e.way && e.way.tags)));
-  const unnamed = entries.filter(e => !streetLabel(e.way && e.way.tags)).length;
-  const places = uniqueInOrder(entries.map(e => (e.intent.bbox ? communeAt(bboxCenter(e.intent.bbox), communes) : null)));
-  return { streets, unnamed, communes: places, count: streets.length + unnamed };
+function countTypes(entries) {
+  const byStreet = new Map();
+  for (const { way } of entries) {
+    const key = streetLabel(way.tags) || way.id;
+    byStreet.set(key, uniqueInOrder([...(byStreet.get(key) || []), way.tags.highway]));
+  }
+  const counts = new Map();
+  for (const highways of byStreet.values()) {
+    const type = highways.sort().join("/");
+    counts.set(type, (counts.get(type) || 0) + 1);
+  }
+  return [...counts].map(([type, count]) => ({ type, count })).sort((a, b) => b.count - a.count || a.type.localeCompare(b.type));
 }
 
-export function actionText(count) {
-  return `add sidewalk tags on ${count} residential ${count === 1 ? "street" : "streets"}`;
+export function describeGroup(entries, communes) {
+  const streets = uniqueInOrder(entries.map(e => streetLabel(e.way.tags)));
+  const unnamed = entries.filter(e => !streetLabel(e.way.tags)).length;
+  const places = uniqueInOrder(entries.map(e => (e.intent.bbox ? communeAt(bboxCenter(e.intent.bbox), communes) : null)));
+  return { streets, unnamed, communes: places, count: streets.length + unnamed, types: countTypes(entries) };
+}
+
+export function actionText({ count, types }) {
+  const noun = count === 1 ? "street" : "streets";
+  if (types.length === 1) return `add sidewalk tags on ${count} ${types[0].type} ${noun}`;
+  return `add sidewalk tags on ${count} ${noun} (${types.map(({ type, count: n }) => `${n} ${type}`).join(", ")})`;
 }
 
 function capitalize(text) {
@@ -92,11 +108,11 @@ function capitalize(text) {
 }
 
 export function generatedComments(description) {
-  const { streets, unnamed, communes, count } = description;
+  const { streets, unnamed, communes } = description;
   const variants = [];
   if (streets.length === 1 && unnamed === 0) variants.push(`${streets[0]} : add sidewalk tags`);
-  if (communes.length) variants.push(`${communes.join(" / ")} : ${actionText(count)}`);
-  variants.push(capitalize(actionText(count)));
+  if (communes.length) variants.push(`${communes.join(" / ")} : ${actionText(description)}`);
+  variants.push(capitalize(actionText(description)));
   return variants;
 }
 
@@ -112,6 +128,6 @@ export function composeComment(description, { remark = "", hashtags = [] } = {})
     const full = [body, ...hashtagSuffix(body, hashtags)].join(" ");
     if (codepoints(full) <= MAX_COMMENT) return full;
   }
-  const base = capitalize(actionText(description.count));
+  const base = capitalize(actionText(description));
   return clipCodepoints([base, ...hashtagSuffix(base, hashtags)].join(" "), MAX_COMMENT);
 }

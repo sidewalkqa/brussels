@@ -6,6 +6,7 @@ import { choiceFromIntent } from "../intent.js";
 import { editLock } from "../lock.js";
 import { lookTimeMs } from "../look.js";
 import { queueRoom } from "../osm.js";
+import { createSteadyView } from "../steady-view.js";
 import { detailView } from "../views/detail.js";
 import { isEditableCandidate } from "../whitelist.js";
 import { installChoice } from "./choice.js";
@@ -17,6 +18,7 @@ const lockSignature = d => [d.visible, d.fitting, d.seenWhole, d.review && d.rev
 export function installSelection(ctx) {
   const { env, queue, reviews, state } = ctx;
   const detailEl = ctx.el.detail;
+  const panel = createSteadyView(detailEl);
   const reader = createWayReader(ctx);
   let selectionRun = 0;
 
@@ -27,7 +29,7 @@ export function installSelection(ctx) {
   function renderDetail() {
     const d = state.detail;
     if (d.kind === "way" && d.editable) state.detail = { ...d, ...ctx.qualityNow(), room: roomFor(d), sending: ctx.isSending(d.way.id) };
-    detailEl.innerHTML = html`${detailView(state.detail, i18n, env.webUrl, env)}`;
+    panel.render(html`${detailView(state.detail, i18n, env.webUrl, env)}`);
     ctx.showSideLines();
     ctx.redrawSelection();
   }

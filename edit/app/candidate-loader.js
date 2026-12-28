@@ -45,7 +45,7 @@ export function installCandidateLoader(ctx, { now = () => Date.now(), fetchText 
     const kept = reason === "zoom" ? store.features.size : 0;
     if (!kept) store.clear();
     ctx.renderNav();
-    ctx.showStatus({ kind: reason, minZoom: env.candidateFloorZoom, ...(kept && { kept }) });
+    ctx.showStatus({ kind: reason, minZoom: env.candidateFloorZoom, ...(kept && { kept: store.shown().length }) });
   }
 
   async function loadFromTiles({ box }) {
@@ -128,12 +128,21 @@ export function installCandidateLoader(ctx, { now = () => Date.now(), fetchText 
     search.cancel();
   }
 
+  function refreshCandidates() {
+    store.redraw();
+    store.syncQueuedState();
+    if (ctx.map && !candidatesBlocked && !inFlight) return showReady();
+    ctx.renderNav();
+  }
+
   function forgetCandidates(ids) {
     if (tiles && store.forget([].concat(ids))) ctx.renderNav();
   }
 
   Object.assign(ctx, {
     liveFeatures: store.features,
+    shownCandidates: store.shown,
+    refreshCandidates,
     syncQueuedState: store.syncQueuedState,
     redrawCandidates: store.redraw,
     currentRequest,

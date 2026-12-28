@@ -179,8 +179,9 @@ _INDEX_ROADS = [
     (100, {"highway": "residential", "name": "Rue Sans"}),
     (8, {"highway": "residential", "name": "Bout court"}),
     (100, {"highway": "residential", "sidewalk": "no"}),
-    (100, {"highway": "tertiary", "name": "Grand axe"}),
+    (100, {"highway": "secondary", "name": "Grand axe", "sidewalk:both": "separate"}),
     (100, {"highway": "residential", "sidewalk:both:surface": "asphalt"}),
+    (100, {"highway": "unclassified", "name": "Rue Industrielle"}),
 ]
 
 
@@ -194,19 +195,20 @@ def indexed(tmp_path, monkeypatch):
 def test_short_streets_are_exported_flagged_but_never_counted(indexed, tmp_path):
     stats, _ = indexed
     gdf = gpd.read_file(tmp_path / "sidewalk_roads.geojson")
-    assert list(gdf["osm_id"]) == [1000, 1001, 1002, 1003, 1004]
-    assert list(gdf["short"]) == [False, True, False, False, False]
-    assert stats["total_road_ways"] == 4
+    assert list(gdf["osm_id"]) == [1000, 1001, 1002, 1003, 1004, 1005]
+    assert list(gdf["short"]) == [False, True, False, False, False, False]
+    assert stats["total_road_ways"] == 5
     assert stats["by_status"]["unknown"] == 3
 
 
-def test_the_edit_index_lists_every_residential_street_without_a_sidewalk_tag(indexed):
+def test_the_edit_index_lists_every_editable_street_without_a_sidewalk_tag(indexed):
     _, index = indexed
-    assert [way[0] for way in index["ways"]] == [1000, 1001, 1004]
+    assert [way[0] for way in index["ways"]] == [1000, 1001, 1004, 1005]
+    assert [way[3] for way in index["ways"]] == ["residential", "residential", "residential", "unclassified"]
     lon, lat = _TO_WGS84.transform(_X0 + 50, _Y0)
-    assert index["ways"][0][1:] == pytest.approx([lon, lat], abs=1e-6)
+    assert index["ways"][0][1:3] == pytest.approx([lon, lat], abs=1e-6)
     lon, lat = _TO_WGS84.transform(_X0 + 4, _Y0 + 50)
-    assert index["ways"][1][1:] == pytest.approx([lon, lat], abs=1e-6)
+    assert index["ways"][1][1:3] == pytest.approx([lon, lat], abs=1e-6)
 
 
 def test_the_edit_index_skips_ways_without_an_id(tmp_path):
@@ -238,10 +240,9 @@ def test_the_edit_index_skips_ways_without_an_id(tmp_path):
 
 def test_the_edit_index_follows_the_editor_whitelist():
     js = (Path(__file__).resolve().parent.parent / "edit" / "whitelist.js").read_text(encoding="utf-8")
-    found = re.search(r'key: "highway", values: Object\.freeze\(\[([^\]]*)\]', js)
+    found = re.search(r"EDITABLE_HIGHWAYS = Object\.freeze\(\[([^\]]*)\]", js)
     assert found
-    values = found.group(1)
-    assert set(re.findall(r'"([^"]+)"', values)) == set(EDIT_CANDIDATE_HIGHWAYS)
+    assert set(re.findall(r'"([^"]+)"', found.group(1))) == set(EDIT_CANDIDATE_HIGHWAYS)
 
 
 def test_missing_osm_id_falls_back_to_zero(tmp_path, monkeypatch):

@@ -1046,6 +1046,25 @@ def three_streets(fake):
     fake.add_way(103, line_at(CENTER, dy=-0.0009), street("Rue C", "Cstraat"))
 
 
+def test_road_types_share_a_changeset_and_the_comment_counts_them(session, fake):
+    three_streets(fake)
+    fake.ways[102]["tags"]["highway"] = "unclassified"
+    s = session()
+    wait_candidates(s.page, 3)
+    s.page.keyboard.press("ArrowRight")
+    for way in (101, 102, 103):
+        wait_selected(s.page, way)
+        s.page.keyboard.press("s")
+    wait(s.page, "() => document.querySelectorAll('.edit-queue li').length === 3")
+    prepare(s.page)
+    send(s.page)
+    assert [c["tags"]["comment"] for c in fake.creates] == [
+        "Woluwe-Saint-Lambert - Sint-Lambrechts-Woluwe : add sidewalk tags on 3 streets (2 residential, 1 unclassified)"
+    ]
+    assert fake.ways[102]["tags"]["sidewalk:both"] == "separate"
+    assert fake.ways[102]["tags"]["highway"] == "unclassified"
+
+
 def test_a_neighbourhood_is_tagged_from_the_keyboard_alone(session, fake):
     three_streets(fake)
     s = session()
@@ -1074,6 +1093,178 @@ def test_a_neighbourhood_is_tagged_from_the_keyboard_alone(session, fake):
     s.page.keyboard.press("Escape")
     wait(s.page, "() => !document.querySelector('[data-edit-action=choose]')")
     assert "1 rue passée" in s.page.inner_text("#edit-nav")
+
+
+def test_a_click_held_over_a_countdown_tick_still_counts(session, fake):
+    three_streets(fake)
+    s = session(
+        settings={"minLookMs": "3000", "lookMsPerMeter": "1000", "lookMode": '"warn"', "lookQuickTolerance": "0"}
+    )
+    wait_candidates(s.page, 3)
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 101)
+    chip = s.page.locator('[data-side="both"][data-value="yes"]')
+    wait(s.page, "() => !!document.querySelector('.edit-look')")
+    box = chip.bounding_box()
+    s.page.mouse.move(box["x"] + 10, box["y"] + 10)
+    s.page.mouse.down()
+    time.sleep(1.3)
+    s.page.mouse.up()
+    wait_selected(s.page, 102)
+    assert queue_ids(s.page) == [101]
+
+
+def test_next_is_offered_when_no_candidate_is_in_view(session, fake):
+    fake.add_way(101, line_at(CENTER), {**street("Rue A", "Astraat"), "highway": "primary"})
+    s = session()
+    wait_candidates(s.page, 0)
+    assert s.page.locator('#edit-nav [data-edit-action="next"]').count() == 1
+    s.page.check('input[name="edit-type"][value="primary"]')
+    s.page.click('#edit-nav [data-edit-action="next"]')
+    wait_selected(s.page, 101)
+
+
+REAL_PACE = {
+    "reviewZoom": "18.7",
+    "minLookMs": "3000",
+    "contextEnabled": "true",
+}
+
+
+def test_clicking_the_chosen_value_again_keeps_the_street_queued(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
+    s = session()
+    wait_candidates(s.page, 1)
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 101)
+    for _ in range(2):
+        s.page.click('[data-side="both"][data-value="yes"]')
+        assert queue_ids(s.page) == [101]
+    s.page.keyboard.press("y")
+    assert queue_ids(s.page) == [101]
+    s.page.click('[data-edit-action="unqueue"]')
+    assert queue_ids(s.page) == []
+
+
+def test_the_value_buttons_do_not_move_when_the_surroundings_are_read(session, fake):
+    three_streets(fake)
+    s = session(zoom=18.75, settings=REAL_PACE)
+    wait_candidates(s.page, 2)
+    hold_api(s.page, "map.json", 1200, times=5)
+    top = "() => Math.round(document.querySelector('[data-value=yes]').getBoundingClientRect().top)"
+    s.page.keyboard.press("ArrowRight")
+    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('Lecture des alentours')")
+    assert "vous pouvez choisir" not in s.page.inner_text("#edit-detail")
+    s.page.wait_for_timeout(500)
+    locked_at = s.page.evaluate(top)
+    wait(s.page, "() => !!document.querySelector('[data-value=yes]:not([disabled])')")
+    assert "vous pouvez choisir" in s.page.inner_text("#edit-detail")
+    assert s.page.evaluate(top) == locked_at
+
+
+def test_skipping_works_while_the_street_is_still_loading(session, fake):
+    three_streets(fake)
+    s = session()
+    wait_candidates(s.page, 3)
+    hold_way_reads(s.page, 101, 1500)
+    s.page.keyboard.press("ArrowRight")
+    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('Lecture du way')")
+    s.page.keyboard.press("p")
+    wait_selected(s.page, 102)
+    assert json.loads(s.page.evaluate("localStorage.getItem('bpn.skipped.dev')")) == [101]
+    time.sleep(1.6)
+    assert selected_way(s.page) == 102
+
+
+def test_the_panel_says_it_is_searching_until_the_search_ends(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
+    s = session()
+    wait_candidates(s.page, 1)
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 101)
+    s.page.evaluate("""() => { window.hints = []; new MutationObserver(() => {
+      const text = document.getElementById('edit-nav').textContent;
+      const shown = document.getElementById('edit-detail').textContent.includes('w101') ? 'w101' : 'closed';
+      if (text.includes('Recherche de rues')) window.hints.push(`search ${shown}`);
+      if (text.includes('ont été parcourus')) window.hints.push(`none ${shown}`);
+    }).observe(document.getElementById('edit-nav'), { childList: true, subtree: true }); }""")
+    hold_api(s.page, "map?bbox", 800, times=2)
+    s.page.keyboard.press("p")
+    wait(s.page, "() => window.hints.includes('none closed')")
+    hints = s.page.evaluate("window.hints")
+    assert hints[0] == "search w101"
+    assert "none w101" not in hints
+
+
+def test_next_finishes_the_street_before_a_nearer_one(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
+    fake.add_way(102, line_at(CENTER, dy=-0.0004), street("Rue B", "Bstraat"))
+    fake.add_way(103, line_at(CENTER, dx=0.0011), street("Rue A", "Astraat"))
+    s = session()
+    wait_candidates(s.page, 3)
+    s.page.keyboard.press("ArrowRight")
+    for way in (101, 103, 102):
+        wait_selected(s.page, way)
+        s.page.keyboard.press("s")
+    wait(s.page, "() => document.querySelectorAll('.edit-queue li').length === 3")
+    assert queue_ids(s.page) == [101, 103, 102]
+
+
+def test_tertiary_roads_appear_once_ticked_and_join_the_same_changeset(session, fake):
+    three_streets(fake)
+    fake.ways[102]["tags"]["highway"] = "tertiary"
+    s = session()
+    wait_candidates(s.page, 2)
+    wait_candidate_ids(s.page, [101, 103])
+    calls = fake.count("map")
+    assert [box.input_value() for box in s.page.locator('input[name="edit-type"]:checked').all()] == [
+        "residential",
+        "unclassified",
+    ]
+    s.page.check('input[name="edit-type"][value="tertiary"]')
+    wait_candidates(s.page, 3)
+    wait_candidate_ids(s.page, [101, 102, 103])
+    assert fake.count("map") == calls
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 101)
+    s.page.keyboard.press("s")
+    wait_selected(s.page, 102)
+    assert "tertiary" in s.page.inner_text("#edit-detail .edit-way")
+    s.page.keyboard.press("y")
+    wait_selected(s.page, 103)
+    s.page.uncheck('input[name="edit-type"][value="tertiary"]')
+    wait_candidate_ids(s.page, [101, 102, 103])
+    assert queue_ids(s.page) == [101, 102]
+    prepare(s.page)
+    send(s.page)
+    assert len(fake.uploads) == 1
+    assert fake.creates[0]["tags"]["comment"].endswith("2 streets (1 residential, 1 tertiary)")
+    s.page.check('input[name="edit-type"][value="tertiary"]')
+    s.page.reload()
+    wait(s.page, "() => window.BPNEdit && BPNEdit.isActive()")
+    assert s.page.is_checked('input[name="edit-type"][value="tertiary"]')
+
+
+def test_a_queued_zone_is_removed_as_a_whole_after_a_confirmation(session, fake):
+    three_streets(fake)
+    fake.add_way(201, line_at(FAR_SOUTH), street("Rue Sud", "Zuidstraat"))
+    s = session(queue=[intent_for(fake, w) for w in (101, 201, 102)])
+    zone = "[data-queue-zone='{}']"
+    wait(s.page, "() => document.querySelectorAll('[data-queue-zone]').length === 2")
+    assert s.page.locator(zone.format(1) + " li").count() == 2
+    assert s.page.locator(zone.format(2) + " li").count() == 1
+    s.page.click(zone.format(1) + ' [data-edit-action="ask-drop-zone"]')
+    assert queue_ids(s.page) == [101, 201, 102]
+    assert s.page.evaluate("document.activeElement.dataset.editAction") == "keep-zone"
+    s.page.click('[data-edit-action="keep-zone"]')
+    assert s.page.evaluate("document.activeElement.dataset.wayId") == "101"
+    s.page.click(zone.format(1) + ' [data-edit-action="ask-drop-zone"]')
+    s.page.click('[data-edit-action="drop-zone"]')
+    assert queue_ids(s.page) == [201]
+    assert s.page.locator("[data-queue-zone]").count() == 0
+    prepare(s.page)
+    send(s.page)
+    assert [u["ways"] for u in fake.uploads] == [[201]]
 
 
 def test_tab_and_typing_never_trigger_an_edit(session, fake):
@@ -1770,7 +1961,10 @@ def test_edit_here_in_the_popup_opens_the_editor_on_that_way(session, fake):
     s = session(editing=False)
     wait(s.page, "async () => (await import('/map/store.js')).store.mapReady")
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'residential' })") is True
-    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'tertiary' })") is False
+    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'unclassified' })") is True
+    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'tertiary' })") is True
+    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'primary' })") is True
+    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'service' })") is False
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'partial', highway: 'residential' })") is False
     html = s.page.evaluate("""() => BPNMap.clickPopups.find(c => c.ids.includes('sidewalk-roads'))
       .format({ osm_id: 102, sw: 'unknown', highway: 'residential', name: 'rue b', length_m: 70 })""")
