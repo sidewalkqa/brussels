@@ -25,6 +25,8 @@ test("shortcuts stay silent while typing, with modifiers or on key repeat", asyn
   assert.equal(shortcutFor(key("ArrowRight", { target: { tagName: "INPUT" } })), null);
   for (const modifier of ["ctrlKey", "metaKey", "altKey", "repeat"]) assert.equal(shortcutFor(key("s", { [modifier]: true })), null, modifier);
   assert.deepEqual(shortcutFor(key("s", { target: { tagName: "BUTTON" } })), { type: "value", value: "separate" });
+  assert.deepEqual(shortcutFor(key("ArrowRight", { target: { tagName: "INPUT", type: "checkbox" } })), { type: "next" });
+  assert.equal(shortcutFor(key("s", { target: { tagName: "INPUT", type: "text" } })), null);
   assert.equal(shortcutFor(undefined), null);
 });
 
@@ -269,4 +271,31 @@ test("below the candidate zoom the status says the loaded candidates stay", asyn
   const fr = i18nFor("fr");
   assert.match(statusView({ kind: "zoom", minZoom: 17, kept: 4 }, fr), /les 4 candidats déjà chargés restent affichés/);
   assert.match(statusView({ kind: "zoom", minZoom: 17, kept: 0 }, fr), /^Zoomez au niveau 17 pour charger les candidats/);
+});
+
+test("the chosen road types are remembered and never empty", async () => {
+  const { createRoadTypes, roadTypesKey } = await load("road-types.js");
+  const storage = memoryStorage();
+  const types = createRoadTypes({ storage, env: "dev" });
+  const accepted = () => ["residential", "unclassified", "tertiary", "tertiary_link", "secondary"].filter(types.accepts);
+  assert.deepEqual(accepted(), ["residential", "unclassified"]);
+  assert.equal(types.choose("local", false), false);
+  assert.equal(types.choose("unknown", true), true);
+  assert.deepEqual(types.list(), ["local"]);
+  types.choose("tertiary", true);
+  types.choose("local", false);
+  assert.deepEqual(accepted(), ["tertiary", "tertiary_link"]);
+  assert.deepEqual(createRoadTypes({ storage, env: "dev" }).list(), ["tertiary"]);
+  assert.deepEqual(createRoadTypes({ storage, env: "prod" }).list(), ["local"]);
+  for (const broken of ["{", "null", '"local"', '["gone"]', "[]"]) {
+    assert.deepEqual(createRoadTypes({ storage: memoryStorage({ [roadTypesKey("dev")]: broken }), env: "dev" }).list(), ["local"], broken);
+  }
+});
+
+test("the last chosen road type cannot be unticked", async () => {
+  const { roadTypesView } = await load("views/road-types.js");
+  const { ROAD_FAMILIES } = await load("whitelist.js");
+  const boxes = chosen => [...String(roadTypesView({ families: ROAD_FAMILIES, chosen }, i18nFor("fr"))).matchAll(/value="(\w+)"([^>]*)>/g)].map(m => [m[1], m[2].trim()]);
+  assert.deepEqual(boxes(["local"]), [["local", "checked disabled"], ["tertiary", ""]]);
+  assert.deepEqual(boxes(["local", "tertiary"]), [["local", "checked"], ["tertiary", "checked"]]);
 });

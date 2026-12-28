@@ -109,11 +109,11 @@ export function parseCandidateIndex(text) {
   if (!value || !Array.isArray(value.ways)) return [];
   const out = [];
   for (const entry of value.ways) {
-    if (!Array.isArray(entry) || entry.length !== 3) continue;
-    const [id, lon, lat] = entry;
+    if (!Array.isArray(entry) || entry.length < 3) continue;
+    const [id, lon, lat, highway = "residential"] = entry;
     if (!Number.isInteger(id) || id <= 0 || !Number.isFinite(lon) || !Number.isFinite(lat)) continue;
     if (lon < -180 || lon > 180 || lat < -90 || lat > 90) continue;
-    out.push({ id, lon, lat });
+    out.push({ id, lon, lat, highway });
   }
   return out;
 }

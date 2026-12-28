@@ -682,6 +682,11 @@
       "bottom": "Panel at the bottom",
       "right": "Panel on the right"
     },
+    "types": {
+      "title": "Road types",
+      "local": "Local streets",
+      "tertiary": "Tertiary roads"
+    },
     "nav": {
       "next": "Next candidate",
       "none": "Every candidate in view has been visited.",

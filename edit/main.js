@@ -12,6 +12,7 @@ import { createPace } from "./pace.js";
 import { statusView } from "./views/status.js";
 import { createQueue } from "./queue.js";
 import { createReviewStore } from "./review.js";
+import { createRoadTypes } from "./road-types.js";
 import { createSkipList } from "./skipped.js";
 import { createHandledList } from "./handled.js";
 import { installAuthPanel } from "./app/auth-panel.js";
@@ -29,6 +30,7 @@ import { installMeterPanel } from "./app/meter-panel.js";
 import { installNavigation } from "./app/navigation.js";
 import { installQuality } from "./app/quality.js";
 import { installReviewProgress } from "./app/review-progress.js";
+import { installRoadTypesPanel } from "./app/road-types-panel.js";
 import { installSelection } from "./app/selection.js";
 import { installUpload } from "./app/upload.js";
 
@@ -75,6 +77,7 @@ const ctx = {
   tab,
   meter,
   queue: createQueue({ storage, env: env.name }),
+  roadTypes: createRoadTypes({ storage, env: env.name }),
   skipped: createSkipList({ storage, env: env.name }),
   handled: createHandledList({ storage, env: env.name }),
   reviews: createReviewStore({ storage, env: env.name, ttlMs: env.reviewTtlMs }),
@@ -140,6 +143,7 @@ installEditMode(ctx);
 installDevDataPanel(ctx);
 installEditHere(ctx);
 installMeterPanel(ctx);
+installRoadTypesPanel({ el: byId("edit-types"), roadTypes: ctx.roadTypes, refreshCandidates: ctx.refreshCandidates });
 
 window.BPNEdit = Object.freeze({
   enter: ctx.enterEdit,

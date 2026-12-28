@@ -243,7 +243,7 @@ test("nothing is sent when there is no token for this environment", async () => 
   assert.equal(calls.length, 0);
 });
 
-test("the whitelist keeps residential and unclassified roads without any sidewalk key", async () => {
+test("the whitelist keeps the editable road types without any sidewalk key", async () => {
   const { isEditableCandidate } = await load("whitelist.js");
   assert.equal(isEditableCandidate({ highway: "residential", name: "Rue A" }), true);
   assert.equal(isEditableCandidate({ highway: "unclassified", name: "Rue B" }), true);
@@ -254,7 +254,9 @@ test("the whitelist keeps residential and unclassified roads without any sidewal
   assert.equal(isEditableCandidate({ highway: "residential", "sidewalk:both": "separate" }), false);
   assert.equal(isEditableCandidate({ highway: "residential", "sidewalk:right:surface": "asphalt" }), false);
   assert.equal(isEditableCandidate({ highway: "residential", sidewalks: "x" }), true);
-  assert.equal(isEditableCandidate({ highway: "tertiary" }), false);
+  assert.equal(isEditableCandidate({ highway: "tertiary" }), true);
+  assert.equal(isEditableCandidate({ highway: "tertiary_link" }), true);
+  assert.equal(isEditableCandidate({ highway: "secondary" }), false);
   assert.equal(isEditableCandidate({ highway: "service" }), false);
   assert.equal(isEditableCandidate(undefined), false);
 });
@@ -267,7 +269,7 @@ test("candidates are built from live map data only when every node is known", as
     { type: "node", id: 3, lat: 50.82, lon: 4.52 },
     { type: "way", id: 10, version: 3, nodes: [1, 2], tags: { highway: "residential", name: "Rue A" } },
     { type: "way", id: 11, version: 1, nodes: [2, 3], tags: { highway: "residential", "sidewalk:both": "no" } },
-    { type: "way", id: 12, version: 1, nodes: [2, 3], tags: { highway: "tertiary" } },
+    { type: "way", id: 12, version: 1, nodes: [2, 3], tags: { highway: "secondary" } },
     { type: "way", id: 13, version: 1, nodes: [2, 99], tags: { highway: "residential" } },
     { type: "way", id: 14, version: 1, nodes: [1, 3], tags: { highway: "residential" }, visible: false },
     { type: "way", id: 15, version: 1, nodes: [1], tags: { highway: "residential" } },
@@ -352,7 +354,7 @@ test("the editor modules are only created after the environment guard and never 
     const src = fs.readFileSync(path.join(dir, name), "utf8");
     assert.doesNotMatch(src, /\bOSM\.\w+/, name);
     assert.doesNotMatch(src, /guardEnvironment|configure\(/, name);
-    assert.match(src, /^export function (?:install|create)\w+\(ctx|^export function addEditLayers/m, name);
+    assert.match(src, /^export function (?:install|create)\w+\((?:ctx|\{)|^export function addEditLayers/m, name);
   }
 });
 

@@ -7,7 +7,7 @@ import { canvasSize, mapCenter } from "../viewport.js";
 const WIDER_SEARCH = [2, 4];
 
 export function installCandidateSearch(ctx, { store, tiles, load }) {
-  const { env, queue, skipped, handled } = ctx;
+  const { env, queue, skipped, handled, roadTypes } = ctx;
   let current = null;
 
   function searchStart() {
@@ -32,7 +32,7 @@ export function installCandidateSearch(ctx, { store, tiles, load }) {
     const exclude = new Set([...store.features.keys(), ...skipped.list(), ...queue.list().map(i => i.wayId)]);
     if (wayId !== null) exclude.add(wayId);
     const pool = ways
-      .filter(({ id }) => !handled.has(id))
+      .filter(({ id, highway }) => roadTypes.accepts(highway) && !handled.has(id))
       .map(({ id, lon, lat }) => ({ properties: { osm_id: id }, geometry: { type: "Point", coordinates: [lon, lat] } }));
     const next = nextCandidate(pool, from, exclude);
     if (!next) return false;

@@ -23,11 +23,11 @@ function deferred() {
 const lineAt = ([lon, lat]) => [[lon, lat], [lon + 0.0002, lat]];
 
 function mapData(...streets) {
-  return streets.flatMap(([id, at]) => {
+  return streets.flatMap(([id, at, highway = "residential"]) => {
     const line = lineAt(at);
     return [
       ...line.map(([lon, lat], i) => ({ type: "node", id: id * 10 + i, lon, lat })),
-      { type: "way", id, version: 1, nodes: [id * 10, id * 10 + 1], tags: { highway: "residential" } },
+      { type: "way", id, version: 1, nodes: [id * 10, id * 10 + 1], tags: { highway } },
     ];
   });
 }
@@ -74,8 +74,8 @@ function fakeMap() {
 
 async function loader(t, { env: name = "dev", texts = {} } = {}) {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.parse("2026-12-26T04:00:00Z") });
-  const [{ resolveEnv }, { createQueue }, { createSkipList }, { createHandledList }, { installCandidateLoader }] = await Promise.all(
-    ["env.js", "queue.js", "skipped.js", "handled.js", "app/candidate-loader.js"].map(load));
+  const [{ resolveEnv }, { createQueue }, { createRoadTypes }, { createSkipList }, { createHandledList }, { installCandidateLoader }] = await Promise.all(
+    ["env.js", "queue.js", "road-types.js", "skipped.js", "handled.js", "app/candidate-loader.js"].map(load));
   const env = resolveEnv(name, "https://example.test/");
   const storage = memoryStorage();
   const calls = [];
@@ -96,6 +96,7 @@ async function loader(t, { env: name = "dev", texts = {} } = {}) {
       },
     },
     queue: createQueue({ storage, env: name }),
+    roadTypes: createRoadTypes({ storage, env: name }),
     skipped: createSkipList({ storage, env: name }),
     handled: createHandledList({ storage, env: name }),
     state: { detail: { kind: "none" } },
@@ -437,4 +438,31 @@ test("tiles: a search over the index is dropped by an exit, even after coming ba
     await settle();
     assert.deepEqual([s.selected, s.hints], [[], []]);
   }
+});
+
+test("live: the chosen road types filter what is shown without another request", async (t) => {
+  const s = await loader(t);
+  s.ctx.loadCandidates();
+  await s.answer(0, [1, HERE], [2, HERE, "tertiary"]);
+  const visible = () => s.ctx.shownCandidates().map(f => f.properties.osm_id);
+  assert.deepEqual([s.shown(), visible(), s.map.drawn], [[1, 2], [1], [1]]);
+  assert.deepEqual(s.status(), { kind: "ready", count: 1 });
+  s.ctx.roadTypes.choose("tertiary", true);
+  s.ctx.refreshCandidates();
+  assert.deepEqual([visible(), s.map.drawn, s.status().count], [[1, 2], [1, 2], 2]);
+  s.ctx.roadTypes.choose("local", false);
+  s.ctx.refreshCandidates();
+  assert.deepEqual([visible(), s.map.drawn], [[2], [2]]);
+  assert.equal(s.calls.length, 1);
+});
+
+test("tiles: the search over the index follows the chosen road types", async (t) => {
+  const index = () => Promise.resolve(JSON.stringify({ ways: [[5, ...HERE, "tertiary"], [6, ...AWAY, "unclassified"], [7, 4.5, 50.85]] }));
+  const s = await loader(t, { env: "prod", texts: { "edit_candidates.json": index } });
+  s.ctx.searchWider();
+  await settle();
+  s.ctx.roadTypes.choose("tertiary", true);
+  s.ctx.searchWider();
+  await settle();
+  assert.deepEqual(s.selected, [6, 5]);
 });

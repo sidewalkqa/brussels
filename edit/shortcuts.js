@@ -3,7 +3,7 @@ const VALUE_KEYS = Object.freeze({ s: "separate", y: "yes", n: "no" });
 export function isTypingTarget(target) {
   if (!target || !target.tagName) return false;
   const tag = target.tagName.toUpperCase();
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable === true;
+  return (tag === "INPUT" && target.type !== "checkbox") || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable === true;
 }
 
 export function shortcutFor(event) {

@@ -1109,6 +1109,38 @@ def test_next_finishes_the_street_before_a_nearer_one(session, fake):
     assert queue_ids(s.page) == [101, 103, 102]
 
 
+def test_tertiary_roads_appear_once_ticked_and_join_the_same_changeset(session, fake):
+    three_streets(fake)
+    fake.ways[102]["tags"]["highway"] = "tertiary"
+    s = session()
+    wait_candidates(s.page, 2)
+    wait_candidate_ids(s.page, [101, 103])
+    calls = fake.count("map")
+    assert s.page.is_disabled('input[name="edit-type"][value="local"]')
+    s.page.check('input[name="edit-type"][value="tertiary"]')
+    wait_candidates(s.page, 3)
+    wait_candidate_ids(s.page, [101, 102, 103])
+    assert fake.count("map") == calls
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 101)
+    s.page.keyboard.press("s")
+    wait_selected(s.page, 102)
+    assert "tertiary" in s.page.inner_text("#edit-detail .edit-way")
+    s.page.keyboard.press("y")
+    wait_selected(s.page, 103)
+    s.page.uncheck('input[name="edit-type"][value="tertiary"]')
+    wait_candidate_ids(s.page, [101, 102, 103])
+    assert queue_ids(s.page) == [101, 102]
+    prepare(s.page)
+    send(s.page)
+    assert len(fake.uploads) == 1
+    assert fake.creates[0]["tags"]["comment"].endswith("2 streets (1 residential, 1 tertiary)")
+    s.page.check('input[name="edit-type"][value="tertiary"]')
+    s.page.reload()
+    wait(s.page, "() => window.BPNEdit && BPNEdit.isActive()")
+    assert s.page.is_checked('input[name="edit-type"][value="tertiary"]')
+
+
 def test_a_queued_zone_is_removed_as_a_whole_after_a_confirmation(session, fake):
     three_streets(fake)
     fake.add_way(201, line_at(FAR_SOUTH), street("Rue Sud", "Zuidstraat"))
@@ -1826,7 +1858,8 @@ def test_edit_here_in_the_popup_opens_the_editor_on_that_way(session, fake):
     wait(s.page, "async () => (await import('/map/store.js')).store.mapReady")
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'residential' })") is True
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'unclassified' })") is True
-    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'tertiary' })") is False
+    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'tertiary' })") is True
+    assert s.page.evaluate("BPNEdit.canEdit({ sw: 'unknown', highway: 'secondary' })") is False
     assert s.page.evaluate("BPNEdit.canEdit({ sw: 'partial', highway: 'residential' })") is False
     html = s.page.evaluate("""() => BPNMap.clickPopups.find(c => c.ids.includes('sidewalk-roads'))
       .format({ osm_id: 102, sw: 'unknown', highway: 'residential', name: 'rue b', length_m: 70 })""")

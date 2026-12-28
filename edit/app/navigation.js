@@ -13,7 +13,7 @@ export function installNavigation(ctx) {
 
   function renderNav() {
     navEl.innerHTML = html`${navView({
-      candidates: ctx.liveFeatures.size,
+      candidates: ctx.shownCandidates().length,
       skipped: skipped.size(),
       selected: ctx.state.detail.kind === "way",
       hint: navHint,
@@ -31,7 +31,7 @@ export function installNavigation(ctx) {
     const d = ctx.state.detail;
     const current = d.kind === "way" ? d.way.id : null;
     const from = current && d.bbox ? bboxCenter(d.bbox) : mapCenter(map);
-    const pool = [...ctx.liveFeatures.values()];
+    const pool = ctx.shownCandidates();
     const base = new Set([...skipped.list(), ...queue.list().map(i => i.wayId)]);
     if (current) base.add(current);
     const street = { name: d.kind === "way" ? d.way.tags.name : "", maxM: env.sameStreetMaxM };
