@@ -13,7 +13,7 @@ export function installNavigation(ctx) {
 
   function renderNav() {
     navEl.innerHTML = html`${navView({
-      candidates: ctx.shownCandidates().length,
+      searchable: ctx.shownCandidates().length > 0 || !ctx.candidatesBlocked(),
       skipped: skipped.size(),
       selected: ctx.state.detail.kind === "way",
       hint: navHint,

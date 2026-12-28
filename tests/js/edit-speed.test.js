@@ -227,12 +227,12 @@ test("the form shows the keys and offers to skip or move on", async () => {
   assert.match(out, /data-edit-action="next">Suivant <kbd>→<\/kbd>/);
   assert.match(out, /<kbd>d<\/kbd>/);
   assert.match(out, /Touches : s, y, n/);
-  const nav = String(navView({ candidates: 4, skipped: 2, selected: false, hint: "" }, i18nFor("fr")));
+  const nav = String(navView({ searchable: true, skipped: 2, selected: false, hint: "" }, i18nFor("fr")));
   assert.match(nav, /Candidat suivant/);
   assert.match(nav, /2 rues passées/);
   assert.match(nav, /data-edit-action="reset-skipped"/);
-  assert.doesNotMatch(String(navView({ candidates: 4, skipped: 0, selected: true, hint: "" }, i18nFor("fr"))), /Candidat suivant|rue passée/);
-  assert.doesNotMatch(String(navView({ candidates: 0, skipped: 0, selected: false, hint: "" }, i18nFor("fr"))), /Candidat suivant/);
+  assert.doesNotMatch(String(navView({ searchable: true, skipped: 0, selected: true, hint: "" }, i18nFor("fr"))), /Candidat suivant|rue passée/);
+  assert.doesNotMatch(String(navView({ searchable: false, skipped: 0, selected: false, hint: "" }, i18nFor("fr"))), /Candidat suivant/);
 });
 
 test("the new controls speak every published language", async () => {
@@ -246,8 +246,8 @@ test("the new controls speak every published language", async () => {
       detailView({ kind: "way", editable: true, fitting: true, way: { id: 5, version: 1, tags: {} }, choice: { mode: "both", both: "", left: "", right: "" } }, i18n, "https://x", { autoQueue: true }),
       detailView({ kind: "way", editable: true, seenWhole: false, way: { id: 5, version: 1, tags: {} }, choice: { mode: "sides", both: "", left: "", right: "" } }, i18n, "https://x", { autoQueue: true }),
       detailView({ kind: "way", editable: true, visible: true, room: { zones: 3, after: 4, max: 3, fits: false }, way: { id: 5, version: 1, tags: {} }, choice: { mode: "both", both: "", left: "", right: "" } }, i18n, "https://x", { autoQueue: true }),
-      navView({ candidates: 2, skipped: 1, selected: false, hint: i18n.t("edit.nav.none") }, i18n),
-      navView({ candidates: 2, skipped: 3, selected: false, hint: "" }, i18n),
+      navView({ searchable: true, skipped: 1, selected: false, hint: i18n.t("edit.nav.none") }, i18n),
+      navView({ searchable: true, skipped: 3, selected: false, hint: "" }, i18n),
     ].map(String);
     for (const text of outs) assert.doesNotMatch(text, /\bedit\.[a-z]+\.[A-Za-z_]+/, lang);
     assert.deepEqual(warnings, []);

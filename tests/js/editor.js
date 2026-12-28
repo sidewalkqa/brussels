@@ -43,6 +43,7 @@ const press = async (el, dataset) => {
   Object.assign(button.dataset, dataset);
   el.appendChild(button);
   button.dispatchEvent(new el.ownerDocument.defaultView.Event("click", { bubbles: true, cancelable: true }));
+  button.remove();
   await settle();
 };
 
@@ -114,4 +115,4 @@ async function editor({ osm = {}, context = false, loggedIn = true, allowed = tr
   return { ctx, add, calls, called, live, detail: ctx.el.detail, queueEl: ctx.el.queue };
 }
 
-module.exports = { LEAVING, editor, nodeElements, press, settle, wayElement };
+module.exports = { LEAVING, completeDom, editor, nodeElements, press, settle, wayElement };

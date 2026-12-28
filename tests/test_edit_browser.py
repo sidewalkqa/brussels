@@ -1095,6 +1095,35 @@ def test_a_neighbourhood_is_tagged_from_the_keyboard_alone(session, fake):
     assert "1 rue passée" in s.page.inner_text("#edit-nav")
 
 
+def test_a_click_held_over_a_countdown_tick_still_counts(session, fake):
+    three_streets(fake)
+    s = session(
+        settings={"minLookMs": "3000", "lookMsPerMeter": "1000", "lookMode": '"warn"', "lookQuickTolerance": "0"}
+    )
+    wait_candidates(s.page, 3)
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 101)
+    chip = s.page.locator('[data-side="both"][data-value="yes"]')
+    wait(s.page, "() => !!document.querySelector('.edit-look')")
+    box = chip.bounding_box()
+    s.page.mouse.move(box["x"] + 10, box["y"] + 10)
+    s.page.mouse.down()
+    time.sleep(1.3)
+    s.page.mouse.up()
+    wait_selected(s.page, 102)
+    assert queue_ids(s.page) == [101]
+
+
+def test_next_is_offered_when_no_candidate_is_in_view(session, fake):
+    fake.add_way(101, line_at(CENTER), {**street("Rue A", "Astraat"), "highway": "primary"})
+    s = session()
+    wait_candidates(s.page, 0)
+    assert s.page.locator('#edit-nav [data-edit-action="next"]').count() == 1
+    s.page.check('input[name="edit-type"][value="primary"]')
+    s.page.click('#edit-nav [data-edit-action="next"]')
+    wait_selected(s.page, 101)
+
+
 def test_next_finishes_the_street_before_a_nearer_one(session, fake):
     fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
     fake.add_way(102, line_at(CENTER, dy=-0.0004), street("Rue B", "Bstraat"))
