@@ -1,4 +1,5 @@
 import { i18n } from "../../shared/i18n.js";
+import { closePopups, setHeaderOpen, stopNavigation } from "../../map/api.js";
 import { store } from "../../map/store.js";
 import { installDock } from "./dock.js";
 import { installEditMap } from "./edit-map.js";
@@ -22,10 +23,9 @@ export function installEditMode(ctx) {
 
   function quietMap() {
     headerWasOpen = document.getElementById("header").classList.contains("open");
-    if (!window.BPNMap) return;
-    window.BPNMap.stopNavigation();
-    window.BPNMap.closePopups();
-    window.BPNMap.setHeaderOpen(false);
+    stopNavigation();
+    closePopups();
+    setHeaderOpen(false);
   }
 
   function enterEdit() {
@@ -55,7 +55,7 @@ export function installEditMode(ctx) {
     ctx.setEditLayersVisible(false);
     ctx.restoreEditMap();
     showEditPanels(false);
-    if (headerWasOpen) window.BPNMap?.setHeaderOpen(true);
+    if (headerWasOpen) setHeaderOpen(true);
     enterButton.focus();
   }
 

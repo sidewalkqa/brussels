@@ -26,7 +26,7 @@ def test_every_import_is_a_local_module_that_exists():
 
 def test_every_module_is_reachable_from_the_entry_point():
     modules = _modules()
-    seen, todo = set(), ["main.js"]
+    seen, todo = set(), ["main.js", "api.js"]
     while todo:
         name = todo.pop()
         if name in seen:

@@ -1,3 +1,4 @@
+import { setHeaderOpen, setLegendOpen } from "../../map/api.js";
 import { DEFAULT_DOCK, DOCK_KEY, DOCK_POSITIONS, readDockPosition } from "../viewport.js";
 
 export function installDock(ctx) {
@@ -9,8 +10,8 @@ export function installDock(ctx) {
   }
 
   function foldSidePanel(position) {
-    if (position === "left") window.BPNMap?.setHeaderOpen(false);
-    if (position === "right" || narrowScreen()) window.BPNMap?.setLegendOpen(false);
+    if (position === "left") setHeaderOpen(false);
+    if (position === "right" || narrowScreen()) setLegendOpen(false);
   }
 
   function afterLayoutChange() {

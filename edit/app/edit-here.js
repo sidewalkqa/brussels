@@ -1,3 +1,4 @@
+import { closePopups } from "../../map/api.js";
 import { store } from "../../map/store.js";
 import { bboxOf } from "../geo.js";
 import { linesOf, matchCandidate } from "../match.js";
@@ -24,7 +25,7 @@ export function installEditHere(ctx) {
   async function editWay(id) {
     if (!env.editEnabled) return;
     ctx.enterEdit();
-    if (window.BPNMap) window.BPNMap.closePopups();
+    closePopups();
     await ctx.mapReady;
     if (env.candidates === "pmtiles" || ctx.devDataActive()) return ctx.selectWay(id);
     const lines = tileLines(id);
@@ -47,5 +48,5 @@ export function installEditHere(ctx) {
     editWay(id);
   });
 
-  Object.assign(ctx, { canEdit: p => Boolean(env.editEnabled && p && p.sw === "unknown" && matchesWhitelist({ highway: p.highway })) });
+  store.canEdit = p => Boolean(env.editEnabled && p && p.sw === "unknown" && matchesWhitelist({ highway: p.highway }));
 }

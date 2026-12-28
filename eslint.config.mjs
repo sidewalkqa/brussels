@@ -22,7 +22,7 @@ const UNSAFE_HTML = [
 ];
 
 const restrictedImports = (...patterns) => ({ "no-restricted-imports": ["error", { patterns }] });
-const EDIT_LINKS = { regex: "/pages/|/map/(?!store\\.js$)", message: "From another folder, edit/ only imports shared/ and map/store.js." };
+const EDIT_LINKS = { regex: "/pages/|/map/(?!(?:api|store)\\.js$)", message: "From another folder, edit/ only imports shared/, map/api.js and map/store.js." };
 
 export default [
   { ignores: ["_site/**", "node_modules/**", "coverage/**", "vendor/**"] },
@@ -50,6 +50,13 @@ export default [
       "eqeqeq": ["error", "smart"],
       "no-var": "error",
       "prefer-const": "error",
+    },
+  },
+  {
+    files: MODULES,
+    ignores: ["map/main.js", "edit/main.js"],
+    rules: {
+      "no-restricted-properties": ["error", ...["BPNMap", "BPNEdit"].map(property => ({ property, message: "Only for the tests and the console: import map/api.js or map/store.js." }))],
     },
   },
   {
