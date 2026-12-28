@@ -34,10 +34,11 @@ export function installNavigation(ctx) {
     const pool = [...ctx.liveFeatures.values()];
     const base = new Set([...skipped.list(), ...queue.list().map(i => i.wayId)]);
     if (current) base.add(current);
-    let next = nextCandidate(pool, from, new Set([...base, ...visited]));
+    const street = { name: d.kind === "way" ? d.way.tags.name : "", maxM: env.sameStreetMaxM };
+    let next = nextCandidate(pool, from, new Set([...base, ...visited]), street);
     if (!next && visited.size) {
       visited.clear();
-      next = nextCandidate(pool, from, base);
+      next = nextCandidate(pool, from, base, street);
     }
     if (!next) {
       const searching = widen && ctx.searchWider(onNone ? { onNone } : {});

@@ -633,7 +633,7 @@ test("the P2 panel speaks every published language without a missing key", async
       detailView({ kind: "way", editable: true, seenWhole: false, lengthM: 300, queued: intent, choice: { mode: "sides", both: "", left: "no", right: "yes" }, way: { id: 5, version: 1, tags: {} } }, i18n, "https://x", { autoQueue: false }),
       detailView({ kind: "way", editable: true, visible: true, room: { zones: 3, after: 4, max: 3, fits: false }, lengthM: 30, queued: null, choice: { mode: "both", both: "", left: "", right: "" }, way: { id: 5, version: 1, tags: {} } }, i18n, "https://x", { autoQueue: true }),
       queueView({ items: [], form, plan: null, result: null, busy: false, loggedIn: false }, i18n, "https://x", { sourcePresets: ["survey"] }),
-      queueView({ items: [intent], zones: 3, maxZones: 3, form, plan: null, busy: false, loggedIn: true,
+      queueView({ items: [intent], zones: [[intent], [intent]], maxZones: 2, droppingZone: intent.wayId, form, plan: null, busy: false, loggedIn: true,
         tooLong: [{ key: "source", length: 300, max: 255 }, { key: "hashtags", length: 260, max: 255 }, { key: "comment", length: 256, max: 255 }],
         result: { done: [], failed: { message: "m" }, conflictWayIds: [5, 6], closed: [] } }, i18n, "https://x", { sourcePresets: ["survey"] }),
       queueView({ items: [intent], form, busy: true, loggedIn: true,

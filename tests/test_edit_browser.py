@@ -1095,6 +1095,42 @@ def test_a_neighbourhood_is_tagged_from_the_keyboard_alone(session, fake):
     assert "1 rue passée" in s.page.inner_text("#edit-nav")
 
 
+def test_next_finishes_the_street_before_a_nearer_one(session, fake):
+    fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
+    fake.add_way(102, line_at(CENTER, dy=-0.0004), street("Rue B", "Bstraat"))
+    fake.add_way(103, line_at(CENTER, dx=0.0011), street("Rue A", "Astraat"))
+    s = session()
+    wait_candidates(s.page, 3)
+    s.page.keyboard.press("ArrowRight")
+    for way in (101, 103, 102):
+        wait_selected(s.page, way)
+        s.page.keyboard.press("s")
+    wait(s.page, "() => document.querySelectorAll('.edit-queue li').length === 3")
+    assert queue_ids(s.page) == [101, 103, 102]
+
+
+def test_a_queued_zone_is_removed_as_a_whole_after_a_confirmation(session, fake):
+    three_streets(fake)
+    fake.add_way(201, line_at(FAR_SOUTH), street("Rue Sud", "Zuidstraat"))
+    s = session(queue=[intent_for(fake, w) for w in (101, 201, 102)])
+    zone = "[data-queue-zone='{}']"
+    wait(s.page, "() => document.querySelectorAll('[data-queue-zone]').length === 2")
+    assert s.page.locator(zone.format(1) + " li").count() == 2
+    assert s.page.locator(zone.format(2) + " li").count() == 1
+    s.page.click(zone.format(1) + ' [data-edit-action="ask-drop-zone"]')
+    assert queue_ids(s.page) == [101, 201, 102]
+    assert s.page.evaluate("document.activeElement.dataset.editAction") == "keep-zone"
+    s.page.click('[data-edit-action="keep-zone"]')
+    assert s.page.evaluate("document.activeElement.dataset.wayId") == "101"
+    s.page.click(zone.format(1) + ' [data-edit-action="ask-drop-zone"]')
+    s.page.click('[data-edit-action="drop-zone"]')
+    assert queue_ids(s.page) == [201]
+    assert s.page.locator("[data-queue-zone]").count() == 0
+    prepare(s.page)
+    send(s.page)
+    assert [u["ways"] for u in fake.uploads] == [[201]]
+
+
 def test_tab_and_typing_never_trigger_an_edit(session, fake):
     three_streets(fake)
     s = session(queue=[])

@@ -86,15 +86,16 @@ export function groupEntries(entries, { maxWaysPerChangeset, maxChangesetSpanM }
   return groups;
 }
 
-export function zonesFor(intents, settings) {
-  return groupEntries(intents.filter(i => i && Array.isArray(i.bbox)).map(intent => ({ intent })), settings).length;
+export function queueZones(intents, settings) {
+  const placed = intents.filter(i => i && Array.isArray(i.bbox)).map(intent => ({ intent }));
+  return groupEntries(placed, settings).map(({ entries }) => entries.map(({ intent }) => intent));
 }
 
 export function queueRoom(intents, candidate, settings) {
   const max = settings.maxChangesetsPerUpload;
   const others = intents.filter(i => i.wayId !== candidate.wayId);
-  const before = zonesFor(others, settings);
-  const after = zonesFor([...others, candidate], settings);
+  const before = queueZones(others, settings).length;
+  const after = queueZones([...others, candidate], settings).length;
   return { zones: before, after, max, fits: after <= max };
 }
 

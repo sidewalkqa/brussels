@@ -93,9 +93,47 @@ function uploadFormView(state, i18n, settings) {
 
 function zonesView(state, i18n) {
   const { t } = i18n;
-  if (!state.items.length || !Number.isFinite(state.zones) || !Number.isFinite(state.maxZones)) return "";
-  const full = state.zones >= state.maxZones;
-  return html`<p class="${full ? "edit-warn" : "edit-help"}" data-queue-zones>${t("edit.queue.zones", { count: state.zones, max: state.maxZones })}${full ? html` ${t("edit.queue.full")}` : ""}</p>`;
+  if (!state.zones?.length) return "";
+  const full = state.zones.length >= state.maxZones;
+  return html`<p class="${full ? "edit-warn" : "edit-help"}" data-queue-zones>${t("edit.queue.zones", { count: state.zones.length, max: state.maxZones })}${full ? html` ${t("edit.queue.full")}` : ""}</p>`;
+}
+
+function itemsView(items, isSending, t) {
+  return html`
+    <ul class="edit-queue">
+      ${items.map(i => html`<li>
+        <span><button type="button" class="edit-open" data-edit-action="open-queued" data-way-id="${i.wayId}" title="${t("edit.queue.open")}">${wayLabel(i)}</button><br><span class="edit-help">${tagSummary(i.set)}</span></span>
+        ${isSending(i.wayId)
+          ? html`<span class="edit-help" data-edit-sending="${i.wayId}">${t("edit.queue.sending")}</span>`
+          : html`<button type="button" class="edit-link" data-edit-action="dequeue" data-way-id="${i.wayId}">${t("edit.queue.remove")}</button>`}
+      </li>`)}
+    </ul>
+  `;
+}
+
+function zoneActionsView(zone, { isSending, droppingZone }, t) {
+  const [{ wayId }] = zone;
+  if (zone.some(i => isSending(i.wayId))) return "";
+  if (droppingZone !== wayId) return html`<button type="button" class="edit-link" data-edit-action="ask-drop-zone" data-way-id="${wayId}">${t("edit.queue.dropZone")}</button>`;
+  return html`<span class="edit-zone-confirm">
+    <button type="button" class="edit-link" data-edit-action="drop-zone" data-way-id="${wayId}">${t("edit.queue.dropZoneConfirm", { count: zone.length })}</button>
+    <button type="button" class="edit-link" data-edit-action="keep-zone">${t("edit.queue.keepZone")}</button>
+  </span>`;
+}
+
+function queuedItemsView(state, t) {
+  const { items, zones = [], isSending } = state;
+  if (zones.length < 2) return itemsView(items, isSending, t);
+  const placed = new Set(zones.flat());
+  const others = items.filter(i => !placed.has(i));
+  return html`
+    ${zones.map((zone, i) => html`
+      <section class="edit-zone" data-queue-zone="${i + 1}">
+        <div class="edit-zone-bar"><h4>${t("edit.queue.zone", { n: i + 1, size: zone.length })}</h4>${zoneActionsView(zone, state, t)}</div>
+        ${itemsView(zone, isSending, t)}
+      </section>`)}
+    ${others.length > 0 && itemsView(others, isSending, t)}
+  `;
 }
 
 export function queueView(state, i18n, webUrl, settings) {
@@ -108,14 +146,7 @@ export function queueView(state, i18n, webUrl, settings) {
     ${items.length === 0 && html`<p class="edit-help">${t("edit.queue.empty")}</p>`}
     ${state.notSaved && html`<p class="edit-warn" data-edit-queue="unsaved">${t("edit.queue.notSaved")}</p>`}
     ${items.length > 0 && html`
-      <ul class="edit-queue">
-        ${items.map(i => html`<li>
-          <span><button type="button" class="edit-open" data-edit-action="open-queued" data-way-id="${i.wayId}" title="${t("edit.queue.open")}">${wayLabel(i)}</button><br><span class="edit-help">${tagSummary(i.set)}</span></span>
-          ${isSending(i.wayId)
-            ? html`<span class="edit-help" data-edit-sending="${i.wayId}">${t("edit.queue.sending")}</span>`
-            : html`<button type="button" class="edit-link" data-edit-action="dequeue" data-way-id="${i.wayId}">${t("edit.queue.remove")}</button>`}
-        </li>`)}
-      </ul>
+      ${queuedItemsView({ ...state, isSending }, t)}
       ${items.some(i => !isSending(i.wayId)) && html`<button type="button" class="edit-link" data-edit-action="undo">${t("edit.queue.undo")}</button>`}
       ${uploadFormView(state, i18n, settings)}
     `}

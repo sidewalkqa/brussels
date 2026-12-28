@@ -2,12 +2,14 @@ import { html } from "../../shared/html.js";
 import { i18n } from "../../shared/i18n.js";
 import { MAX_TAG_LENGTH } from "../changeset.js";
 import { choiceFromIntent } from "../intent.js";
-import { zonesFor } from "../osm.js";
+import { queueZones } from "../osm.js";
 import { queueView } from "../views/queue.js";
 
 export function installQueuePanel(ctx, { form, onPlan, onSend }) {
   const { env, queue, state } = ctx;
   const { auth: authEl, pending: pendingEl, queue: queueEl } = ctx.el;
+
+  let droppingZone = null;
 
   function renderPending() {
     const count = queue.size();
@@ -20,7 +22,8 @@ export function installQueuePanel(ctx, { form, onPlan, onSend }) {
     renderPending();
     queueEl.innerHTML = html`${queueView({
       items,
-      zones: zonesFor(items, env),
+      zones: queueZones(items, env),
+      droppingZone,
       maxZones: env.maxChangesetsPerUpload,
       tooLong: form.issues(),
       form: state.form,
@@ -47,6 +50,7 @@ export function installQueuePanel(ctx, { form, onPlan, onSend }) {
 
   function changeQueue(change) {
     change();
+    droppingZone = null;
     state.plan = null;
     if (state.detail.kind === "way") {
       const queued = queue.get(state.detail.way.id);
@@ -59,6 +63,24 @@ export function installQueuePanel(ctx, { form, onPlan, onSend }) {
 
   function dequeue(wayId) {
     if (!ctx.isSending(wayId)) changeQueue(() => queue.remove(wayId));
+  }
+
+  function askDropZone(wayId) {
+    droppingZone = wayId;
+    renderQueue();
+    queueEl.querySelector('[data-edit-action="keep-zone"]')?.focus();
+  }
+
+  function keepZone() {
+    const wayId = droppingZone;
+    droppingZone = null;
+    renderQueue();
+    queueEl.querySelector(`[data-edit-action="ask-drop-zone"][data-way-id="${wayId}"]`)?.focus();
+  }
+
+  function dropZone(wayId) {
+    const zone = queueZones(queue.list(), env).find(items => items.some(i => i.wayId === wayId)) || [];
+    if (!zone.some(i => ctx.isSending(i.wayId))) changeQueue(() => queue.remove(zone.map(i => i.wayId)));
   }
 
   function openQueued(wayId) {
@@ -74,6 +96,9 @@ export function installQueuePanel(ctx, { form, onPlan, onSend }) {
   const actions = new Map([
     ["open-queued", ({ wayId }) => openQueued(Number(wayId))],
     ["dequeue", ({ wayId }) => dequeue(Number(wayId))],
+    ["ask-drop-zone", ({ wayId }) => askDropZone(Number(wayId))],
+    ["keep-zone", keepZone],
+    ["drop-zone", ({ wayId }) => dropZone(Number(wayId))],
     ["undo", () => changeQueue(() => queue.undo(ctx.isSending))],
     ["plan", onPlan],
     ["send", onSend],

@@ -61,6 +61,7 @@ export const SETTINGS = Object.freeze({
   longWayWarningM: 200,
   maxNodeShiftM: 10,
   reviewZoom: 18.7,
+  sameStreetMaxM: 300,
   fitMinZoom: 17,
   fitMaxZoom: 19,
   editBasemaps: Object.freeze(["urbis-ortho", "aiv-ortho"]),
