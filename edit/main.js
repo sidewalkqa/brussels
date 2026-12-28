@@ -149,7 +149,7 @@ window.BPNEdit = Object.freeze({
   apiStats: () => (meter ? meter.stats() : null),
   resetApiStats: () => meter && meter.reset(),
   maxConcurrentApi: env.maxConcurrentApi,
-  canEdit: ctx.canEdit,
+  canEdit: store.canEdit,
 });
 
 ctx.refreshAuth();
@@ -158,7 +158,6 @@ ctx.restoreModeOnLoad();
 const map = await ctx.mapReady;
 ctx.map = map;
 
-if (ctx.active) ctx.foldSidePanel(ctx.el.dock.dataset.position);
 addEditLayers(map);
 installMapEvents(ctx, map);
 installContextHover(ctx, map);

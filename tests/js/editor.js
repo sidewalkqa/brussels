@@ -1,7 +1,6 @@
 const { parseHTML } = require("linkedom");
 const { loadEdit: load, memoryStorage } = require("./helpers.js");
 
-const BASEMAPS = [];
 const LEAVING = [];
 
 function completeDom(el) {
@@ -15,15 +14,15 @@ function completeDom(el) {
 function freshDom() {
   const { document } = parseHTML(`<!doctype html><html lang="fr"><body>
     <div id="auth"><button id="login" data-edit-action="login"></button></div>
-    <div id="sending" hidden></div><span id="pending"></span><div id="queue"></div><div id="detail"></div>
+    <div id="sending" hidden></div><span id="pending"></span><div id="queue"></div><div id="detail"></div><div id="basemap-menu"></div>
   </body></html>`);
   globalThis.document = document;
   globalThis.fetch = async () => ({ ok: false });
   globalThis.window = {
     location: { origin: "https://example.test", pathname: "/" },
+    dispatchEvent: () => true,
     addEventListener: (event, fn) => LEAVING.push([event, fn]),
     removeEventListener: (event, fn) => LEAVING.splice(LEAVING.findIndex(([name, known]) => name === event && known === fn) >>> 0, 1),
-    BPNMap: { setBasemap: id => BASEMAPS.push(id) },
   };
   document.querySelectorAll("div").forEach(completeDom);
   return document;
@@ -115,4 +114,4 @@ async function editor({ osm = {}, context = false, loggedIn = true, allowed = tr
   return { ctx, add, calls, called, live, detail: ctx.el.detail, queueEl: ctx.el.queue };
 }
 
-module.exports = { BASEMAPS, LEAVING, editor, nodeElements, press, settle, wayElement };
+module.exports = { LEAVING, editor, nodeElements, press, settle, wayElement };

@@ -1,3 +1,4 @@
+import { currentBasemapId, setBasemap, setBasemapWhitelist, setLegendPolicy } from "../../map/api.js";
 import { DEV_SOURCE } from "../dev-data.js";
 
 const GOVERNED_SOURCES = ["pedestrian", DEV_SOURCE];
@@ -43,24 +44,24 @@ export function installEditMap(ctx) {
   }
 
   function applyEditMap() {
-    if (!ctx.map || !window.BPNMap) return;
-    const current = window.BPNMap.currentBasemap();
+    if (!ctx.map) return;
+    const current = currentBasemapId();
     if (!env.editBasemaps.includes(current)) {
       try { window.sessionStorage.setItem(PREV_BASEMAP_KEY, current); } catch {}
-      window.BPNMap.setBasemap(env.editBasemaps[0]);
+      setBasemap(env.editBasemaps[0]);
     }
-    window.BPNMap.setBasemapWhitelist(env.editBasemaps);
+    setBasemapWhitelist(env.editBasemaps);
     enforceEditLayers();
-    window.BPNMap.setLegendPolicy({ required: env.editRequiredLayers, optional: env.editOptionalLayers });
+    setLegendPolicy({ required: env.editRequiredLayers, optional: env.editOptionalLayers });
   }
 
   function restoreEditMap() {
-    if (!ctx.map || !window.BPNMap) return;
-    window.BPNMap.setBasemapWhitelist(null);
+    if (!ctx.map) return;
+    setBasemapWhitelist(null);
     restoreLayers();
-    window.BPNMap.setLegendPolicy(null);
+    setLegendPolicy(null);
     const previous = takePreviousBasemap();
-    if (previous && previous !== window.BPNMap.currentBasemap()) window.BPNMap.setBasemap(previous);
+    if (previous && previous !== currentBasemapId()) setBasemap(previous);
   }
 
   Object.assign(ctx, { applyEditMap, restoreEditMap, enforceEditLayers });

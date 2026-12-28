@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { BASEMAPS, editor, nodeElements, press, wayElement } = require("./editor.js");
+const { editor, nodeElements, press, wayElement } = require("./editor.js");
 
 test("the detail buttons queue a choice, take it back and switch between one and two sides", async () => {
   const { ctx, called, detail } = await editor();
@@ -42,9 +42,14 @@ test("without automatic queueing the choice waits for the button", async () => {
 
 test("the other detail buttons reach the map, the review and the navigation", async () => {
   const { ctx, called, detail } = await editor();
-  BASEMAPS.length = 0;
+  const { currentBasemapId } = await import("../../map/basemaps.js");
+  const { store } = await import("../../map/store.js");
+  const styles = [];
+  store.map = { getSource: () => ({}), setStyle: style => styles.push(style) };
   for (const editAction of ["basemap", "review-next", "context-retry", "skip", "next", "unknown"]) await press(detail, { editAction });
-  assert.deepEqual(BASEMAPS, ["urbis-ortho"]);
+  store.map = null;
+  assert.equal(currentBasemapId(), "urbis-ortho");
+  assert.equal(styles.length, 1);
   assert.deepEqual([called("goToUnseenPart"), called("loadContext"), called("skipSelected")], [[[]], [[{ render: true }]], [[]]]);
   assert.equal(called("selectNext").length, 1);
   await press(detail, { editAction: "fit" });

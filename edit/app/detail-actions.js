@@ -1,3 +1,5 @@
+import { setBasemap } from "../../map/api.js";
+
 export function installDetailActions(ctx) {
   const { env, state } = ctx;
 
@@ -8,7 +10,7 @@ export function installDetailActions(ctx) {
   }
 
   const actions = new Map([
-    ["basemap", () => window.BPNMap?.setBasemap(env.editBasemaps[0])],
+    ["basemap", () => setBasemap(env.editBasemaps[0])],
     ["fit", fitWay],
     ["plan", () => ctx.onPlan()],
     ["review-next", () => ctx.goToUnseenPart()],

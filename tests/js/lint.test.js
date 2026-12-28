@@ -78,7 +78,7 @@ test("each folder only imports the other folders it is allowed to", options, asy
   const allowed = [
     ["../shared/html.js", "map/main.js"], ["../shared/html.js", "edit/lock.js"], ["../../shared/html.js", "edit/views/detail.js"],
     ["../shared/i18n.js", "pages/stats.js"], ["../map/quality-layers.js", "pages/stats.js"],
-    ["../map/store.js", "edit/main.js"], ["../../map/store.js", "edit/app/choice.js"], ["./translator.js", "shared/i18n.js"],
+    ["../map/store.js", "edit/main.js"], ["../../map/api.js", "edit/app/dock.js"], ["../../map/store.js", "edit/app/choice.js"], ["./translator.js", "shared/i18n.js"],
   ];
   const refused = [
     ["../edit/lock.js", "map/main.js"], ["../pages/charts.js", "map/main.js"], ["../edit/lock.js", "pages/stats.js"],
@@ -87,4 +87,13 @@ test("each folder only imports the other folders it is allowed to", options, asy
   ];
   for (const [target, file] of allowed) assert.deepEqual(await from(target, file), [], `${file} ${target}`);
   for (const [target, file] of refused) assert.deepEqual(await from(target, file), ["no-restricted-imports"], `${file} ${target}`);
+});
+
+test("only the entry points touch the objects kept for the tests", options, async () => {
+  for (const name of ["BPNMap", "BPNEdit"]) {
+    assert.deepEqual(await rules(`window.${name}.x();`, "edit/app/dock.js"), ["no-restricted-properties"]);
+    assert.deepEqual(await rules(`window.${name}.x();`, "map/popup-layers.js"), ["no-restricted-properties"]);
+  }
+  assert.deepEqual(await rules("window.BPNMap = {};", "map/main.js"), []);
+  assert.deepEqual(await rules("window.BPNEdit = {};", "edit/main.js"), []);
 });

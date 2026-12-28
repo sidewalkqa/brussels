@@ -8,7 +8,8 @@ const DICT = { "edit.mode.exitText": "{{count}} changes waiting" };
 function freshDom() {
   const { document } = parseHTML(`<!doctype html><html lang="fr"><body>
     <script type="application/json" id="i18n-dict">${JSON.stringify(DICT)}</script>
-    <div id="header" class="open"></div>
+    <div id="header" class="open"></div><button id="header-toggle"></button>
+    <div id="legend" class="open"></div><button id="legend-toggle"></button>
     <button id="enter"></button><div id="bar" hidden><button id="exit"></button></div>
     <aside id="dock" hidden><button id="toggle"></button>
       <button data-dock="left"></button><button data-dock="right"></button><button data-dock="bottom"></button><button data-dock="top"></button>

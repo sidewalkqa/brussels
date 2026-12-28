@@ -1,5 +1,4 @@
-import { currentBasemapId, loadBasemapPatterns, loadInitialBasemap, setBasemap, setBasemapWhitelist, setupBasemapControl } from "./basemaps.js";
-import { setLegendPolicy } from "./legend.js";
+import { currentBasemapId, loadBasemapPatterns, loadInitialBasemap, setBasemap, setupBasemapControl } from "./basemaps.js";
 import { loadHeaderData } from "./header-data.js";
 import { initMap } from "./map-view.js";
 import { LAMBERT_WMS_PROTOCOL, lambertWmsTile } from "./lambert.js";
@@ -8,7 +7,6 @@ import { clearRoute, stopNavigation, toggleNavMode } from "./navigation.js";
 import {
   collapsePanelsOnSmallScreens, hideRoutePanel, setHeaderOpen, setLegendOpen, showRoutePanel, toggleHeader, toggleLegend,
 } from "./panels.js";
-import { closePopups } from "./interactions.js";
 import { CLICK_LAYERS, HOVER_LAYERS } from "./popup-layers.js";
 
 collapsePanelsOnSmallScreens();
@@ -26,12 +24,8 @@ window.BPNMap = Object.freeze({
   toggleLegend,
   setHeaderOpen,
   toggleHeader,
-  closePopups,
-  stopNavigation,
   setBasemap,
   currentBasemap: currentBasemapId,
-  setBasemapWhitelist,
-  setLegendPolicy,
   hoverPopups: HOVER_LAYERS,
   clickPopups: CLICK_LAYERS,
 });

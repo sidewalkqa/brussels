@@ -1,3 +1,4 @@
+import { currentBasemapId } from "../../map/api.js";
 import { editLock } from "../lock.js";
 
 export function installQuality(ctx) {
@@ -5,13 +6,9 @@ export function installQuality(ctx) {
   let qualityTick = null;
   let lastTick = 0;
 
-  function basemapAllowed() {
-    return Boolean(window.BPNMap) && env.editBasemaps.includes(window.BPNMap.currentBasemap());
-  }
-
   function qualityNow() {
     const status = pace.status();
-    return { basemapOk: basemapAllowed(), tooFast: status.tooFast, paceLeftMs: status.cooldownLeftMs, lookMode: env.lookMode, lookHasty: looks.hasty() };
+    return { basemapOk: env.editBasemaps.includes(currentBasemapId()), tooFast: status.tooFast, paceLeftMs: status.cooldownLeftMs, lookMode: env.lookMode, lookHasty: looks.hasty() };
   }
 
   function tickQuality() {
