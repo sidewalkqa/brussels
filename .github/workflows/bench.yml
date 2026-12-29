@@ -13,29 +13,6 @@ on:
         default: "50"
 
 env:
-  HIGHWAY_TYPES_ROUTING: >-
-    w/highway=footway
-    w/highway=pedestrian
-    w/highway=path
-    w/highway=living_street
-    w/highway=steps
-    w/highway=elevator
-    w/highway=cycleway
-    w/highway=residential
-    w/highway=service
-    w/highway=unclassified
-    w/highway=tertiary
-    w/highway=tertiary_link
-    w/highway=secondary
-    w/highway=secondary_link
-    w/highway=primary
-    w/highway=primary_link
-    w/foot=yes
-    w/foot=designated
-    n/highway=elevator
-    n/highway=crossing
-    n/amenity=elevator
-
   OSM_PBF_URL: https://github.com/PasLoin/Osm-python-analyse_Belgium/releases/download/daily/Brussels-daily.pbf
 
 permissions:
@@ -69,7 +46,7 @@ jobs:
       - name: Extract routing features
         run: |
           osmium tags-filter brussels.osm.pbf \
-            ${{ env.HIGHWAY_TYPES_ROUTING }} \
+            --expressions=scripts/routing_filters.txt \
             -o routing_raw.osm.pbf --overwrite
           osmium cat routing_raw.osm.pbf -o routing_raw.osm --overwrite
 
