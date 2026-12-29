@@ -34,6 +34,7 @@ export const QUALITY_LAYERS = Object.freeze([
       { value: "partial", labelKey: "layer.sidewalk.partial", color: "#f5700b" },
       { value: "unknown", labelKey: "layer.sidewalk.unknown", color: "#b587c7" },
     ],
+    separateOnly: { property: "separate_candidate", labelKey: "layer.sidewalk.separateOnly", hintKey: "layer.sidewalk.separateOnlyHint", color: "#b587c7" },
   },
 ]);
 

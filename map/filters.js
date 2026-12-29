@@ -15,7 +15,3 @@ export function setVisibilityIfLayer(map, layerId, visible) {
   map.setLayoutProperty(layerId, "visibility", visible ? "visible" : "none");
   return true;
 }
-
-export function makeMembershipFilterUpdater(getMap, layerId, property, active, items) {
-  return () => setFilterIfLayer(getMap(), layerId, membershipFilter(property, active, items.length));
-}

@@ -1,10 +1,12 @@
 import { i18n } from "../shared/i18n.js";
+import { separateOnly as mapSeparateOnly } from "../map/api.js";
 import { store } from "../map/store.js";
 import { installWriteGuard, isAllowedUid } from "./access.js";
 import { createApiGuard } from "./api-guard.js";
 import { blockApi, classifyApiCall, createApiMeter, installApiChain } from "./api-meter.js";
 import { limitConcurrency } from "./api-queue.js";
 import { guardEnvironment, ownsSession, tabId } from "./auth.js";
+import { createCandidateFilter } from "./candidate-filter.js";
 import { createClient } from "./client.js";
 import { USER_AGENT, envFromDocument } from "./env.js";
 import { createLookTracker } from "./look.js";
@@ -69,6 +71,8 @@ osm.configure({ apiUrl: env.apiUrl, userAgent: USER_AGENT });
 
 const byId = id => document.getElementById(id);
 const statusEl = byId("edit-status");
+const roadTypes = createRoadTypes({ storage, env: env.name });
+const separateOnly = env.candidates === "pmtiles" ? mapSeparateOnly : null;
 
 const ctx = {
   env,
@@ -77,7 +81,7 @@ const ctx = {
   tab,
   meter,
   queue: createQueue({ storage, env: env.name }),
-  roadTypes: createRoadTypes({ storage, env: env.name }),
+  candidateFilter: createCandidateFilter({ roadTypes, separateOnly }),
   skipped: createSkipList({ storage, env: env.name }),
   handled: createHandledList({ storage, env: env.name }),
   reviews: createReviewStore({ storage, env: env.name, ttlMs: env.reviewTtlMs }),
@@ -143,7 +147,7 @@ installEditMode(ctx);
 installDevDataPanel(ctx);
 installEditHere(ctx);
 installMeterPanel(ctx);
-installRoadTypesPanel({ el: byId("edit-types"), roadTypes: ctx.roadTypes, refreshCandidates: ctx.refreshCandidates });
+installRoadTypesPanel({ el: byId("edit-types"), roadTypes, separateOnly, refreshCandidates: ctx.refreshCandidates });
 
 window.BPNEdit = Object.freeze({
   enter: ctx.enterEdit,

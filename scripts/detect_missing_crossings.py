@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from collections import Counter
 from typing import NamedTuple
 
@@ -210,12 +211,10 @@ def _load_crossing_nodes(highways_path: str) -> gpd.GeoDataFrame:
 def _load_excluded_roads(paths_and_types: list[tuple[str, str]]) -> SpatialIndex:
     geoms: list = []
     for path, highway in paths_and_types:
-        try:
-            gdf = gpd.read_file(path)
-        except Exception as e:
-            print(f"  {path} not available: {e}")
+        if not os.path.exists(path):
+            print(f"  File not found, skipped: {path}")
             continue
-        gdf = of_type(gdf, "LineString").to_crs(LAMBERT)
+        gdf = of_type(gpd.read_file(path), "LineString").to_crs(LAMBERT)
         if "highway" not in gdf.columns:
             continue
         gdf = gdf[tag(gdf, "highway") == highway]

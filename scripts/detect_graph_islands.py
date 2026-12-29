@@ -62,7 +62,7 @@ def _load_platforms(path: str) -> list:
     if not os.path.exists(path):
         print(f"  {path} not found, platform exclusion disabled")
         return []
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         data = json.load(f)
     features = data.get("features", [])
     transformer = Transformer.from_crs("EPSG:4326", "EPSG:31370", always_xy=True)

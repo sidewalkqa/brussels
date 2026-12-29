@@ -74,8 +74,8 @@ function fakeMap() {
 
 async function loader(t, { env: name = "dev", texts = {} } = {}) {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.parse("2026-12-26T04:00:00Z") });
-  const [{ resolveEnv }, { createQueue }, { createRoadTypes }, { createSkipList }, { createHandledList }, { installCandidateLoader }] = await Promise.all(
-    ["env.js", "queue.js", "road-types.js", "skipped.js", "handled.js", "app/candidate-loader.js"].map(load));
+  const [{ resolveEnv }, { createQueue }, { createRoadTypes }, { createCandidateFilter }, { createSkipList }, { createHandledList }, { installCandidateLoader }] = await Promise.all(
+    ["env.js", "queue.js", "road-types.js", "candidate-filter.js", "skipped.js", "handled.js", "app/candidate-loader.js"].map(load));
   const env = resolveEnv(name, "https://example.test/");
   const storage = memoryStorage();
   const calls = [];
@@ -84,6 +84,8 @@ async function loader(t, { env: name = "dev", texts = {} } = {}) {
   const selected = [];
   const hints = [];
   const map = fakeMap();
+  const roadTypes = createRoadTypes({ storage, env: name });
+  const separate = { on: false };
   const ctx = {
     env,
     map,
@@ -96,7 +98,7 @@ async function loader(t, { env: name = "dev", texts = {} } = {}) {
       },
     },
     queue: createQueue({ storage, env: name }),
-    roadTypes: createRoadTypes({ storage, env: name }),
+    candidateFilter: createCandidateFilter({ roadTypes, separateOnly: { isOn: () => separate.on } }),
     skipped: createSkipList({ storage, env: name }),
     handled: createHandledList({ storage, env: name }),
     state: { detail: { kind: "none" } },
@@ -114,7 +116,7 @@ async function loader(t, { env: name = "dev", texts = {} } = {}) {
     },
   });
   return {
-    ctx, map, calls, fetched, statuses, selected, hints,
+    ctx, map, roadTypes, separate, calls, fetched, statuses, selected, hints,
     shown: () => [...ctx.liveFeatures.keys()].sort(),
     status: () => statuses.at(-1),
     async move(at, zoom) {
@@ -447,10 +449,10 @@ test("live: the chosen road types filter what is shown without another request",
   const visible = () => s.ctx.shownCandidates().map(f => f.properties.osm_id);
   assert.deepEqual([s.shown(), visible(), s.map.drawn], [[1, 2], [1], [1]]);
   assert.deepEqual(s.status(), { kind: "ready", count: 1 });
-  s.ctx.roadTypes.choose("tertiary", true);
+  s.roadTypes.choose("tertiary", true);
   s.ctx.refreshCandidates();
   assert.deepEqual([visible(), s.map.drawn, s.status().count], [[1, 2], [1, 2], 2]);
-  s.ctx.roadTypes.choose("residential", false);
+  s.roadTypes.choose("residential", false);
   s.ctx.refreshCandidates();
   assert.deepEqual([visible(), s.map.drawn], [[2], [2]]);
   assert.equal(s.calls.length, 1);
@@ -461,8 +463,28 @@ test("tiles: the search over the index follows the chosen road types", async (t)
   const s = await loader(t, { env: "prod", texts: { "edit_candidates.json": index } });
   s.ctx.searchWider();
   await settle();
-  s.ctx.roadTypes.choose("tertiary", true);
+  s.roadTypes.choose("tertiary", true);
   s.ctx.searchWider();
   await settle();
   assert.deepEqual(s.selected, [6, 5]);
+});
+
+test("tiles: only the separate candidates are shown and searched when asked", async (t) => {
+  const index = () => Promise.resolve(JSON.stringify({ ways: [[5, ...HERE, "residential"], [6, ...AWAY, "residential", 1]] }));
+  const s = await loader(t, { env: "prod", texts: { "edit_candidates.json": index } });
+  const candidate = tileStreet(2, HERE);
+  candidate.properties.separate_candidate = true;
+  s.map.streets = [tileStreet(1, HERE), candidate];
+  s.ctx.loadCandidates();
+  await settle();
+  assert.deepEqual([s.map.drawn, s.status().count], [[1, 2], 2]);
+  s.separate.on = true;
+  s.ctx.refreshCandidates();
+  assert.deepEqual([s.map.drawn, s.status().count], [[2], 1]);
+  s.ctx.searchWider();
+  await settle();
+  assert.deepEqual(s.selected, [6]);
+  s.separate.on = false;
+  s.ctx.refreshCandidates();
+  assert.deepEqual(s.map.drawn, [1, 2]);
 });

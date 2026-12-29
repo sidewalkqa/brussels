@@ -228,7 +228,7 @@ def save_stats(
     if tactile_paving_stats:
         stats["tactile_paving_issues"] = tactile_paving_stats
 
-    with open("stats.json", "w") as f:
+    with open("stats.json", "w", encoding="utf-8") as f:
         json.dump(stats, f, indent=2)
     print("  Stats saved to stats.json")
 
@@ -362,7 +362,7 @@ def export_routing_graph(
 
     with step("json.dump graph.json"):
         graph_data = {"hw": hw_types, "n": node_coords, "e": edges}
-        with open("graph.json", "w") as f:
+        with open("graph.json", "w", encoding="utf-8") as f:
             json.dump(graph_data, f, separators=(",", ":"))
 
     sz_mb = os.path.getsize("graph.json") / (1024 * 1024)

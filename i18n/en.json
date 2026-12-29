@@ -119,7 +119,9 @@
     "sidewalk": {
       "documented": "documented (both)",
       "partial": "partial (1 side)",
-      "unknown": "no tag"
+      "unknown": "no tag",
+      "separateOnly": "Only separate candidates",
+      "separateOnlyHint": "No sidewalk tag, although a sidewalk is already mapped on both sides"
     },
     "crossingStatus": {
       "complete": "complete (markings + signals)",

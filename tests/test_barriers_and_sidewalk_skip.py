@@ -3,7 +3,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from clean_osm import _find_blocked_nodes
-from sidewalk_gap import _should_skip_road
+from sidewalk_tags import has_absent_side
 
 
 def _root(*nodes):
@@ -68,5 +68,5 @@ def test_find_blocked_nodes(tags, blocked):
         ("", "", "", "separate", False),
     ],
 )
-def test_should_skip_road(sw, left, right, both, skip):
-    assert _should_skip_road(sw, left, right, both) is skip
+def test_has_absent_side(sw, left, right, both, skip):
+    assert has_absent_side(sw, left, right, both) is skip

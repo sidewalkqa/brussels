@@ -992,6 +992,7 @@ def tile_roads(page, roads):
                 "name": "",
                 "length_m": 60,
                 "short": bool(road[4]) if len(road) > 4 else False,
+                "separate_candidate": bool(road[5]) if len(road) > 5 else False,
             },
         }
         for road in roads
@@ -2256,6 +2257,41 @@ def test_next_jumps_to_the_nearest_indexed_street_once_the_view_is_done(session,
     assert ("way_full", 109) not in [
         (name, int(url.split("/way/")[1].split("/")[0])) for name, url in fake.calls if "/way/" in url
     ]
+
+
+def test_the_separate_candidates_are_the_only_streets_offered_when_asked(session, fake):
+    far = (CENTER[0] + 0.02, CENTER[1])
+    nearer = (CENTER[0] + 0.01, CENTER[1])
+    fake.add_way(101, line_at(CENTER), street("Rue A", "Astraat"))
+    fake.add_way(102, line_at(CENTER, dy=-0.0004), street("Rue B", "Bstraat"))
+    fake.add_way(107, line_at(far), street("Rue Loin", "Verstraat"))
+    fake.add_way(109, line_at(nearer), street("Rue Moyenne", "Middenstraat"))
+    roads = [
+        (101, line_at(CENTER), "unknown", "residential"),
+        (102, line_at(CENTER, dy=-0.0004), "unknown", "residential", False, True),
+    ]
+    index = [[101, *CENTER], [102, *CENTER, "residential", 1], [107, *far, "residential", 1], [109, *nearer]]
+    s = beta_with_tiles(session, fake, roads, index=index)
+    wait_candidates(s.page, 2)
+    box = 'input[name="edit-separate-only"]'
+    s.page.check(box)
+    wait_candidates(s.page, 1)
+    legend_item = (
+        "[...document.querySelectorAll('.legend-sub-item')].find(el => el.textContent.includes('candidats separate'))"
+    )
+    s.page.evaluate(legend_item + ".previousElementSibling.click()")
+    wait_candidates(s.page, 2)
+    assert not s.page.is_checked(box)
+    s.page.evaluate(legend_item + ".click()")
+    wait_candidates(s.page, 1)
+    assert s.page.is_checked(box)
+    assert s.page.evaluate(legend_item + ".getAttribute('aria-pressed')") == "true"
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 102)
+    assert s.page.evaluate("document.querySelectorAll('[data-edit-action=choose][aria-pressed=true]').length") == 0
+    s.page.keyboard.press("ArrowRight")
+    wait_selected(s.page, 107)
+    assert fake.count("map") == 0
 
 
 def test_next_says_so_when_the_index_has_nothing_left(session, fake):

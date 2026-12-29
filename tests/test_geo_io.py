@@ -7,7 +7,7 @@ from shapely.strtree import STRtree
 
 import geo_io
 from detect_missing_crossings import _has_parallel_sidewalk
-from geo_io import crossing_roads, indexed, read_lines, report_skipped_geometries, skip_geometry, tag
+from geo_io import SpatialIndex, crossing_roads, indexed, read_lines, report_skipped_geometries, skip_geometry, tag
 from sidewalk_gap import _parallel_coverage
 from tag_values import clean_tag, clean_text, safe_int
 
@@ -98,7 +98,15 @@ def test_a_sidewalk_that_cannot_be_clipped_is_skipped_not_taken_as_parallel():
     assert report_skipped_geometries() == {"missing crossings: sidewalk clipped to the zone": 1}
 
 
+class _BrokenIndex(SpatialIndex):
+    def __init__(self):
+        self.geoms = [_Broken()]
+
+    def candidates(self, zone):
+        return [0]
+
+
 def test_a_footway_that_cannot_be_clipped_adds_no_coverage():
     zone = box(0, 0, 10, 10)
-    assert _parallel_coverage(zone, 0.0, 10.0, [0], [_Broken()]) == 0.0
+    assert _parallel_coverage(zone, 0.0, 10.0, _BrokenIndex()) == 0.0
     assert report_skipped_geometries() == {"sidewalk gaps: footway clipped to the side zone": 1}
