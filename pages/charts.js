@@ -85,6 +85,20 @@ export const chartCard = ({ id, title, subtitle, withNote }) => html`
     ${withNote && html`<p class="chart-note" id="${id}-note" hidden></p>`}
   </div>`;
 
+export const chartPicker = ({ id, label, views }) => html`
+  <div class="chart-card">
+    <label class="chart-picker">${label} <select id="${id}-view">${views.map(({ value, titleKey }) => html`<option value="${value}">${i18n.t(titleKey)}</option>`)}</select></label>
+    <div class="subtitle" id="${id}-subtitle"></div>
+    <div class="chart-wrap" id="${id}-wrap"><canvas id="${id}"></canvas></div>
+    <p class="chart-note" id="${id}-note" hidden></p>
+  </div>`;
+
+export const detailsSection = (title, body) => html`
+  <details class="section">
+    <summary class="section-title">${title}</summary>
+    ${body}
+  </details>`;
+
 export function replaceChartWithNote(id, text) {
   removeChart(id);
   document.getElementById(`${id}-wrap`).hidden = true;

@@ -270,8 +270,8 @@
       "oneSideHint": "{{km}} km of roads to check"
     },
     "documentation": {
-      "title": "Sidewalks documented in OSM",
-      "count": "{{documented}} of {{total}} roads",
+      "title": "Documentation in OSM",
+      "curve": "See the trend",
       "method": "A road counts when both sides are tagged separate, yes or no."
     },
     "indicator": {
@@ -328,6 +328,7 @@
     },
     "network": {
       "title": "Network",
+      "intro": "These lengths come from the simulation graph. They differ slightly from the pedestrian network shown above, which is counted on OSM ways.",
       "totalLength": "Total length",
       "nodes": "Nodes",
       "edges": "Edges",
@@ -342,9 +343,8 @@
     },
     "sidewalkTags": {
       "title": "Sidewalk tags",
-      "segments": "Road segments",
       "documented": "Documented",
-      "documentedSub": "separate, yes or no, on both sides",
+      "ofRoads": "of {{total}} roads",
       "partial": "Partial",
       "untagged": "Untagged",
       "chartCount": "Segments by status (15 m and longer)",
@@ -368,7 +368,8 @@
       "avgDistance": "Average distance",
       "odPoints": "OD points",
       "computeTime": "Computation time"
-    }
+    },
+    "technical": "Technical details"
   },
   "evolution": {
     "loading": "Loading history…",
@@ -428,8 +429,7 @@
       "allTitle": "Overall network by category",
       "allSubtitle": "Pedestrian, road, cycleway. “Road” covers ways from residential to primary where pedestrians walk on the carriageway.",
       "hwTitle": "Detail by highway type",
-      "hwSubtitle": "The six most common types by km.",
-      "moreTitle": "Length by category and type"
+      "hwSubtitle": "The six most common types by km."
     },
     "quality": {
       "title": "Documentation in OSM",
@@ -448,19 +448,6 @@
       "valuesSubtitle": "Breakdown of highway=crossing nodes by the tags they carry, for the latest point of the selected period.",
       "noData": "Tag status not yet available for {{date}}. It will appear once the history has been recomputed.",
       "noHistory": "No data on these tags in the history yet. It will appear once the history has been recomputed."
-    },
-    "footways": {
-      "title": "Footway composition",
-      "mixTitle": "footway=* subtags (stacked)",
-      "mixSubtitle": "sidewalk / crossing / link / traffic_island / other / no tag. “Other”: a footway=* subtag outside this list; “no tag”: no subtag."
-    },
-    "sidewalks": {
-      "title": "Composition of sidewalk tags on roads",
-      "mixTitle": "Sidewalk tags (stacked)",
-      "mixSubtitle": "separate / yes / partial / no / no tag. When roads move from “yes” to “separate”, their sidewalks have been drawn as separate ways.",
-      "byTypeTitle": "Detail by road type",
-      "byTypeSubtitle": "Same composition (separate / yes / partial / no / no tag), broken down by road type, for the latest point of the selected period.",
-      "noData": "Detail by road type not yet available for {{date}}. It will appear after the next extraction."
     },
     "series": {
       "pedestrian": "Pedestrian",
@@ -486,6 +473,17 @@
       "primary": "Primary",
       "total_one": "{{count}} road in total",
       "total_other": "{{count}} roads in total"
+    },
+    "show": "Show",
+    "composition": {
+      "title": "Tag composition",
+      "footwayTitle": "footway=* subtags (stacked)",
+      "footwaySubtitle": "sidewalk / crossing / link / traffic_island / other / no tag. “Other”: a footway=* subtag outside this list; “no tag”: no subtag.",
+      "sidewalkTitle": "Sidewalk tags (stacked)",
+      "sidewalkSubtitle": "separate / yes / partial / no / no tag. When roads move from “yes” to “separate”, their sidewalks have been drawn as separate ways.",
+      "roadTypeTitle": "Sidewalk tags by road type",
+      "roadTypeSubtitle": "Share of separate / yes / partial / no / no tag for each road type, at the last point of the selected period.",
+      "noData": "Detail by road type not yet available for {{date}}. It will appear after the next extraction."
     }
   },
   "about": {
