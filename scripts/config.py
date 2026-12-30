@@ -13,6 +13,8 @@ def _flag(name: str, default: str) -> bool:
     return os.environ.get(name, default).strip().lower() in ("1", "true", "yes")
 
 
+DEFECT_RULES_VERSION = 1
+
 MIN_OD_DISTANCE_M = _float("MIN_OD_DISTANCE_M", 600)
 MAX_OD_DISTANCE_KM = _float("MAX_OD_DISTANCE_KM", 1)
 MAX_OD_DISTANCE_M = MAX_OD_DISTANCE_KM * 1000

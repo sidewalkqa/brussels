@@ -4,7 +4,7 @@ import { formatChange, formatDay, formatKm, formatPercent, formatPoints } from '
 
 export const HEADLINES = [
   { labelKey: 'evolution.headline.sidewalks',     key: 'sidewalk_documented_pct', unit: '%',  chart: 'c-sw-pct', documentation: true },
-  { labelKey: 'evolution.headline.tactilePaving', key: 'tactile_paving_pct',      unit: '%',  chart: 'c-acc',    documentation: true },
+  { labelKey: 'evolution.headline.tactilePaving', key: 'crossing_tactile_tagged_pct', unit: '%',  chart: 'c-acc',    documentation: true },
   { labelKey: 'evolution.headline.crossings',     key: 'crossing_tagged_pct',     unit: '%',  chart: 'c-xing',   documentation: true },
   { labelKey: 'evolution.headline.pedNetwork',    key: 'ped_km',                  unit: 'km', chart: 'c-network' },
 ];
@@ -42,6 +42,12 @@ export function deltaCards(items, last, references, { linked = false } = {}) {
 }
 
 export const snapshotBefore = (data, date) => data.filter(d => d.type !== 'daily' && d.date < date).pop() ?? null;
+
+export async function loadStats() {
+  const response = await fetch(i18n.dataUrl('stats.json'));
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+}
 
 export async function loadHistory() {
   const response = await fetch(`${i18n.dataUrl('history.json')}?t=${Date.now()}`, { cache: 'no-store' });

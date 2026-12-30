@@ -488,6 +488,11 @@
       "roadTypeTitle": "sidewalk-tags per wegtype",
       "roadTypeSubtitle": "Verdeling separate / yes / partial / no / geen tag per wegtype, op het laatste punt van de gekozen periode.",
       "noData": "Detail per straattype nog niet beschikbaar voor {{date}}. Het verschijnt na de volgende extractie."
+    },
+    "defects": {
+      "title": "Resterende fouten",
+      "subtitle": "Aantal fouten dat elke maand in OSM wordt gevonden, altijd met dezelfde controleregels. Het laatste punt komt uit de gegevens van vandaag.",
+      "noData": "Geen foutentellingen voor deze periode."
     }
   },
   "about": {
@@ -742,7 +747,7 @@
       "loading": "Omgeving wordt gelezen op OSM ({{loaded}}/{{total}})… Daarna kun je kiezen.",
       "error": "De omgeving van de straat kan niet worden gelezen: {{message}}",
       "retry": "Omgeving opnieuw lezen",
-      "shown": "Omgeving live gelezen op OSM: stoepen, paden en trappen in cyaan stippellijn, fietspaden in blauw."
+      "shown": "Omgeving live gelezen op OSM: stoepen, paden en trappen in cyaan stippellijn, fietspaden in blauw, andere wegen in wit (pijl: eenrichtingsverkeer). Een trottoir langs een andere rijbaan telt niet voor deze."
     },
     "sending": {
       "preparing": "Verzending wordt voorbereid:",

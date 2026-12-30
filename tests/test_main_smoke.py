@@ -4,7 +4,9 @@ from xml.sax.saxutils import quoteattr
 
 import pytest
 
+import compute_defects
 import main
+from defect_history import DEFECT_COUNTS, ISLAND_COUNTS
 from front_contract import (
     APP_STATS_PATHS,
     STATS_HTML_PATHS,
@@ -247,3 +249,20 @@ def test_kerbs_layer_reaches_the_tactile_paving_check(run):
         assert features[0]["properties"]["osm_id"] == 2
     else:
         assert features == []
+
+
+def test_the_defect_counts_of_a_month_are_those_of_the_build(run, tmp_path, monkeypatch):
+    folder, _ = run
+    history = tmp_path / "history.json"
+    history.write_text(json.dumps([{"date": "2025-01-01", "type": "snapshot"}]))
+    monkeypatch.chdir(folder)
+    assert compute_defects.main([str(folder / "none.poly"), str(history), "2025-01-01"]) == 0
+    defects = json.loads(history.read_text())[0]["defects"]
+    stats = json.loads((folder / "stats.json").read_text())
+    for name, keys in DEFECT_COUNTS.items():
+        assert defects[name] == {key: stats[name][key] for key in keys}
+    assert defects["graph"]["components"] == {key: stats["graph"]["components"][key] for key in ISLAND_COUNTS}
+
+
+def test_compute_defects_refuses_wrong_arguments():
+    assert compute_defects.main([]) == 1

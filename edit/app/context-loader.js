@@ -14,7 +14,12 @@ export function installContextLoader(ctx, { now = () => Date.now(), later = (fn,
 
   function redrawContext() {
     const source = ctx.map && ctx.map.getSource(CONTEXT);
-    if (source) source.setData(ctx.active ? cache.features() : EMPTY_COLLECTION);
+    if (!source) return;
+    if (!ctx.active) return source.setData(EMPTY_COLLECTION);
+    const { detail } = ctx.state;
+    const chosen = detail.kind === "way" ? detail.way.id : null;
+    const { type, features } = cache.features();
+    source.setData({ type, features: features.filter(({ id }) => id !== chosen) });
   }
 
   function selectedWay(wayId) {

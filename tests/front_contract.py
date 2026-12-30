@@ -87,6 +87,7 @@ HISTORY_PATHS = frozenset(
         "crossing_nodes",
         "crossing_signals_pct",
         "crossing_status",
+        "crossing_tactile_tagged_pct",
         "crossing_tagged_pct",
         "cycleway_km",
         "footway_crossing",
@@ -112,7 +113,6 @@ HISTORY_PATHS = frozenset(
         "road_ways",
         "sidewalk_documented_pct",
         "sidewalk_separate_pct",
-        "tactile_paving_pct",
     }
 )
 
@@ -345,9 +345,9 @@ def built_layers(workflow: str) -> set:
     return set(re.findall(r"--named-layer=(\w+):", workflow))
 
 
-def slim_highway_props(workflow: str) -> set:
-    start = workflow.index(".properties |= {", workflow.index("name: Slim highways GeoJSON properties"))
-    block = _block(workflow, start + len(".properties |= {"))
+def slim_highway_props(script: str) -> set:
+    start = script.index(".properties |= {\n")
+    block = _block(script, start + len(".properties |= {"))
     return set(re.findall(r'^\s*"?([\w:@]+)"?\s*:', block, flags=re.M))
 
 

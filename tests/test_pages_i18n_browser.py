@@ -132,7 +132,7 @@ def _entry(date, kind, step):
         "crossing_tagged_pct": 70.5 + step / 10,
         "sidewalk_documented_pct": 60.2 + step / 10,
         "sidewalk_separate_pct": 30.1,
-        "tactile_paving_pct": 40.3,
+        "crossing_tactile_tagged_pct": 40.3,
         "kerb_nodes": 5000 + step,
         "kerb_tagged_pct": 72.1,
         "kerb_tactile_pct": 83.4,
@@ -452,9 +452,9 @@ def _moved(date, kind, **changes):
 
 def test_evolution_opens_with_four_figures_over_the_period_and_twelve_months(server, browser):
     history = [
-        _moved("2025-11-01", "monthly", sidewalk_documented_pct=40.0, tactile_paving_pct=42.0, ped_km=1900.0),
-        _moved("2026-09-01", "monthly", sidewalk_documented_pct=48.0, tactile_paving_pct=41.0, ped_km=2000.0),
-        _moved("2026-11-07", "daily", sidewalk_documented_pct=50.0, tactile_paving_pct=40.0, ped_km=2010.0),
+        _moved("2025-11-01", "monthly", sidewalk_documented_pct=40.0, crossing_tactile_tagged_pct=42.0, ped_km=1900.0),
+        _moved("2026-09-01", "monthly", sidewalk_documented_pct=48.0, crossing_tactile_tagged_pct=41.0, ped_km=2000.0),
+        _moved("2026-11-07", "daily", sidewalk_documented_pct=50.0, crossing_tactile_tagged_pct=40.0, ped_km=2010.0),
     ]
     page = _evolution(browser, server, history)
     assert _changes(page, "#headline .delta") == [
@@ -498,7 +498,7 @@ def test_one_chart_shows_the_network_three_ways_and_one_the_tags_three_ways(serv
     page.evaluate("window.__charts.length = 0")
     page.click("#period-reset")
     drawn = page.evaluate("window.__charts.map((c) => c.datasets.map((d) => d.label))")
-    assert len(drawn[0]) == 3
+    assert len(drawn[1]) == 3
     page.close()
 
 
@@ -524,4 +524,48 @@ def test_the_kerb_chart_starts_with_the_first_kerb_and_gives_way_to_a_note_witho
     page = _evolution(browser, server, [*before, old])
     assert page.evaluate(kerbs) == []
     assert page.is_visible("#c-kerb-note") and not page.is_visible("#c-kerb-wrap")
+    page.close()
+
+
+def _defect_entry(entry, crossings):
+    return {
+        **entry,
+        "defects": {
+            "rules": 1,
+            "missing_crossings": {
+                "missing_crossing_way": crossings,
+                "missing_crossing_tag": 90,
+                "wrong_crossing_tag": 60,
+            },
+            "footway_connectivity_candidates": {"flagged": 11},
+            "tactile_paving_issues": {"flagged": 600, "kerb_missing_points": 7000, "kerb_untagged_points": 2000},
+            "sidewalk_gaps": {"one_side_gap": 2400},
+            "graph": {"components": {"islands_unjoined": 25, "islands_isolated": 260, "level_discontinuities": 5}},
+        },
+    }
+
+
+def _defect_lines(page, group):
+    page.evaluate("window.__charts.length = 0")
+    page.select_option("#c-defects-view", group)
+    return page.evaluate("window.__charts[0] && window.__charts[0].datasets.map((d) => d.data)")
+
+
+def test_the_remaining_defects_end_with_the_counts_of_the_day(server, browser):
+    page = _evolution(browser, server, [*HISTORY[:2], _defect_entry(HISTORY[2], 40), HISTORY[3]])
+    assert page.evaluate("[...document.querySelectorAll('#c-defects-view option')].map((o) => o.value)") == [
+        "crossings",
+        "kerbs",
+        "network",
+        "sidewalks",
+    ]
+    assert _defect_lines(page, "sidewalks") == [[None, None, 2400, 2000]]
+    assert _defect_lines(page, "network") == [[None, None, 25, 20], [None, None, 260, 253], [None, None, 5, 0]]
+    assert _defect_lines(page, "crossings")[0] == [None, None, 40, 300]
+    page.close()
+
+
+def test_the_remaining_defects_give_way_to_a_note_without_any_count(server, browser):
+    page = _evolution(browser, server, HISTORY[:3])
+    assert page.is_visible("#c-defects-note") and not page.is_visible("#c-defects-wrap")
     page.close()

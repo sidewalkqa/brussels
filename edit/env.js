@@ -1,5 +1,5 @@
 import { accessFromDataset } from "./access.js";
-import { CONTEXT_HIGHWAYS } from "./context.js";
+import { CONTEXT_HIGHWAYS, CONTEXT_ROADS } from "./context.js";
 import { parseReviewZoom } from "./review.js";
 
 const DEV_API = "https://master.apis.dev.openstreetmap.org";
@@ -53,7 +53,7 @@ export const SETTINGS = Object.freeze({
   contextTileZoom: 16,
   contextMarginM: 20,
   contextReuseMs: 5 * 60 * 1000,
-  contextHighways: CONTEXT_HIGHWAYS,
+  contextHighways: [...CONTEXT_HIGHWAYS, ...CONTEXT_ROADS],
   authPendingTtlMs: 5 * 60 * 1000,
   maxWaysPerChangeset: 50,
   maxChangesetSpanM: 1000,

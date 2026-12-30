@@ -1,9 +1,9 @@
 import { html } from '../shared/html.js';
 import { i18n } from '../shared/i18n.js';
 import { chartCard, chartPicker, detailsSection } from './charts.js';
-import { COMPOSITION_VIEWS, NETWORK_VIEWS, drawComparisonCharts, drawPeriodCharts, listenToPickers, pedestrianKmByType } from './evolution-charts.js';
+import { COMPOSITION_VIEWS, DEFECT_VIEWS, NETWORK_VIEWS, drawComparisonCharts, drawPeriodCharts, listenToPickers, pedestrianKmByType } from './evolution-charts.js';
 import { formatDay } from './format.js';
-import { HEADLINES, deltaCard, deltaCards, loadHistory } from './headline.js';
+import { HEADLINES, deltaCard, deltaCards, loadHistory, loadStats } from './headline.js';
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 const DEFAULT_MONTHS = 6;
@@ -90,6 +90,12 @@ const qualitySection = () => html`
     ${chartCard({ id: 'c-kerb', title: i18n.t('evolution.quality.kerbTitle'), subtitle: i18n.t('evolution.quality.kerbSubtitle'), withNote: true })}
   </div>`;
 
+const defectsSection = () => html`
+  <div class="section">
+    <div class="section-title">${i18n.t('evolution.defects.title')}</div>
+    ${chartPicker({ id: 'c-defects', label: i18n.t('evolution.show'), views: DEFECT_VIEWS })}
+  </div>`;
+
 const networkSection = () => html`
   <div class="section">
     <div class="section-title">${i18n.t('evolution.network.title')}</div>
@@ -128,6 +134,7 @@ function render(data) {
     introSection(data, dailyEntry),
     headlineSection(),
     periodSection(data[0].date, last.date),
+    defectsSection(),
     qualitySection(),
     networkSection(),
     showComparison && comparisonSection(lastSnapshot, dailyEntry),
@@ -200,10 +207,15 @@ function showDeltas(data, first, last) {
   document.getElementById('deltas').innerHTML = html`${deltaCards(OTHER_DELTAS, last, [period])}`;
 }
 
-loadHistory()
-  .then(data => {
+function withDefectsOfTheDay(data, stats) {
+  const last = data[data.length - 1];
+  return stats && last.type === 'daily' ? [...data.slice(0, -1), { ...last, defects: stats }] : data;
+}
+
+Promise.all([loadHistory(), loadStats().catch(() => null)])
+  .then(([data, stats]) => {
     if (data.length === 0) throw new Error(i18n.t('evolution.emptyHistory'));
-    render(data);
+    render(withDefectsOfTheDay(data, stats));
   })
   .catch(e => {
     document.getElementById('loading').textContent = i18n.t('common.error', { message: String(e.message || e) });

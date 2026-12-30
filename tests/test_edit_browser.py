@@ -3133,7 +3133,7 @@ def beta_context(session, fake, roads, **settings):
 def context_ids(page):
     return map_eval(
         page,
-        "return [...new Set(m.querySourceFeatures('edit-context').map(f => f.properties.osm_id))].sort((a, b) => a - b);",
+        "return [...new Set(m.querySourceFeatures('edit-context').filter(f => !f.properties.road).map(f => f.properties.osm_id))].sort((a, b) => a - b);",
     )
 
 
@@ -3141,7 +3141,7 @@ def wait_context_ids(page, expected):
     wanted = json.dumps(sorted(expected), separators=(",", ":"))
     wait(
         page,
-        "async () => { const { store } = await import('/map/store.js'); const ids = [...new Set(store.map.querySourceFeatures('edit-context').map(f => f.properties.osm_id))].sort((a, b) => a - b); return JSON.stringify(ids) === "
+        "async () => { const { store } = await import('/map/store.js'); const ids = [...new Set(store.map.querySourceFeatures('edit-context').filter(f => !f.properties.road).map(f => f.properties.osm_id))].sort((a, b) => a - b); return JSON.stringify(ids) === "
         + json.dumps(wanted)
         + "; }",
     )
@@ -3372,3 +3372,26 @@ def test_hovering_a_drawn_footway_shows_its_tags(session, fake):
     assert "w201" in text and "paving_stones" in text and "sidewalk" in text
     s.page.mouse.move(5, 400)
     wait(s.page, "() => !document.querySelector('.edit-context-popup')")
+
+
+def test_the_other_carriageway_is_drawn_with_its_direction_and_its_sidewalk_tags(session, fake):
+    three_streets(fake)
+    tagged = {"highway": "primary", "oneway": "yes", "sidewalk:right": "separate", "sidewalk:left": "no"}
+    fake.add_way(301, line_at(CENTER, dy=0.0001), tagged)
+    s = beta_context(session, fake, three_tile_roads())
+    wait_candidates(s.page, 3)
+    s.page.keyboard.press("ArrowRight")
+    wait_context_shown(s.page)
+    chosen = int(s.page.evaluate("document.querySelector('#edit-detail').textContent.match(/w(\\d+)/)[1]"))
+    drawn = map_eval(s.page, "return m.querySourceFeatures('edit-context').map(f => f.properties.osm_id);")
+    assert 301 in drawn and chosen not in drawn
+    assert 301 in map_eval(
+        s.page, "return m.queryRenderedFeatures({ layers: ['edit-context-roads'] }).map(f => f.properties.osm_id);"
+    )
+    arrows = "async () => { const { store } = await import('/map/store.js'); return store.map.queryRenderedFeatures({ layers: ['edit-context-oneway'] }).some(f => f.properties.osm_id === 301); }"
+    wait(s.page, arrows)
+    assert map_eval(s.page, "return m.hasImage('edit-oneway-arrow');")
+    assert fake.count("map") == len(set(map_bboxes(fake)))
+    s.page.evaluate("BPNMap.setBasemap('aiv-ortho')")
+    wait(s.page, "() => BPNMap.currentBasemap() === 'aiv-ortho'")
+    wait(s.page, arrows)
