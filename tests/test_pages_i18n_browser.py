@@ -133,6 +133,9 @@ def _entry(date, kind, step):
         "sidewalk_documented_pct": 60.2 + step / 10,
         "sidewalk_separate_pct": 30.1,
         "tactile_paving_pct": 40.3,
+        "kerb_nodes": 5000 + step,
+        "kerb_tagged_pct": 72.1,
+        "kerb_tactile_pct": 83.4,
         "footway_surface_pct": 55.5,
         "footway_smoothness_pct": 20.2,
         "road_ways": 15000,
@@ -213,7 +216,7 @@ def _chart_texts(charts):
     return texts
 
 
-PAGES_UNDER_TEST = {"stats.html": "Trottoirs documentés", "evolution.html": "Période d'analyse"}
+PAGES_UNDER_TEST = {"stats.html": "Documentation dans OSM", "evolution.html": "Période d'analyse"}
 
 
 @pytest.mark.parametrize("page", PAGES_UNDER_TEST)
@@ -314,12 +317,72 @@ def test_stats_page_leaves_out_the_defects_missing_from_the_data(server, browser
     page.close()
 
 
-def test_stats_page_puts_the_documented_share_before_the_other_indicators(server, browser):
+def _headline(page, selector):
+    return page.evaluate(
+        """(selector) => [...document.querySelectorAll(selector)].map((card) => [
+      card.querySelector('.delta-label').textContent,
+      card.querySelector('.delta-val').textContent,
+    ])""",
+        selector,
+    )
+
+
+def test_both_pages_open_with_the_same_four_figures(server, browser):
+    stats = _stats_page(browser, server, STATS)
+    evolution = _evolution(browser, server, HISTORY)
+    figures = _headline(stats, "#documentation .headline-grid .delta")
+    assert len(figures) == 4
+    assert figures == _headline(evolution, "#headline .delta")
+    evolution.close()
+    stats.close()
+
+
+def test_stats_figures_give_the_change_since_the_last_monthly_snapshot(server, browser):
     page = _stats_page(browser, server, STATS)
-    assert page.locator("#documentation .headline").inner_text() == "50.0%"
-    assert "8,500" in page.locator(".headline-count").inner_text()
-    assert "17,000" in page.locator(".headline-count").inner_text()
+    assert _changes(page, "#documentation .headline-grid .delta") == [
+        [[0.2, True]],
+        [[0.0, False]],
+        [[0.2, True]],
+        [[2.0, False]],
+    ]
+    page.close()
+
+
+def test_every_stats_figure_opens_its_curve(server, browser):
+    page = _stats_page(browser, server, STATS)
+    links = page.evaluate("() => [...document.querySelectorAll('.delta-link')].map((a) => a.getAttribute('href'))")
+    page.close()
+    assert len(links) == 4
+    for link in links:
+        page = _evolution(browser, server, HISTORY, link.removeprefix("./evolution.html"))
+        chart = link.partition("#")[2]
+        page.wait_for_function(
+            "(id) => Math.abs(document.getElementById(id).closest('.chart-card').getBoundingClientRect().top) < 2"
+            " || window.scrollY + window.innerHeight >= document.body.scrollHeight - 2",
+            arg=chart,
+            timeout=5000,
+        )
+        assert page.locator(f"#{chart}").is_visible()
+        page.close()
+
+
+def test_stats_page_works_without_the_history(server, browser):
+    page = browser.new_page()
+    page.route("**/chart.umd.js", lambda r: r.fulfill(body=_CHART_STUB, content_type="text/javascript"))
+    page.route("**/history.json*", lambda r: r.fulfill(status=404, body=""))
+    page.goto(server + "stats.html")
+    page.wait_for_function(WAIT_FOR_PAGE, timeout=10000)
+    assert [value for _, value in _headline(page, "#documentation .delta")] == ["50.0%"]
+    assert page.locator(".delta-link").count() == 0
     assert page.locator("#documentation .indicator").count() == 4
+    page.close()
+
+
+def test_the_technical_figures_are_folded(server, browser):
+    page = _stats_page(browser, server, STATS)
+    assert page.locator("details").count() == 1
+    assert page.locator("details[open]").count() == 0
+    assert page.locator("details #c-hw").count() == 1
     page.close()
 
 
@@ -348,8 +411,7 @@ def test_stats_page_works_with_the_data_published_before_the_documentation_block
     stats = json.loads(json.dumps(STATS))
     del stats["sidewalk_roads"]["documentation"]
     page = _stats_page(browser, server, stats)
-    assert page.locator(".headline").inner_text() == "—"
-    assert page.locator(".headline-count").count() == 0
+    assert page.locator("#documentation .kpi-val").all_inner_texts() == ["—", "—", "—"]
     assert page.locator(".indicator").count() == 4
     page.close()
 
@@ -364,11 +426,11 @@ def test_evolution_dates_and_plurals_follow_the_page_locale(server, browser):
     assert "4 points shown (zoom active)" in en_text or "Full period · 4 points" in en_text
 
 
-def _evolution(browser, server, history):
+def _evolution(browser, server, history, link=""):
     page = browser.new_page()
     page.route("**/chart.umd.js", lambda r: r.fulfill(body=_CHART_STUB, content_type="text/javascript"))
     page.route("**/history.json*", lambda r: r.fulfill(body=json.dumps(history), content_type="application/json"))
-    page.goto(server + "evolution.html")
+    page.goto(server + "evolution.html" + link)
     page.wait_for_selector("#headline .delta")
     return page
 
@@ -402,7 +464,7 @@ def test_evolution_opens_with_four_figures_over_the_period_and_twelve_months(ser
         [[10.0, False], [110.0, False]],
     ]
     assert page.locator("details[open]").count() == 0
-    assert page.locator("details #deltas .delta").count() == 4
+    assert page.locator("details #deltas .delta").count() == 5
     page.close()
 
 
@@ -415,4 +477,51 @@ def test_evolution_leaves_out_the_twelve_months_without_a_snapshot_close_to_that
 def test_evolution_with_a_single_snapshot_shows_the_values_alone(server, browser):
     page = _evolution(browser, server, HISTORY[:1])
     assert _changes(page, "#headline .delta") == [[], [], [], []]
+    page.close()
+
+
+def _picked(page, chart, value):
+    page.evaluate("window.__charts.length = 0")
+    page.select_option(f"#{chart}-view", value)
+    return page.evaluate("window.__charts.map((c) => c.datasets.map((d) => d.label))")
+
+
+def test_one_chart_shows_the_network_three_ways_and_one_the_tags_three_ways(server, browser):
+    page = _evolution(browser, server, HISTORY)
+    page.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")
+    assert _picked(page, "c-network", "highway")[0][:2] == ["footway", "cycleway"]
+    assert len(_picked(page, "c-network", "all")[0]) == 3
+    assert len(_picked(page, "c-network", "pedestrian")[0]) == 1
+    assert _picked(page, "c-composition", "sidewalk")[0][0] == "separate"
+    assert len(_picked(page, "c-composition", "footway")[0]) == 6
+    page.select_option("#c-network-view", "all")
+    page.evaluate("window.__charts.length = 0")
+    page.click("#period-reset")
+    drawn = page.evaluate("window.__charts.map((c) => c.datasets.map((d) => d.label))")
+    assert len(drawn[0]) == 3
+    page.close()
+
+
+def test_a_chart_hidden_by_missing_data_comes_back_with_the_next_choice(server, browser):
+    history = [{**entry, "road_sidewalk_by_type": {}} for entry in HISTORY]
+    page = _evolution(browser, server, history)
+    page.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")
+    page.select_option("#c-composition-view", "roadType")
+    assert page.is_visible("#c-composition-note") and not page.is_visible("#c-composition-wrap")
+    page.select_option("#c-composition-view", "sidewalk")
+    assert page.is_visible("#c-composition-wrap") and not page.is_visible("#c-composition-note")
+    page.close()
+
+
+def test_the_kerb_chart_starts_with_the_first_kerb_and_gives_way_to_a_note_without_any(server, browser):
+    before = [{**HISTORY[0], "kerb_nodes": 0, "kerb_tagged_pct": 0.0, "kerb_tactile_pct": 0.0}]
+    old = {k: v for k, v in HISTORY[1].items() if not k.startswith("kerb_")}
+    page = _evolution(browser, server, [*before, old, *HISTORY[2:]])
+    kerbs = "window.__charts.filter((c) => c.datasets[0].label === 'kerb=*').map((c) => c.datasets.map((d) => d.data))"
+    assert page.evaluate(kerbs) == [[[None, None, 72.1, 72.1], [None, None, 83.4, 83.4]]]
+    assert page.is_visible("#c-kerb-wrap") and not page.is_visible("#c-kerb-note")
+    page.close()
+    page = _evolution(browser, server, [*before, old])
+    assert page.evaluate(kerbs) == []
+    assert page.is_visible("#c-kerb-note") and not page.is_visible("#c-kerb-wrap")
     page.close()

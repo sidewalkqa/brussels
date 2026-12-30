@@ -1,8 +1,9 @@
 import { html } from '../shared/html.js';
 import { i18n } from '../shared/i18n.js';
 import { DEFECT_GROUPS, targetColor } from '../map/quality-layers.js';
-import { chartCard } from './charts.js';
+import { chartCard, detailsSection } from './charts.js';
 import { ONE_DECIMAL, TWO_DECIMALS, formatKm, formatNumber, formatPercent } from './format.js';
+import { HEADLINES, deltaCard, deltaCards, loadHistory, snapshotBefore } from './headline.js';
 import { CROSSING_TAG_CHARTS, drawStatsCharts } from './stats-charts.js';
 import { crossingCounts, defectCounts, indicators, share } from './stats-data.js';
 
@@ -44,28 +45,44 @@ function defectsSection(s) {
     </div>`;
 }
 
-function documentationSection(s) {
+function headlineCards(s, history) {
+  const today = history[history.length - 1];
+  if (today) {
+    const reference = { textKey: 'evolution.deltas.since', from: snapshotBefore(history, today.date) };
+    return deltaCards(HEADLINES, today, [reference], { linked: true });
+  }
+  const swRoad = s.sidewalk_roads || {};
+  const doc = swRoad.documentation || {};
+  return deltaCard({ label: i18n.t('evolution.headline.sidewalks'), value: doc.documented_pct, unit: '%' });
+}
+
+function documentationSection(s, history) {
   const swRoad = s.sidewalk_roads || {};
   const doc = swRoad.documentation || {};
   return html`
     <div class="section" id="documentation">
       <div class="section-title">${i18n.t('stats.documentation.title')}</div>
-      <div class="documentation">
-        <div>
-          <div class="headline">${formatPercent(doc.documented_pct)}</div>
-          ${doc.total > 0 && html`<div class="headline-count">${i18n.t('stats.documentation.count', { documented: formatNumber(doc.documented), total: formatNumber(doc.total) })}</div>`}
-          <div class="headline-method">${i18n.t('stats.documentation.method')}</div>
-        </div>
-        <div class="indicators">
-          ${indicators(s).map(({ labelKey, hintKey, pct }) => html`
-          <div class="indicator">
-            <div class="row-top">
-              <span class="label">${i18n.t(labelKey)} <span class="hint">${i18n.t(hintKey)}</span></span>
-              <span class="v">${formatPercent(pct)}</span>
-            </div>
-            <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
-          </div>`)}
-        </div>
+      <div class="headline-grid">${headlineCards(s, history)}</div>
+      <div class="indicators">
+        ${indicators(s).map(({ labelKey, hintKey, pct }) => html`
+        <div class="indicator">
+          <div class="row-top">
+            <span class="label">${i18n.t(labelKey)} <span class="hint">${i18n.t(hintKey)}</span></span>
+            <span class="v">${formatPercent(pct)}</span>
+          </div>
+          <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>`)}
+      </div>
+      <h3 class="sub-title">${i18n.t('stats.sidewalkTags.title')}</h3>
+      <div class="section-intro">${i18n.t('stats.documentation.method')}</div>
+      <div class="kpi-grid">
+        ${kpi({ label: i18n.t('stats.sidewalkTags.documented'), value: formatNumber(doc.documented), sub: i18n.t('stats.sidewalkTags.ofRoads', { total: formatNumber(doc.total) }) })}
+        ${kpi({ label: i18n.t('stats.sidewalkTags.partial'), value: formatPercent(doc.partial_pct) })}
+        ${kpi({ label: i18n.t('stats.sidewalkTags.untagged'), value: formatPercent(doc.untagged_pct) })}
+      </div>
+      <div class="charts">
+        ${chartCard({ id: 'c-sw-n', title: i18n.t('stats.sidewalkTags.chartCount') })}
+        ${chartCard({ id: 'c-sw-km', title: i18n.t('stats.sidewalkTags.chartKm') })}
       </div>
     </div>`;
 }
@@ -154,57 +171,6 @@ function crossingTagsSection(s) {
     </div>`;
 }
 
-function networkSection(s) {
-  const net = s.network || {};
-  const graph = s.graph || {};
-  const catD = net.km_by_category || {};
-  return html`
-    <div class="section">
-      <div class="section-title">${i18n.t('stats.network.title')}</div>
-      <div class="kpi-grid">
-        ${kpi({ label: i18n.t('stats.network.totalLength'), value: formatKm(net.total_km), unit: 'km' })}
-        ${kpi({ label: i18n.t('stats.network.nodes'), value: formatNumber(graph.nodes) })}
-        ${kpi({ label: i18n.t('stats.network.edges'), value: formatNumber(graph.edges) })}
-        ${kpi({ label: i18n.t('stats.network.pedestrian'), value: formatKm(catD.pedestrian), unit: 'km' })}
-        ${kpi({ label: i18n.t('stats.network.roads'), value: formatKm(catD.road), unit: 'km' })}
-        ${kpi({
-          label: i18n.t('stats.network.cycleways'),
-          value: formatKm((catD.cycleway_foot_yes || 0) + (catD.cycleway_no_foot || 0)),
-          unit: 'km',
-          sub: i18n.t('stats.network.cyclewaysSub', { footYes: formatKm(catD.cycleway_foot_yes), noFoot: formatKm(catD.cycleway_no_foot) }),
-        })}
-        ${kpi({
-          label: i18n.t('stats.network.density'),
-          value: catD.road > 0 ? formatNumber(catD.pedestrian / catD.road, TWO_DECIMALS) : '—',
-          sub: i18n.t('stats.network.densitySub'),
-        })}
-      </div>
-      <div class="charts">
-        ${chartCard({ id: 'c-cat', title: i18n.t('stats.network.chartCategory') })}
-        ${chartCard({ id: 'c-hw', title: i18n.t('stats.network.chartHighway') })}
-      </div>
-    </div>`;
-}
-
-function sidewalkTagsSection(s) {
-  const swRoad = s.sidewalk_roads || {};
-  const doc = swRoad.documentation || {};
-  return html`
-    <div class="section">
-      <div class="section-title">${i18n.t('stats.sidewalkTags.title')}</div>
-      <div class="kpi-grid">
-        ${kpi({ label: i18n.t('stats.sidewalkTags.segments'), value: formatNumber(doc.total) })}
-        ${kpi({ label: i18n.t('stats.sidewalkTags.documented'), value: formatPercent(doc.documented_pct), sub: i18n.t('stats.sidewalkTags.documentedSub') })}
-        ${kpi({ label: i18n.t('stats.sidewalkTags.partial'), value: formatPercent(doc.partial_pct) })}
-        ${kpi({ label: i18n.t('stats.sidewalkTags.untagged'), value: formatPercent(doc.untagged_pct) })}
-      </div>
-      <div class="charts">
-        ${chartCard({ id: 'c-sw-n', title: i18n.t('stats.sidewalkTags.chartCount') })}
-        ${chartCard({ id: 'c-sw-km', title: i18n.t('stats.sidewalkTags.chartKm') })}
-      </div>
-    </div>`;
-}
-
 function spatialSection(s) {
   const gaps = s.sidewalk_gaps || {};
   return html`
@@ -227,39 +193,66 @@ function spatialSection(s) {
     </div>`;
 }
 
-function simulationSection(s) {
-  const routing = s.routing || {};
-  const od = s.od_sampling || {};
+function networkDetails(s) {
+  const net = s.network || {};
+  const graph = s.graph || {};
+  const catD = net.km_by_category || {};
   return html`
-    <div class="section">
-      <div class="section-title">${i18n.t('stats.simulation.title')}</div>
-      <div class="kpi-grid">
-        ${kpi({ label: i18n.t('stats.simulation.trips'), value: formatNumber(routing.routed_trips) })}
-        ${kpi({
-          label: i18n.t('stats.simulation.avgDistance'),
-          value: routing.avg_distance_m != null ? formatNumber(routing.avg_distance_m / 1000, TWO_DECIMALS) : '—',
-          unit: 'km',
-        })}
-        ${kpi({ label: i18n.t('stats.simulation.odPoints'), value: formatNumber(od.od_points) })}
-        ${kpi({
-          label: i18n.t('stats.simulation.computeTime'),
-          value: routing.routing_time_s != null ? formatNumber(routing.routing_time_s, ONE_DECIMAL) : '—',
-          unit: 's',
-        })}
-      </div>
+    <h3 class="sub-title">${i18n.t('stats.network.title')}</h3>
+    <div class="section-intro">${i18n.t('stats.network.intro')}</div>
+    <div class="kpi-grid">
+      ${kpi({ label: i18n.t('stats.network.totalLength'), value: formatKm(net.total_km), unit: 'km' })}
+      ${kpi({ label: i18n.t('stats.network.nodes'), value: formatNumber(graph.nodes) })}
+      ${kpi({ label: i18n.t('stats.network.edges'), value: formatNumber(graph.edges) })}
+      ${kpi({ label: i18n.t('stats.network.pedestrian'), value: formatKm(catD.pedestrian), unit: 'km' })}
+      ${kpi({ label: i18n.t('stats.network.roads'), value: formatKm(catD.road), unit: 'km' })}
+      ${kpi({
+        label: i18n.t('stats.network.cycleways'),
+        value: formatKm((catD.cycleway_foot_yes || 0) + (catD.cycleway_no_foot || 0)),
+        unit: 'km',
+        sub: i18n.t('stats.network.cyclewaysSub', { footYes: formatKm(catD.cycleway_foot_yes), noFoot: formatKm(catD.cycleway_no_foot) }),
+      })}
+      ${kpi({
+        label: i18n.t('stats.network.density'),
+        value: catD.road > 0 ? formatNumber(catD.pedestrian / catD.road, TWO_DECIMALS) : '—',
+        sub: i18n.t('stats.network.densitySub'),
+      })}
+    </div>
+    <div class="charts">
+      ${chartCard({ id: 'c-cat', title: i18n.t('stats.network.chartCategory') })}
+      ${chartCard({ id: 'c-hw', title: i18n.t('stats.network.chartHighway') })}
     </div>`;
 }
 
-function render(s) {
+function simulationDetails(s) {
+  const routing = s.routing || {};
+  const od = s.od_sampling || {};
+  return html`
+    <h3 class="sub-title">${i18n.t('stats.simulation.title')}</h3>
+    <div class="kpi-grid">
+      ${kpi({ label: i18n.t('stats.simulation.trips'), value: formatNumber(routing.routed_trips) })}
+      ${kpi({
+        label: i18n.t('stats.simulation.avgDistance'),
+        value: routing.avg_distance_m != null ? formatNumber(routing.avg_distance_m / 1000, TWO_DECIMALS) : '—',
+        unit: 'km',
+      })}
+      ${kpi({ label: i18n.t('stats.simulation.odPoints'), value: formatNumber(od.od_points) })}
+      ${kpi({
+        label: i18n.t('stats.simulation.computeTime'),
+        value: routing.routing_time_s != null ? formatNumber(routing.routing_time_s, ONE_DECIMAL) : '—',
+        unit: 's',
+      })}
+    </div>`;
+}
+
+function render(s, history) {
   document.getElementById('main').innerHTML = html`${[
     defectsSection(s),
-    documentationSection(s),
+    documentationSection(s, history),
     crossingsSection(s),
     crossingTagsSection(s),
-    networkSection(s),
-    sidewalkTagsSection(s),
     spatialSection(s),
-    simulationSection(s),
+    detailsSection(i18n.t('stats.technical'), [networkDetails(s), simulationDetails(s)]),
   ]}`;
   requestAnimationFrame(() => drawStatsCharts(s));
 }
@@ -272,7 +265,9 @@ fetch(i18n.dataUrl('state.txt')).then(r => r.text()).then(txt => {
   }
 }).catch(() => {});
 
-fetch(i18n.dataUrl('stats.json'))
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-  .then(render)
+const loadStats = () => fetch(i18n.dataUrl('stats.json'))
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+
+Promise.all([loadStats(), loadHistory().catch(() => [])])
+  .then(([s, history]) => render(s, history))
   .catch(e => { document.getElementById('loading').textContent = i18n.t('common.error', { message: String(e) }); });

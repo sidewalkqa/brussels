@@ -244,3 +244,48 @@ def test_the_chart_pages_draw_with_the_pinned_chart_js(browser, site, path):
         assert chart["painted"] > 0, chart
     assert problems == []
     page.close()
+
+
+def test_every_highway_type_keeps_its_name_and_the_colour_of_its_category(browser, site):
+    page = browser.new_page()
+    kms = {
+        name: 1200 - 100 * i
+        for i, name in enumerate(
+            [
+                "footway",
+                "residential",
+                "service",
+                "tertiary",
+                "cycleway",
+                "path",
+                "platform",
+                "secondary",
+                "primary",
+                "pedestrian",
+                "track",
+                "steps",
+            ]
+        )
+    }
+    stats = json.loads(json.dumps(STATS))
+    stats["network"]["km_by_highway"] = kms
+    page.route("**/stats.json", lambda r: r.fulfill(body=json.dumps(stats), content_type="application/json"))
+    page.goto(site + "stats.html")
+    page.wait_for_selector("#c-hw", state="attached")
+    page.evaluate("document.querySelector('details').open = true")
+    page.wait_for_function("() => window.Chart && Chart.getChart('c-hw')?.height > 0", timeout=20000)
+    page.wait_for_timeout(500)
+    chart = page.evaluate("""() => {
+      const { scales, data } = Chart.getChart('c-hw');
+      const colors = data.datasets[0].backgroundColor;
+      return {
+        names: scales.y.ticks.map(({ label }) => label),
+        unit: [scales.x.options.title.text, scales.y.options.title.text ?? null],
+        colors: Object.fromEntries(data.labels.map((label, i) => [label, colors[i]])),
+      };
+    }""")
+    assert chart["names"] == list(kms)
+    assert chart["unit"][0] == "km" and chart["unit"][1] != "km"
+    assert chart["colors"]["platform"] == chart["colors"]["track"] == chart["colors"]["footway"]
+    assert chart["colors"]["residential"] != chart["colors"]["footway"]
+    page.close()

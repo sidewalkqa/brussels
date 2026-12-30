@@ -98,6 +98,9 @@ HISTORY_PATHS = frozenset(
         "footway_surface_pct",
         "footway_traffic_island",
         "footway_ways",
+        "kerb_nodes",
+        "kerb_tactile_pct",
+        "kerb_tagged_pct",
         "km_by_highway",
         "ped_km",
         "road_km",
@@ -198,7 +201,7 @@ def front_js() -> str:
 def page_js(page: str) -> str:
     modules = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "pages").glob(f"{page}-*.js"))
     assert modules
-    return "\n".join(read_text(name) for name in (f"pages/{page}.js", *modules))
+    return "\n".join(read_text(name) for name in (f"pages/{page}.js", "pages/headline.js", *modules))
 
 
 def local_scripts(html: str) -> set:
@@ -372,7 +375,7 @@ def assert_layer_contract(geojson_path, layer: str) -> list:
     return real
 
 
-_HISTORY_PREFIXES = ("road_", "sidewalk_", "km_by", "footway_", "crossing_", "ped_", "cycleway_")
+_HISTORY_PREFIXES = ("road_", "sidewalk_", "km_by", "footway_", "crossing_", "ped_", "cycleway_", "kerb_")
 
 
 def history_reads(src: str) -> set:
@@ -384,7 +387,7 @@ def history_reads(src: str) -> set:
     return keys - {"date", "type"}
 
 
-def evolution_ped_types(src: str) -> set:
+def chart_ped_types(src: str) -> set:
     found = re.search(r"const PED_TYPES = \[([^\]]*)\]", src)
     assert found
     return set(re.findall(r"'(\w+)'", found.group(1)))

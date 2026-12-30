@@ -15,6 +15,8 @@ export const COLORS = {
   gray: '#999', grayLine: '#9ca3af', untagged: '#bbb', absent: '#ddd',
 };
 
+export const PED_TYPES = ['footway', 'pedestrian', 'path', 'living_street', 'steps', 'elevator', 'track', 'bridleway', 'platform', 'corridor'];
+
 export const CROSSING_STATUSES = [
   { value: 'complete', labelKey: 'layer.crossingStatus.complete', color: COLORS.green },
   { value: 'legacy',   labelKey: 'layer.crossingStatus.legacy',   color: COLORS.purple },
@@ -84,6 +86,20 @@ export const chartCard = ({ id, title, subtitle, withNote }) => html`
     <div class="chart-wrap" id="${id}-wrap"><canvas id="${id}"></canvas></div>
     ${withNote && html`<p class="chart-note" id="${id}-note" hidden></p>`}
   </div>`;
+
+export const chartPicker = ({ id, label, views }) => html`
+  <div class="chart-card">
+    <label class="chart-picker">${label} <select id="${id}-view">${views.map(({ value, titleKey }) => html`<option value="${value}">${i18n.t(titleKey)}</option>`)}</select></label>
+    <div class="subtitle" id="${id}-subtitle"></div>
+    <div class="chart-wrap" id="${id}-wrap"><canvas id="${id}"></canvas></div>
+    <p class="chart-note" id="${id}-note" hidden></p>
+  </div>`;
+
+export const detailsSection = (title, body) => html`
+  <details class="section">
+    <summary class="section-title">${title}</summary>
+    ${body}
+  </details>`;
 
 export function replaceChartWithNote(id, text) {
   removeChart(id);

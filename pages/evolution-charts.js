@@ -1,12 +1,10 @@
 import { i18n } from '../shared/i18n.js';
-import { COLORS, CROSSING_STATUSES, categoryAxis, chartOptions, drawChart, drawDoughnut, replaceChartWithNote, restoreChart, valueAxis } from './charts.js';
+import { COLORS, CROSSING_STATUSES, PED_TYPES, categoryAxis, chartOptions, drawChart, drawDoughnut, replaceChartWithNote, restoreChart, valueAxis } from './charts.js';
 import { formatDay, formatKm, formatNumber, formatPercent, formatShare, formatSnapshot } from './format.js';
 
 Chart.defaults.elements.line.tension = 0.25;
 Chart.defaults.elements.point.radius = 2.5;
 Chart.defaults.elements.point.hoverRadius = 5;
-
-const PED_TYPES = ['footway', 'pedestrian', 'path', 'living_street', 'steps', 'elevator', 'track', 'bridleway', 'platform', 'corridor'];
 
 const HIGHWAY_LINES = [
   { label: 'footway',     color: COLORS.green },
@@ -93,27 +91,27 @@ function drawAreas(id, { data, labels }, areas) {
   });
 }
 
-function drawPedestrianKm(view) {
-  drawLines('c-ped-km', view, [
+function drawPedestrianKm(id, view) {
+  drawLines(id, view, [
     { label: i18n.t('evolution.headline.pedNetwork'), key: 'ped_km', color: COLORS.green, fill: true },
   ], { unit: 'km' });
 }
 
-function drawAllKm(view) {
-  drawLines('c-all-km', view, [
+function drawAllKm(id, view) {
+  drawLines(id, view, [
     { label: i18n.t('evolution.series.pedestrian'), key: 'ped_km',      color: COLORS.green },
     { label: i18n.t('evolution.series.roads'),      key: 'road_km',     color: COLORS.red },
     { label: i18n.t('evolution.series.cycleway'),   key: 'cycleway_km', color: COLORS.blue },
   ], { unit: 'km' });
 }
 
-function drawHighwayKm(view) {
+function drawHighwayKm(id, view) {
   const lines = HIGHWAY_LINES.map(({ label, color }) => ({
     label,
     color,
     values: view.data.map(d => (d.km_by_highway || {})[label] ?? 0),
   }));
-  drawLines('c-hw-km', view, lines, { unit: 'km' });
+  drawLines(id, view, lines, { unit: 'km' });
 }
 
 function drawDocumentation(view) {
@@ -139,6 +137,19 @@ function drawAccessibility(view) {
     { label: i18n.t('evolution.series.footwaySmoothness'),     key: 'footway_smoothness_pct', color: COLORS.blue },
     { label: i18n.t('evolution.series.crossingTactilePaving'), key: 'tactile_paving_pct',     color: COLORS.green },
   ], { percent: true });
+}
+
+function drawKerbs(view) {
+  if (!view.data.some(d => d.kerb_nodes > 0)) {
+    replaceChartWithNote('c-kerb', i18n.t('evolution.quality.kerbNoData'));
+    return;
+  }
+  const lines = [
+    { label: 'kerb=*',           key: 'kerb_tagged_pct',  color: COLORS.cyan },
+    { label: 'tactile_paving=*', key: 'kerb_tactile_pct', color: COLORS.green },
+  ].map(line => ({ ...line, values: view.data.map(d => d.kerb_nodes > 0 ? d[line.key] : null) }));
+  restoreChart('c-kerb');
+  drawLines('c-kerb', view, lines, { percent: true });
 }
 
 function drawCrossingTags(view) {
@@ -171,10 +182,10 @@ function footwaySubtypes(entry) {
   };
 }
 
-function drawFootwayMix(view) {
+function drawFootwayMix(id, view) {
   const subtypes = view.data.map(footwaySubtypes);
   const values = subtype => subtypes.map(counts => counts[subtype]);
-  drawAreas('c-fw-mix', view, [
+  drawAreas(id, view, [
     { label: 'footway=sidewalk',                         values: values('sidewalk'), color: COLORS.green },
     { label: 'footway=crossing',                         values: values('crossing'), color: COLORS.cyan },
     { label: 'footway=link',                             values: values('link'),     color: COLORS.purple },
@@ -184,13 +195,13 @@ function drawFootwayMix(view) {
   ]);
 }
 
-function drawSidewalkMix(view) {
+function drawSidewalkMix(id, view) {
   const untagged = view.data.map(d => Math.max(0, (d.road_ways || 0)
     - (d.road_sidewalk_separate || 0)
     - (d.road_sidewalk_yes_or_both || 0)
     - (d.road_sidewalk_partial || 0)
     - (d.road_sidewalk_no_explicit || 0)));
-  drawAreas('c-sw-mix', view, [
+  drawAreas(id, view, [
     { ...SIDEWALK_VALUES.separate,    key: 'road_sidewalk_separate' },
     { ...SIDEWALK_VALUES.yes_or_both, key: 'road_sidewalk_yes_or_both' },
     { ...SIDEWALK_VALUES.partial,     key: 'road_sidewalk_partial' },
@@ -208,15 +219,15 @@ function roadTypeShares(byType, { labelKey, highways }) {
   return { label: i18n.t(labelKey), total, ...shares, untagged: Math.max(0, Number((100 - tagged).toFixed(1))) };
 }
 
-function drawSidewalkByType(entry) {
+function drawSidewalkByType(id, { data }) {
+  const entry = data[data.length - 1];
   const byType = entry.road_sidewalk_by_type || {};
   if (Object.keys(byType).length === 0) {
-    replaceChartWithNote('c-sw-by-type', i18n.t('evolution.sidewalks.noData', { date: formatDay(entry.date) }));
+    replaceChartWithNote(id, i18n.t('evolution.composition.noData', { date: formatDay(entry.date) }));
     return;
   }
-  restoreChart('c-sw-by-type');
   const groups = ROAD_TYPE_GROUPS.map(group => roadTypeShares(byType, group));
-  drawChart('c-sw-by-type', {
+  drawChart(id, {
     type: 'bar',
     data: {
       labels: groups.map(({ label }) => label),
@@ -249,21 +260,42 @@ function drawCrossingStatuses(entry) {
   drawDoughnut('c-xing-values', slices, count => formatShare(count, total));
 }
 
-export function drawPeriodCharts(data, zoomed) {
-  const view = { data, labels: data.map(formatSnapshot), zoomed };
-  drawPedestrianKm(view);
-  drawAllKm(view);
-  drawHighwayKm(view);
-  drawDocumentation(view);
-  drawCrossings(view);
-  drawCrossingTags(view);
-  drawAccessibility(view);
-  drawFootwayMix(view);
-  drawSidewalkMix(view);
+export const NETWORK_VIEWS = [
+  { value: 'pedestrian', titleKey: 'evolution.network.pedTitle', subtitle: PED_TYPES.join(' + '), draw: drawPedestrianKm },
+  { value: 'highway',    titleKey: 'evolution.network.hwTitle',  subtitleKey: 'evolution.network.hwSubtitle',  draw: drawHighwayKm },
+  { value: 'all',        titleKey: 'evolution.network.allTitle', subtitleKey: 'evolution.network.allSubtitle', draw: drawAllKm },
+];
 
-  const last = data[data.length - 1];
-  drawSidewalkByType(last);
-  drawCrossingStatuses(last);
+export const COMPOSITION_VIEWS = [
+  { value: 'footway',  titleKey: 'evolution.composition.footwayTitle',  subtitleKey: 'evolution.composition.footwaySubtitle',  draw: drawFootwayMix },
+  { value: 'sidewalk', titleKey: 'evolution.composition.sidewalkTitle', subtitleKey: 'evolution.composition.sidewalkSubtitle', draw: drawSidewalkMix },
+  { value: 'roadType', titleKey: 'evolution.composition.roadTypeTitle', subtitleKey: 'evolution.composition.roadTypeSubtitle', draw: drawSidewalkByType },
+];
+
+const PICKERS = { 'c-network': NETWORK_VIEWS, 'c-composition': COMPOSITION_VIEWS };
+let shownView = null;
+
+function drawPicked(id) {
+  const chosen = document.getElementById(`${id}-view`).value;
+  const { subtitle, subtitleKey, draw } = PICKERS[id].find(({ value }) => value === chosen);
+  document.getElementById(`${id}-subtitle`).textContent = subtitle ?? i18n.t(subtitleKey);
+  restoreChart(id);
+  draw(id, shownView);
+}
+
+export function listenToPickers() {
+  Object.keys(PICKERS).forEach(id => document.getElementById(`${id}-view`).addEventListener('change', () => drawPicked(id)));
+}
+
+export function drawPeriodCharts(data, zoomed) {
+  shownView = { data, labels: data.map(formatSnapshot), zoomed };
+  Object.keys(PICKERS).forEach(drawPicked);
+  drawDocumentation(shownView);
+  drawCrossings(shownView);
+  drawCrossingTags(shownView);
+  drawAccessibility(shownView);
+  drawKerbs(shownView);
+  drawCrossingStatuses(data[data.length - 1]);
 }
 
 export function pedestrianKmByType(lastSnapshot, dailyEntry) {

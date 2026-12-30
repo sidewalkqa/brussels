@@ -1,24 +1,19 @@
 import { html } from '../shared/html.js';
 import { i18n } from '../shared/i18n.js';
-import { chartCard } from './charts.js';
-import { drawComparisonCharts, drawPeriodCharts, pedestrianKmByType } from './evolution-charts.js';
-import { formatChange, formatDay, formatKm, formatPercent, formatPoints } from './format.js';
+import { chartCard, chartPicker, detailsSection } from './charts.js';
+import { COMPOSITION_VIEWS, NETWORK_VIEWS, drawComparisonCharts, drawPeriodCharts, listenToPickers, pedestrianKmByType } from './evolution-charts.js';
+import { formatDay } from './format.js';
+import { HEADLINES, deltaCard, deltaCards, loadHistory } from './headline.js';
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 const DEFAULT_MONTHS = 6;
 const YEAR_TOLERANCE_DAYS = 45;
 
-const HEADLINES = [
-  { labelKey: 'evolution.headline.sidewalks',     key: 'sidewalk_documented_pct', unit: '%', documentation: true },
-  { labelKey: 'evolution.headline.tactilePaving', key: 'tactile_paving_pct',      unit: '%', documentation: true },
-  { labelKey: 'evolution.headline.crossings',     key: 'crossing_tagged_pct',     unit: '%', documentation: true },
-  { labelKey: 'evolution.headline.pedNetwork',    key: 'ped_km',                  unit: 'km' },
-];
-
 const OTHER_DELTAS = [
   { labelKey: 'evolution.deltas.footwaySidewalk',   key: 'footway_sidewalk',      unit: '' },
   { labelKey: 'evolution.deltas.crossingNodes',     key: 'crossing_nodes',        unit: '' },
   { labelKey: 'evolution.deltas.crossingWays',      key: 'footway_crossing',      unit: '' },
+  { labelKey: 'evolution.deltas.kerbs',             key: 'kerb_nodes',            unit: '' },
   { labelKey: 'evolution.deltas.sidewalksSeparate', key: 'sidewalk_separate_pct', unit: '%' },
 ];
 
@@ -33,41 +28,11 @@ function defaultStart(minDate, maxDate) {
   return start > minDate ? start : minDate;
 }
 
-const withUnit = (text, unit) => unit ? `${text} ${unit}` : text;
-const showValue = (value, unit) => unit === '%' ? formatPercent(value) : withUnit(formatKm(value), unit);
-const showDelta = (delta, unit) => unit === '%'
-  ? i18n.t('evolution.deltas.points', { value: formatPoints(delta) })
-  : withUnit(formatChange(delta), unit);
-
-function deltaCard({ label, value, unit, documentation = false, changes }) {
-  return html`
-    <div class="delta">
-      <div class="delta-label">${label}</div>
-      <div class="delta-val">${showValue(value, unit)}</div>
-      ${changes.map(({ textKey, delta, date }) => {
-        const rounded = Math.round(delta * 10) / 10;
-        return html`<div class="delta-sub${documentation && rounded > 0 ? ' up' : ''}">${i18n.t(textKey, { delta: showDelta(rounded, unit), date: formatDay(date) })}</div>`;
-      })}
-    </div>`;
-}
-
 function yearBefore(data, entry) {
   const target = Date.parse(monthsBefore(entry.date, 12));
   const days = d => Math.abs(Date.parse(d.date) - target) / DAY_MS;
   const nearest = data.reduce((best, d) => days(d) < days(best) ? d : best);
   return days(nearest) <= YEAR_TOLERANCE_DAYS ? nearest : null;
-}
-
-function deltaCards(items, last, references) {
-  return items.filter(({ key }) => last[key] != null).map(({ labelKey, key, unit, documentation }) => deltaCard({
-    label: i18n.t(labelKey),
-    value: last[key],
-    unit,
-    documentation,
-    changes: references
-      .filter(({ from }) => from && from.date !== last.date && from[key] != null)
-      .map(({ textKey, from }) => ({ textKey, delta: last[key] - from[key], date: from.date })),
-  }));
 }
 
 function comparisonCards(lastSnapshot, dailyEntry) {
@@ -78,12 +43,6 @@ function comparisonCards(lastSnapshot, dailyEntry) {
     changes: [{ textKey: 'evolution.deltas.since', delta: after - before, date: lastSnapshot.date }],
   }));
 }
-
-const detailsSection = (title, body) => html`
-  <details class="section">
-    <summary class="section-title">${title}</summary>
-    ${body}
-  </details>`;
 
 function introSection(data, dailyEntry) {
   const first = data[0];
@@ -128,17 +87,14 @@ const qualitySection = () => html`
     ${chartCard({ id: 'c-sw-pct', title: i18n.t('evolution.quality.swTitle'), subtitle: i18n.t('evolution.quality.swSubtitle') })}
     ${chartCard({ id: 'c-xing', title: i18n.t('evolution.quality.xingTitle'), subtitle: i18n.t('evolution.quality.xingSubtitle') })}
     ${chartCard({ id: 'c-acc', title: i18n.t('evolution.quality.accTitle'), subtitle: i18n.t('evolution.quality.accSubtitle') })}
+    ${chartCard({ id: 'c-kerb', title: i18n.t('evolution.quality.kerbTitle'), subtitle: i18n.t('evolution.quality.kerbSubtitle'), withNote: true })}
   </div>`;
 
 const networkSection = () => html`
   <div class="section">
     <div class="section-title">${i18n.t('evolution.network.title')}</div>
-    ${chartCard({ id: 'c-ped-km', title: i18n.t('evolution.network.pedTitle'), subtitle: 'footway + pedestrian + path + living_street + steps + elevator' })}
-  </div>
-  ${detailsSection(i18n.t('evolution.network.moreTitle'), [
-    chartCard({ id: 'c-all-km', title: i18n.t('evolution.network.allTitle'), subtitle: i18n.t('evolution.network.allSubtitle') }),
-    chartCard({ id: 'c-hw-km', title: i18n.t('evolution.network.hwTitle'), subtitle: i18n.t('evolution.network.hwSubtitle') }),
-  ])}`;
+    ${chartPicker({ id: 'c-network', label: i18n.t('evolution.show'), views: NETWORK_VIEWS })}
+  </div>`;
 
 const comparisonSection = (lastSnapshot, dailyEntry) => detailsSection(i18n.t('evolution.compare.title'), [
   chartCard({
@@ -155,15 +111,10 @@ const crossingTagsSection = () => detailsSection(i18n.t('evolution.crossingTags.
   chartCard({ id: 'c-xing-values', title: '', subtitle: i18n.t('evolution.crossingTags.valuesSubtitle'), withNote: true }),
 ]);
 
-const footwaysSection = () => detailsSection(
-  i18n.t('evolution.footways.title'),
-  chartCard({ id: 'c-fw-mix', title: i18n.t('evolution.footways.mixTitle'), subtitle: i18n.t('evolution.footways.mixSubtitle') }),
+const compositionSection = () => detailsSection(
+  i18n.t('evolution.composition.title'),
+  chartPicker({ id: 'c-composition', label: i18n.t('evolution.show'), views: COMPOSITION_VIEWS }),
 );
-
-const sidewalksSection = () => detailsSection(i18n.t('evolution.sidewalks.title'), [
-  chartCard({ id: 'c-sw-mix', title: i18n.t('evolution.sidewalks.mixTitle'), subtitle: i18n.t('evolution.sidewalks.mixSubtitle') }),
-  chartCard({ id: 'c-sw-by-type', title: i18n.t('evolution.sidewalks.byTypeTitle'), subtitle: i18n.t('evolution.sidewalks.byTypeSubtitle'), withNote: true }),
-]);
 
 const otherDeltasSection = () => detailsSection(i18n.t('evolution.deltas.moreTitle'), html`<div class="delta-grid" id="deltas"></div>`);
 
@@ -181,15 +132,24 @@ function render(data) {
     networkSection(),
     showComparison && comparisonSection(lastSnapshot, dailyEntry),
     crossingTagsSection(),
-    footwaysSection(),
-    sidewalksSection(),
+    compositionSection(),
     otherDeltasSection(),
   ]}`;
 
   requestAnimationFrame(() => {
     if (showComparison) drawComparisonCharts(lastSnapshot, dailyEntry);
+    listenToPickers();
     setupPeriodControls(data);
+    showLinkedChart();
   });
+}
+
+function showLinkedChart() {
+  const card = document.getElementById(location.hash.slice(1))?.closest('.chart-card');
+  if (!card) return;
+  const details = card.closest('details');
+  if (details) details.open = true;
+  card.scrollIntoView();
 }
 
 function setupPeriodControls(data) {
@@ -240,11 +200,10 @@ function showDeltas(data, first, last) {
   document.getElementById('deltas').innerHTML = html`${deltaCards(OTHER_DELTAS, last, [period])}`;
 }
 
-fetch(`${i18n.dataUrl('history.json')}?t=${Date.now()}`, { cache: 'no-store' })
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+loadHistory()
   .then(data => {
-    if (!Array.isArray(data) || data.length === 0) throw new Error(i18n.t('evolution.emptyHistory'));
-    render(data.sort((a, b) => a.date.localeCompare(b.date)));
+    if (data.length === 0) throw new Error(i18n.t('evolution.emptyHistory'));
+    render(data);
   })
   .catch(e => {
     document.getElementById('loading').textContent = i18n.t('common.error', { message: String(e.message || e) });

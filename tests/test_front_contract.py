@@ -16,8 +16,8 @@ from front_contract import (
     STATS_HTML_PATHS,
     app_stats_block,
     built_layers,
+    chart_ped_types,
     deployed_files,
-    evolution_ped_types,
     filter_values,
     front_js,
     history_reads,
@@ -89,8 +89,8 @@ def test_every_chart_has_its_canvas(page):
     assert sorted(canvases) == sorted(drawn)
 
 
-def test_evolution_pedestrian_types_match_config():
-    assert evolution_ped_types(page_js("evolution")) == PED_HIGHWAY_TYPES
+def test_the_pedestrian_types_of_the_charts_match_the_config():
+    assert chart_ped_types(read_text("pages/charts.js")) == PED_HIGHWAY_TYPES
 
 
 def test_every_local_script_is_deployed_and_triggers_a_site_deploy():

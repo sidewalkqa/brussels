@@ -270,8 +270,8 @@
       "oneSideHint": "{{km}} km de routes à vérifier"
     },
     "documentation": {
-      "title": "Trottoirs documentés dans OSM",
-      "count": "{{documented}} routes sur {{total}}",
+      "title": "Documentation dans OSM",
+      "curve": "Voir la courbe",
       "method": "Une route compte si ses deux côtés sont tagués separate, yes ou no."
     },
     "indicator": {
@@ -328,6 +328,7 @@
     },
     "network": {
       "title": "Réseau",
+      "intro": "Ces longueurs viennent du graphe de la simulation. Elles diffèrent un peu du réseau piéton affiché en haut, compté sur les ways OSM.",
       "totalLength": "Longueur totale",
       "nodes": "Nœuds",
       "edges": "Arêtes",
@@ -342,9 +343,8 @@
     },
     "sidewalkTags": {
       "title": "Tags sidewalk",
-      "segments": "Segments routiers",
       "documented": "Documentés",
-      "documentedSub": "separate, yes ou no, des deux côtés",
+      "ofRoads": "sur {{total}} routes",
       "partial": "Partiels",
       "untagged": "Sans tag",
       "chartCount": "Segments par statut (15 m et plus)",
@@ -368,7 +368,8 @@
       "avgDistance": "Distance moyenne",
       "odPoints": "Points OD",
       "computeTime": "Temps de calcul"
-    }
+    },
+    "technical": "Détails techniques"
   },
   "evolution": {
     "loading": "Chargement de l'historique…",
@@ -411,7 +412,8 @@
       "crossingWays": "Ways footway=crossing",
       "sidewalksSeparate": "Trottoirs séparés",
       "over12Months": "{{delta}} sur 12 mois",
-      "moreTitle": "Autres chiffres"
+      "moreTitle": "Autres chiffres",
+      "kerbs": "Bordures (barrier=kerb)"
     },
     "compare": {
       "title": "Depuis le dernier relevé mensuel",
@@ -428,8 +430,7 @@
       "allTitle": "Réseau global par catégorie",
       "allSubtitle": "Piéton, route, piste cyclable. « Route » regroupe les voies de residential à primary où les piétons marchent sur la chaussée.",
       "hwTitle": "Détail par type highway",
-      "hwSubtitle": "Six types les plus présents en km.",
-      "moreTitle": "Longueur par catégorie et par type"
+      "hwSubtitle": "Six types les plus présents en km."
     },
     "quality": {
       "title": "Documentation dans OSM",
@@ -438,7 +439,10 @@
       "xingTitle": "Traversées : nœuds et ways",
       "xingSubtitle": "Nombre de nœuds highway=crossing et de ways footway=crossing. L'écart n'est pas un nombre d'erreurs : une traversée de service, cycleway ou track n'a pas toujours de way. Les traversées à corriger sont sur la page statistiques.",
       "accTitle": "Surface, smoothness et tactile_paving renseignés",
-      "accSubtitle": "% de chemins piétons avec surface=*, % de chemins piétons avec smoothness=*, % de traversées avec tactile_paving=*."
+      "accSubtitle": "% de chemins piétons avec surface=*, % de chemins piétons avec smoothness=*, % de traversées avec tactile_paving=*.",
+      "kerbTitle": "Bordures renseignées",
+      "kerbSubtitle": "% de nœuds barrier=kerb avec kerb=* et % avec tactile_paving=*. La part baisse quand on ajoute des bordures sans ces tags. Une bordure absente d'OSM n'est pas comptée.",
+      "kerbNoData": "Pas de bordure dans les relevés de cette période."
     },
     "crossingTags": {
       "title": "Tags des nœuds de traversée",
@@ -448,19 +452,6 @@
       "valuesSubtitle": "Répartition des nœuds highway=crossing selon les tags présents, pour le dernier point de la période choisie.",
       "noData": "État des tags pas encore disponible pour le {{date}}. Il apparaîtra quand l'historique aura été recalculé.",
       "noHistory": "Pas encore de données sur ces tags dans l'historique. Elles apparaîtront quand l'historique aura été recalculé."
-    },
-    "footways": {
-      "title": "Composition des chemins piétons",
-      "mixTitle": "Sous-tags footway=* (empilés)",
-      "mixSubtitle": "sidewalk / crossing / link / traffic_island / autre / sans tag. « Autre » : un sous-tag footway=* hors de cette liste ; « sans tag » : aucun sous-tag."
-    },
-    "sidewalks": {
-      "title": "Composition des tags sidewalk sur les routes",
-      "mixTitle": "Tags sidewalk (empilés)",
-      "mixSubtitle": "separate / yes / partial / no / sans tag. Quand des routes passent de « yes » à « separate », leurs trottoirs ont été dessinés comme ways séparés.",
-      "byTypeTitle": "Détail par type de route",
-      "byTypeSubtitle": "Même composition (separate / yes / partial / no / sans tag), ventilée par type de route, pour le point le plus récent de la période sélectionnée.",
-      "noData": "Détail par type de route pas encore disponible pour le {{date}}. Il apparaîtra après la prochaine extraction."
     },
     "series": {
       "pedestrian": "Piéton",
@@ -486,6 +477,17 @@
       "primary": "Primaire",
       "total_one": "{{count}} route au total",
       "total_other": "{{count}} routes au total"
+    },
+    "show": "Afficher",
+    "composition": {
+      "title": "Composition des tags",
+      "footwayTitle": "Sous-tags footway=* (empilés)",
+      "footwaySubtitle": "sidewalk / crossing / link / traffic_island / autre / sans tag. « Autre » : un sous-tag footway=* hors de cette liste ; « sans tag » : aucun sous-tag.",
+      "sidewalkTitle": "Tags sidewalk (empilés)",
+      "sidewalkSubtitle": "separate / yes / partial / no / sans tag. Quand des routes passent de « yes » à « separate », leurs trottoirs ont été dessinés comme ways séparés.",
+      "roadTypeTitle": "Tags sidewalk par type de route",
+      "roadTypeSubtitle": "Répartition separate / yes / partial / no / sans tag pour chaque type de route, au dernier point de la période choisie.",
+      "noData": "Détail par type de route pas encore disponible pour le {{date}}. Il apparaîtra après la prochaine extraction."
     }
   },
   "about": {
