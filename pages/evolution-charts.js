@@ -135,7 +135,7 @@ function drawAccessibility(view) {
   drawLines('c-acc', view, [
     { label: i18n.t('evolution.series.footwaySurface'),        key: 'footway_surface_pct',    color: COLORS.cyan },
     { label: i18n.t('evolution.series.footwaySmoothness'),     key: 'footway_smoothness_pct', color: COLORS.blue },
-    { label: i18n.t('evolution.series.crossingTactilePaving'), key: 'tactile_paving_pct',     color: COLORS.green },
+    { label: i18n.t('evolution.series.crossingTactilePaving'), key: 'crossing_tactile_tagged_pct', color: COLORS.green },
   ], { percent: true });
 }
 

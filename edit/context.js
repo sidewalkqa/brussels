@@ -1,6 +1,10 @@
 import { boxString } from "./candidates.js";
 
 export const CONTEXT_HIGHWAYS = Object.freeze(["footway", "pedestrian", "path", "steps", "cycleway"]);
+export const CONTEXT_ROADS = Object.freeze([
+  "motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link",
+  "unclassified", "residential", "living_street", "service", "busway",
+]);
 
 const EARTH_M_PER_DEG = 111320;
 
@@ -56,7 +60,13 @@ export function tileQuery(tile) {
   return boxString(tile.box);
 }
 
-export function contextFromMapData(elements, highways = CONTEXT_HIGHWAYS) {
+function onewayOf(tags) {
+  if (tags.oneway === "-1" || tags.oneway === "reverse") return -1;
+  if (tags.oneway === "no") return 0;
+  return ["yes", "true", "1"].includes(tags.oneway) || tags.junction === "roundabout" || tags.highway === "motorway" ? 1 : 0;
+}
+
+export function contextFromMapData(elements, highways = [...CONTEXT_HIGHWAYS, ...CONTEXT_ROADS]) {
   const wanted = new Set(highways);
   const coords = new Map();
   for (const e of elements || []) {
@@ -69,11 +79,12 @@ export function contextFromMapData(elements, highways = CONTEXT_HIGHWAYS) {
     if (!wanted.has(tags.highway)) continue;
     const line = (e.nodes || []).map(id => coords.get(id)).filter(Boolean);
     if (line.length < 2) continue;
+    const road = CONTEXT_ROADS.includes(tags.highway);
     out.set(e.id, {
       type: "Feature",
       id: e.id,
       geometry: { type: "LineString", coordinates: line },
-      properties: { osm_id: e.id, highway: tags.highway, footway: tags.footway || "", tags: JSON.stringify(tags) },
+      properties: { osm_id: e.id, highway: tags.highway, footway: tags.footway || "", road, oneway: road ? onewayOf(tags) : 0, tags: JSON.stringify(tags) },
     });
   }
   return out;

@@ -87,6 +87,7 @@ HISTORY_PATHS = frozenset(
         "crossing_nodes",
         "crossing_signals_pct",
         "crossing_status",
+        "crossing_tactile_tagged_pct",
         "crossing_tagged_pct",
         "cycleway_km",
         "footway_crossing",
@@ -112,7 +113,6 @@ HISTORY_PATHS = frozenset(
         "road_ways",
         "sidewalk_documented_pct",
         "sidewalk_separate_pct",
-        "tactile_paving_pct",
     }
 )
 

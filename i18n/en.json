@@ -742,7 +742,7 @@
       "loading": "Reading the surroundings on OSM ({{loaded}}/{{total}})… You can choose right after.",
       "error": "Could not read the street's surroundings: {{message}}",
       "retry": "Read the surroundings again",
-      "shown": "Surroundings read live from OSM: sidewalks, paths and steps in dashed cyan, cycleways in blue."
+      "shown": "Surroundings read live from OSM: sidewalks, paths and steps in dashed cyan, cycleways in blue, other roads in white (arrow: one-way). A sidewalk along another carriageway does not count for this one."
     },
     "sending": {
       "preparing": "Preparing to send:",

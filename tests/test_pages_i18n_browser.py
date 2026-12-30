@@ -132,7 +132,7 @@ def _entry(date, kind, step):
         "crossing_tagged_pct": 70.5 + step / 10,
         "sidewalk_documented_pct": 60.2 + step / 10,
         "sidewalk_separate_pct": 30.1,
-        "tactile_paving_pct": 40.3,
+        "crossing_tactile_tagged_pct": 40.3,
         "kerb_nodes": 5000 + step,
         "kerb_tagged_pct": 72.1,
         "kerb_tactile_pct": 83.4,
@@ -452,9 +452,9 @@ def _moved(date, kind, **changes):
 
 def test_evolution_opens_with_four_figures_over_the_period_and_twelve_months(server, browser):
     history = [
-        _moved("2025-11-01", "monthly", sidewalk_documented_pct=40.0, tactile_paving_pct=42.0, ped_km=1900.0),
-        _moved("2026-09-01", "monthly", sidewalk_documented_pct=48.0, tactile_paving_pct=41.0, ped_km=2000.0),
-        _moved("2026-11-07", "daily", sidewalk_documented_pct=50.0, tactile_paving_pct=40.0, ped_km=2010.0),
+        _moved("2025-11-01", "monthly", sidewalk_documented_pct=40.0, crossing_tactile_tagged_pct=42.0, ped_km=1900.0),
+        _moved("2026-09-01", "monthly", sidewalk_documented_pct=48.0, crossing_tactile_tagged_pct=41.0, ped_km=2000.0),
+        _moved("2026-11-07", "daily", sidewalk_documented_pct=50.0, crossing_tactile_tagged_pct=40.0, ped_km=2010.0),
     ]
     page = _evolution(browser, server, history)
     assert _changes(page, "#headline .delta") == [

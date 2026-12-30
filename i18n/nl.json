@@ -742,7 +742,7 @@
       "loading": "Omgeving wordt gelezen op OSM ({{loaded}}/{{total}})… Daarna kun je kiezen.",
       "error": "De omgeving van de straat kan niet worden gelezen: {{message}}",
       "retry": "Omgeving opnieuw lezen",
-      "shown": "Omgeving live gelezen op OSM: stoepen, paden en trappen in cyaan stippellijn, fietspaden in blauw."
+      "shown": "Omgeving live gelezen op OSM: stoepen, paden en trappen in cyaan stippellijn, fietspaden in blauw, andere wegen in wit (pijl: eenrichtingsverkeer). Een trottoir langs een andere rijbaan telt niet voor deze."
     },
     "sending": {
       "preparing": "Verzending wordt voorbereid:",

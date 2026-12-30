@@ -742,7 +742,7 @@
       "loading": "Lecture des alentours sur OSM ({{loaded}}/{{total}})… Vous pourrez choisir juste après.",
       "error": "Impossible de lire les alentours de la rue : {{message}}",
       "retry": "Relire les alentours",
-      "shown": "Alentours lus en direct sur OSM : trottoirs, chemins et escaliers en pointillés cyan, pistes cyclables en bleu."
+      "shown": "Alentours lus en direct sur OSM : trottoirs, chemins et escaliers en pointillés cyan, pistes cyclables en bleu, autres routes en blanc (flèche : sens unique). Un trottoir qui longe une autre chaussée ne compte pas pour celle-ci."
     },
     "sending": {
       "preparing": "Préparation de l'envoi :",

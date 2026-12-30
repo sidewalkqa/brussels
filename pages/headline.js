@@ -4,7 +4,7 @@ import { formatChange, formatDay, formatKm, formatPercent, formatPoints } from '
 
 export const HEADLINES = [
   { labelKey: 'evolution.headline.sidewalks',     key: 'sidewalk_documented_pct', unit: '%',  chart: 'c-sw-pct', documentation: true },
-  { labelKey: 'evolution.headline.tactilePaving', key: 'tactile_paving_pct',      unit: '%',  chart: 'c-acc',    documentation: true },
+  { labelKey: 'evolution.headline.tactilePaving', key: 'crossing_tactile_tagged_pct', unit: '%',  chart: 'c-acc',    documentation: true },
   { labelKey: 'evolution.headline.crossings',     key: 'crossing_tagged_pct',     unit: '%',  chart: 'c-xing',   documentation: true },
   { labelKey: 'evolution.headline.pedNetwork',    key: 'ped_km',                  unit: 'km', chart: 'c-network' },
 ];
