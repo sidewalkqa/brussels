@@ -20,6 +20,7 @@ from front_contract import assert_layer_contract
 from geo_fixtures import TO_WGS as _TO_WGS84
 from geo_fixtures import X0 as _X0
 from geo_fixtures import Y0 as _Y0
+from geo_io import write_layer
 
 
 @pytest.mark.parametrize(
@@ -223,12 +224,14 @@ def test_the_edit_index_skips_ways_without_an_id(tmp_path):
                     "sw": "unknown",
                     "highway": "residential",
                     "osm_id": 0,
+                    "separate_candidate": False,
                 },
                 {
                     "geometry": LineString([(_X0, _Y0), (_X0 + 10, _Y0)]),
                     "sw": "unknown",
                     "highway": "residential",
                     "osm_id": 7,
+                    "separate_candidate": False,
                 },
             ],
             str(path),
@@ -236,6 +239,25 @@ def test_the_edit_index_skips_ways_without_an_id(tmp_path):
         == 1
     )
     assert [way[0] for way in json.loads(path.read_text())["ways"]] == [7]
+
+
+def test_the_separate_candidates_are_flagged_in_the_layer_and_in_the_edit_index(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    candidates = _write_roads(tmp_path / "candidates.geojson", [(100, {"osm_id": 1005})])
+    export_sidewalk_roads(_write_roads(tmp_path / "roads.geojson", _INDEX_ROADS), separate_candidates_path=candidates)
+    layer = gpd.read_file(tmp_path / "sidewalk_roads.geojson")
+    assert list(layer[layer["separate_candidate"]]["osm_id"]) == [1005]
+    ways = json.loads((tmp_path / EDIT_CANDIDATES_FILE).read_text())["ways"]
+    assert {way[0]: way[4:] for way in ways} == {1000: [], 1001: [], 1004: [], 1005: [1]}
+
+
+def test_no_separate_candidate_flags_nothing(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    write_layer([], {"geometry": None, "name": "", "osm_id": 0}, "candidates.geojson")
+    export_sidewalk_roads(
+        _write_roads(tmp_path / "roads.geojson", _INDEX_ROADS), separate_candidates_path="candidates.geojson"
+    )
+    assert not gpd.read_file(tmp_path / "sidewalk_roads.geojson")["separate_candidate"].any()
 
 
 def test_the_edit_index_follows_the_editor_whitelist():

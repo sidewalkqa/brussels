@@ -119,7 +119,9 @@
     "sidewalk": {
       "documented": "documenté des deux côtés",
       "partial": "documenté d'un seul côté",
-      "unknown": "aucun tag"
+      "unknown": "aucun tag",
+      "separateOnly": "Seulement les candidats separate",
+      "separateOnlyHint": "Aucun tag sidewalk, alors qu'un trottoir est déjà cartographié des deux côtés"
     },
     "crossingStatus": {
       "complete": "complète (markings + signals)",

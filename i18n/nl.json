@@ -119,7 +119,9 @@
     "sidewalk": {
       "documented": "gedocumenteerd aan beide kanten",
       "partial": "gedocumenteerd aan één kant",
-      "unknown": "geen tag"
+      "unknown": "geen tag",
+      "separateOnly": "Alleen de separate-kandidaten",
+      "separateOnlyHint": "Geen sidewalk-tag, terwijl er aan beide kanten al een trottoir in kaart staat"
     },
     "crossingStatus": {
       "complete": "volledig (markings + signals)",

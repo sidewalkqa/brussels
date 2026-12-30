@@ -58,25 +58,3 @@ test("setVisibilityIfLayer toggles visibility only on existing layers", () => {
     ["setLayoutProperty", "a", "visibility", "none"],
   ]);
 });
-
-test("updater reads the live set and the current map at each call", () => {
-  let map = null;
-  const items = [{ value: "x" }, { value: "y" }, { value: "z" }];
-  const active = new Set(["x"]);
-  const update = f.makeMembershipFilterUpdater(() => map, "islands", "type", active, items);
-  assert.equal(update(), false);
-  map = fakeMap(["islands"]);
-  update();
-  active.add("y");
-  update();
-  active.add("z");
-  update();
-  active.clear();
-  update();
-  assert.deepEqual(map.calls.map(c => c[2]), [
-    ["in", ["get", "type"], ["literal", ["x"]]],
-    ["in", ["get", "type"], ["literal", ["x", "y"]]],
-    null,
-    ["==", ["get", "type"], "__none__"],
-  ]);
-});

@@ -2,13 +2,12 @@ import json
 
 import geopandas as gpd
 import pytest
-from shapely.geometry import LineString
 
 from front_contract import assert_layer_contract
 from geo_fixtures import TO_WGS as _TO_WGS84
 from geo_fixtures import X0 as _X0
 from geo_fixtures import Y0 as _Y0
-from sidewalk_gap import _foot_cycleway_mask, _load_foot_cycleways, detect_sidewalk_gaps
+from sidewalk_gap import _load_foot_cycleways, detect_sidewalk_gaps
 
 
 def _wgs84_coords(coords):
@@ -49,20 +48,14 @@ def _hline(dy, length=100.0):
         ("path", "designated", False),
     ],
 )
-def test_foot_cycleway_mask(highway, foot, kept):
-    gdf = gpd.GeoDataFrame(
-        [{"highway": highway, "foot": foot, "geometry": LineString(_hline(0))}],
-        crs="EPSG:31370",
-    )
-    assert bool(_foot_cycleway_mask(gdf).iloc[0]) is kept
+def test_only_cycleways_open_to_pedestrians_are_kept(tmp_path, highway, foot, kept):
+    path = _write_geojson(tmp_path / "cw.geojson", [(_hline(0), {"highway": highway, "foot": foot})])
+    assert _load_foot_cycleways(path)[1] == {"raw": 1, "kept": int(kept)}
 
 
-def test_foot_cycleway_mask_missing_foot_column():
-    gdf = gpd.GeoDataFrame(
-        [{"highway": "cycleway", "geometry": LineString(_hline(0))}],
-        crs="EPSG:31370",
-    )
-    assert not _foot_cycleway_mask(gdf).any()
+def test_cycleways_without_any_foot_tag_are_left_out(tmp_path):
+    path = _write_geojson(tmp_path / "cw.geojson", [(_hline(0), {"highway": "cycleway"})])
+    assert _load_foot_cycleways(path) == ([], {"raw": 1, "kept": 0})
 
 
 def test_load_foot_cycleways_missing_file(tmp_path):
@@ -175,7 +168,7 @@ def test_sidewalk_tags_drive_skip_and_separate_candidates(tmp_path, monkeypatch)
     roads = _write_geojson(
         tmp_path / "roads.geojson",
         [
-            (_hline(0), {"highway": "residential", "name": "Sans tag"}),
+            (_hline(0), {"@id": 42, "highway": "residential", "name": "Sans tag"}),
             (_hline(100), {"highway": "residential", "sidewalk": "no"}),
             (_hline(200), {"highway": "residential", "sidewalk": "left"}),
             (_hline(300), {"highway": "residential", "sidewalk": "none"}),
@@ -205,6 +198,7 @@ def test_sidewalk_tags_drive_skip_and_separate_candidates(tmp_path, monkeypatch)
     assert stats["separate_candidates_length_km"] == 0.1
     candidates = gpd.read_file(tmp_path / "sidewalk_separate_candidates.geojson")
     assert list(candidates["name"]) == ["Sans tag"]
+    assert list(candidates["osm_id"]) == [42]
 
 
 def test_gap_layer_matches_front_contract(tmp_path, monkeypatch):

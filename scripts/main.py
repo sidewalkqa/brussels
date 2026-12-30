@@ -28,7 +28,7 @@ from export import (
 from export_sidewalk_roads import export_sidewalk_roads
 from geo_io import report_skipped_geometries
 from sample_od import sample_od_points
-from sidewalk_gap import detect_sidewalk_gaps
+from sidewalk_gap import SEPARATE_CANDIDATES_FILE, detect_sidewalk_gaps
 from simulation import simulate_flows
 from timing import print_summary, step
 
@@ -110,7 +110,11 @@ def main() -> None:
         )
 
     with step("export_sidewalk_roads"):
-        sidewalk_road_stats = export_sidewalk_roads("sidewalk_roads_raw.geojson", boundary=boundary)
+        sidewalk_road_stats = export_sidewalk_roads(
+            "sidewalk_roads_raw.geojson",
+            boundary=boundary,
+            separate_candidates_path=SEPARATE_CANDIDATES_FILE,
+        )
 
     with step("detect_missing_crossings"):
         missing_crossing_stats = detect_missing_crossings(

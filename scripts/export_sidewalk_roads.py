@@ -61,16 +61,24 @@ def write_edit_candidates(rows: list[dict], path: str = EDIT_CANDIDATES_FILE) ->
             continue
         mid = row["geometry"].interpolate(0.5, normalized=True)
         lon, lat = _TO_WGS84.transform(mid.x, mid.y)
-        ways.append([row["osm_id"], round(lon, 6), round(lat, 6), row["highway"]])
+        way = [row["osm_id"], round(lon, 6), round(lat, 6), row["highway"]]
+        ways.append([*way, 1] if row["separate_candidate"] else way)
     ways.sort()
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"ways": ways}, f, separators=(",", ":"))
     return len(ways)
 
 
+def _separate_candidate_ids(path: str | None) -> frozenset[int]:
+    if path is None:
+        return frozenset()
+    return frozenset(gpd.read_file(path)["osm_id"].astype(int)) - {0}
+
+
 def export_sidewalk_roads(
     raw_geojson_path: str = "sidewalk_roads_raw.geojson",
     boundary=None,
+    separate_candidates_path: str | None = None,
 ) -> dict:
     print("Exporting sidewalk tag status on roads (QA layer)...")
     print(f"  Reading raw roads from: {raw_geojson_path}")
@@ -86,6 +94,7 @@ def export_sidewalk_roads(
     print(f"  Road ways after filtering: {len(gdf_proj)}")
 
     in_region = touches_area(gdf_proj.geometry.extract_unique_points(), boundary)
+    separate_ids = _separate_candidate_ids(separate_candidates_path)
     categories: Counter[str | None] = Counter()
     rows: list[dict] = []
     length_by_status: dict[str, float] = {}
@@ -107,15 +116,17 @@ def export_sidewalk_roads(
         road_length = row.geometry.length
         short = road_length < _MIN_LENGTH
         name = clean_text(row.get("name"))
+        osm_id = safe_int(row.get("@id"))
         rows.append(
             {
                 "geometry": row.geometry,
                 "sw": status,
                 "name": name,
-                "osm_id": safe_int(row.get("@id")),
+                "osm_id": osm_id,
                 "highway": clean_tag(row.get("highway")),
                 "length_m": round(road_length, 1),
                 "short": short,
+                "separate_candidate": osm_id in separate_ids,
             }
         )
         if short:
@@ -131,7 +142,16 @@ def export_sidewalk_roads(
         if street:
             street_documented[street] = street_documented.get(street, False) or category is not None
 
-    fb = {"geometry": None, "sw": "", "name": "", "osm_id": 0, "highway": "", "length_m": 0.0, "short": False}
+    fb = {
+        "geometry": None,
+        "sw": "",
+        "name": "",
+        "osm_id": 0,
+        "highway": "",
+        "length_m": 0.0,
+        "short": False,
+        "separate_candidate": False,
+    }
     if rows:
         out_gdf = gpd.GeoDataFrame(rows, crs="EPSG:31370").to_crs("EPSG:4326")
     else:

@@ -110,10 +110,10 @@ export function parseCandidateIndex(text) {
   const out = [];
   for (const entry of value.ways) {
     if (!Array.isArray(entry) || entry.length < 3) continue;
-    const [id, lon, lat, highway = "residential"] = entry;
+    const [id, lon, lat, highway = "residential", separate = 0] = entry;
     if (!Number.isInteger(id) || id <= 0 || !Number.isFinite(lon) || !Number.isFinite(lat)) continue;
     if (lon < -180 || lon > 180 || lat < -90 || lat > 90) continue;
-    out.push({ id, lon, lat, highway });
+    out.push({ id, lon, lat, highway, separate: separate === 1 });
   }
   return out;
 }
@@ -127,15 +127,15 @@ export function candidatesFromTiles(features, { box = null, exclude = () => fals
     if (!matchesWhitelist({ highway: p.highway }, whitelist) || exclude(id)) continue;
     const lines = linesOf(f.geometry).filter(line => line.length >= 2);
     if (!lines.length) continue;
-    const entry = parts.get(id) || { lines: [], highway: String(p.highway || ""), name: String(p.name || "") };
+    const entry = parts.get(id) || { lines: [], highway: String(p.highway || ""), name: String(p.name || ""), separate: p.separate_candidate === true };
     entry.lines.push(...lines);
     parts.set(id, entry);
   }
   const out = [];
-  for (const [id, { lines, highway, name }] of parts) {
+  for (const [id, { lines, highway, name, separate }] of parts) {
     const geometry = lines.length === 1 ? { type: "LineString", coordinates: lines[0] } : { type: "MultiLineString", coordinates: lines };
     if (box && !pointsOf(geometry).some(c => inBox(c, box))) continue;
-    out.push({ type: "Feature", geometry, properties: { osm_id: id, highway, name } });
+    out.push({ type: "Feature", geometry, properties: { osm_id: id, highway, name, separate } });
   }
   return { type: "FeatureCollection", features: out };
 }

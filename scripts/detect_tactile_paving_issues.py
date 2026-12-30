@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from collections import Counter
 from typing import NamedTuple
 
@@ -96,13 +97,11 @@ def _crossing_nodes_from(gdf: gpd.GeoDataFrame, values: frozenset | None = None)
 
 
 def _load_kerb_nodes(kerbs_path: str) -> tuple[gpd.GeoDataFrame, list, STRtree | None]:
-    try:
-        gdf = gpd.read_file(kerbs_path)
-    except Exception as e:
-        print(f"  {kerbs_path} not available: {e}")
+    if not os.path.exists(kerbs_path):
+        print(f"  File not found, skipped: {kerbs_path}")
         gdf = gpd.GeoDataFrame({"tactile_paving": [], "osm_id": []}, geometry=[], crs=LAMBERT)
         return gdf, [], None
-    gdf = of_type(gdf, "Point")
+    gdf = of_type(gpd.read_file(kerbs_path), "Point")
     is_barrier = tag(gdf, "barrier") == "kerb"
     is_kerb_no = (tag(gdf, "kerb") == "no") & (tag(gdf, "highway") != "crossing")
     gdf["tactile_paving"] = tag(gdf, "tactile_paving")

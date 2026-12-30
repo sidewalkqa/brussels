@@ -303,3 +303,11 @@ test("every editable road type has its own box and the last ticked one stays", a
   assert.deepEqual(boxes(["primary"]).filter(([, state]) => state), [["primary", "checked disabled", "primary"]]);
   assert.deepEqual(boxes(["residential", "primary"]).filter(([, state]) => state).map(([, state]) => state), ["checked", "checked"]);
 });
+
+test("the separate candidates have a box only where the data knows them", async () => {
+  const { roadTypesView } = await load("views/road-types.js");
+  const box = separateOnly => String(roadTypesView({ highways: [], chosen: [], separateOnly }, i18nFor("fr"))).match(/name="edit-separate-only"[^>]*>/)?.[0];
+  assert.equal(box(null), undefined);
+  assert.doesNotMatch(box(false), /checked/);
+  assert.match(box(true), /checked/);
+});

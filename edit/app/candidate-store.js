@@ -4,11 +4,11 @@ import { SOURCE } from "./layers.js";
 const MAX_LOADED_BOXES = 20;
 
 export function createCandidateStore(ctx, { now }) {
-  const { env, queue, skipped, roadTypes } = ctx;
+  const { env, queue, skipped, candidateFilter } = ctx;
   const features = new Map();
   let loadedBoxes = [];
 
-  const shown = () => [...features.values()].filter(({ properties: p }) => roadTypes.accepts(p.highway) || queue.has(p.osm_id));
+  const shown = () => [...features.values()].filter(({ properties: p }) => candidateFilter.accepts(p) || queue.has(p.osm_id));
 
   function syncQueuedState() {
     const map = ctx.map;

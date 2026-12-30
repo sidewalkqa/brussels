@@ -1,10 +1,11 @@
 from pathlib import Path
 
 import pytest
-import yaml
 
 from config import EDGE_COST, PED_HIGHWAY_TYPES
 from osm_fixtures import cleaned_graph, one_way_per_case_xml
+
+ROOT = Path(__file__).resolve().parent.parent
 
 _CASES = [
     ("footway", {"highway": "footway"}, 1.0, False),
@@ -94,9 +95,14 @@ def test_igraph_weights_match_bundle(bundle):
 
 
 def _routing_highway_types():
-    workflow = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "build.yml"
-    tokens = yaml.safe_load(workflow.read_text())["env"]["HIGHWAY_TYPES_ROUTING"].split()
+    tokens = (ROOT / "scripts" / "routing_filters.txt").read_text().split()
     return {t.split("=", 1)[1] for t in tokens if t.startswith("w/highway=")}
+
+
+def test_the_build_and_the_benchmark_read_the_same_routing_filters():
+    for name in ("build.yml", "bench.yml"):
+        workflow = (ROOT / ".github" / "workflows" / name).read_text()
+        assert workflow.count("--expressions=scripts/routing_filters.txt") == 1, name
 
 
 def test_every_routed_highway_type_has_an_explicit_cost():

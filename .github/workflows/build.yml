@@ -33,34 +33,6 @@ env:
     n/highway=crossing
     n/amenity=elevator
 
-  HIGHWAY_TYPES_ROUTING: >-
-    w/highway=footway
-    w/highway=pedestrian
-    w/highway=path
-    w/highway=living_street
-    w/highway=steps
-    w/highway=elevator
-    w/highway=cycleway
-    w/highway=residential
-    w/highway=service
-    w/highway=unclassified
-    w/highway=tertiary
-    w/highway=tertiary_link
-    w/highway=secondary
-    w/highway=secondary_link
-    w/highway=primary
-    w/highway=primary_link
-    w/highway=track
-    w/highway=platform
-    w/railway=platform
-    w/public_transport=platform
-    w/highway=corridor
-    w/foot=yes
-    w/foot=designated
-    n/highway=elevator
-    n/highway=crossing
-    n/amenity=elevator
-
   HIGHWAY_TYPES_ROADS: >-
     w/highway=residential
     w/highway=unclassified
@@ -265,7 +237,7 @@ jobs:
       - name: Filter routing features
         run: |
           osmium tags-filter brussels.osm.pbf \
-            ${{ env.HIGHWAY_TYPES_ROUTING }} \
+            --expressions=scripts/routing_filters.txt \
             -o routing_raw.osm.pbf --overwrite
 
       - name: Convert routing PBF to OSM XML
@@ -323,7 +295,6 @@ jobs:
             --drop-densest-as-needed \
             --named-layer=highways:highways.geojson \
             --named-layer=sidewalk_gaps:sidewalk_gaps.geojson \
-            --named-layer=sidewalk_separate_candidates:sidewalk_separate_candidates.geojson \
             --named-layer=sidewalk_roads:sidewalk_roads.geojson \
             --named-layer=footway_crossing_candidates:footway_crossing_candidates.geojson \
             --named-layer=graph_islands:graph_islands.geojson
