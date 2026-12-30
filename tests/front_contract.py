@@ -384,7 +384,7 @@ def history_reads(src: str) -> set:
     return keys - {"date", "type"}
 
 
-def evolution_ped_types(src: str) -> set:
+def chart_ped_types(src: str) -> set:
     found = re.search(r"const PED_TYPES = \[([^\]]*)\]", src)
     assert found
     return set(re.findall(r"'(\w+)'", found.group(1)))

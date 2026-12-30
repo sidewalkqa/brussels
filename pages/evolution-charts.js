@@ -1,12 +1,10 @@
 import { i18n } from '../shared/i18n.js';
-import { COLORS, CROSSING_STATUSES, categoryAxis, chartOptions, drawChart, drawDoughnut, replaceChartWithNote, restoreChart, valueAxis } from './charts.js';
+import { COLORS, CROSSING_STATUSES, PED_TYPES, categoryAxis, chartOptions, drawChart, drawDoughnut, replaceChartWithNote, restoreChart, valueAxis } from './charts.js';
 import { formatDay, formatKm, formatNumber, formatPercent, formatShare, formatSnapshot } from './format.js';
 
 Chart.defaults.elements.line.tension = 0.25;
 Chart.defaults.elements.point.radius = 2.5;
 Chart.defaults.elements.point.hoverRadius = 5;
-
-const PED_TYPES = ['footway', 'pedestrian', 'path', 'living_street', 'steps', 'elevator', 'track', 'bridleway', 'platform', 'corridor'];
 
 const HIGHWAY_LINES = [
   { label: 'footway',     color: COLORS.green },

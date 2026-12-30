@@ -15,6 +15,8 @@ export const COLORS = {
   gray: '#999', grayLine: '#9ca3af', untagged: '#bbb', absent: '#ddd',
 };
 
+export const PED_TYPES = ['footway', 'pedestrian', 'path', 'living_street', 'steps', 'elevator', 'track', 'bridleway', 'platform', 'corridor'];
+
 export const CROSSING_STATUSES = [
   { value: 'complete', labelKey: 'layer.crossingStatus.complete', color: COLORS.green },
   { value: 'legacy',   labelKey: 'layer.crossingStatus.legacy',   color: COLORS.purple },

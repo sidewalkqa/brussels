@@ -1,6 +1,6 @@
 import { i18n } from '../shared/i18n.js';
 import { targetColor } from '../map/quality-layers.js';
-import { COLORS, CROSSING_STATUSES, categoryAxis, chartOptions, drawChart, drawDoughnut, valueAxis } from './charts.js';
+import { COLORS, CROSSING_STATUSES, PED_TYPES, categoryAxis, chartOptions, drawChart, drawDoughnut, valueAxis } from './charts.js';
 import { formatKm, formatNumber, formatShare } from './format.js';
 import { crossingCounts } from './stats-data.js';
 
@@ -20,7 +20,6 @@ const SIDEWALK_STATUSES = [
 ];
 
 const HIGHWAY_BARS = 12;
-const WALKABLE_HIGHWAYS = ['footway', 'pedestrian', 'path', 'living_street', 'steps'];
 
 const TAG_VALUE_COLORS = [COLORS.cyan, COLORS.purple, COLORS.orange, COLORS.blue];
 const OTHER_VALUE = { value: 'other', label: i18n.t('stats.crossingTags.other'), color: COLORS.gray };
@@ -109,7 +108,7 @@ function drawCategories(s) {
 }
 
 function highwayColor(highway) {
-  if (WALKABLE_HIGHWAYS.includes(highway)) return COLORS.green;
+  if (PED_TYPES.includes(highway)) return COLORS.green;
   return highway === 'cycleway' ? COLORS.blue : COLORS.red;
 }
 
@@ -118,7 +117,10 @@ function drawHighways(s) {
   const hwD = net.km_by_highway || {};
   const bars = Object.entries(hwD).slice(0, HIGHWAY_BARS)
     .map(([highway, km]) => ({ label: highway, value: km, color: highwayColor(highway) }));
-  if (bars.length > 0) drawBars('c-hw', bars, 'km', { indexAxis: 'y' });
+  if (bars.length > 0) drawBars('c-hw', bars, 'km', {
+    indexAxis: 'y',
+    scales: { x: valueAxis('km'), y: categoryAxis({ ticks: { autoSkip: false } }) },
+  });
 }
 
 function drawSidewalkTags(s) {
