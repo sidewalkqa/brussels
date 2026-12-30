@@ -4,8 +4,6 @@ from __future__ import annotations
 import time
 
 from analysis_boundary import load_analysis_boundary
-from build_graph import build_graph
-from clean_osm import clean_osm
 from config import (
     MAX_OD_DISTANCE_M,
     MAX_OD_PAIRS,
@@ -14,21 +12,17 @@ from config import (
     OD_SAMPLE_INTERVAL_M,
 )
 from crossing_tag_stats import compute_crossing_tag_stats
-from detect_footway_connectivity import detect_footway_connectivity_candidates
-from detect_graph_islands import detect_graph_islands
-from detect_missing_crossings import detect_missing_crossings
-from detect_tactile_paving_issues import detect_tactile_paving_issues
 from export import (
     compute_graph_stats,
     compute_network_stats,
     export_routing_graph,
     save_stats,
-    undirected_edge_groups,
 )
 from export_sidewalk_roads import export_sidewalk_roads
 from geo_io import report_skipped_geometries
+from quality_checks import load_network, run_quality_checks
 from sample_od import sample_od_points
-from sidewalk_gap import SEPARATE_CANDIDATES_FILE, detect_sidewalk_gaps
+from sidewalk_gap import SEPARATE_CANDIDATES_FILE
 from simulation import simulate_flows
 from timing import print_summary, step
 
@@ -45,40 +39,13 @@ def main() -> None:
         f"OD_INTERVAL={OD_SAMPLE_INTERVAL_M}m"
     )
 
-    with step("clean_osm"):
-        clean_osm("routing_raw.osm", "routing_clean.osm")
-
-    with step("build_graph"):
-        gb = build_graph("routing_clean.osm")
-
-    with step("undirected_edge_groups"):
-        edge_groups = undirected_edge_groups(
-            gb.edges.tuples,
-            gb.edges.geoms,
-            gb.edges.lengths,
-        )
-    print(f"  Physical segments: {len(edge_groups)} (directed edges: {gb.graph.ecount()})")
-
-    graph_stats = compute_graph_stats(gb, edge_groups)
-
     with step("load_analysis_boundary"):
         boundary = load_analysis_boundary(ANALYSIS_BOUNDARY_PATH)
 
-    with step("detect_graph_islands"):
-        main_mask, island_stats = detect_graph_islands(
-            gb.graph,
-            edge_groups,
-            gb.edges.tuples,
-            gb.edges.geoms,
-            gb.edges.lengths,
-            gb.edges.highways,
-            gb.edges.osm_ids,
-            edge_levels=gb.edges.levels,
-            elevator_vertices=gb.elevator_vertices,
-            node_list=gb.node_list,
-            boundary=boundary,
-        )
-    graph_stats["components"] = island_stats
+    network = load_network(boundary)
+    gb = network.gb
+    edge_groups = network.edge_groups
+    graph_stats = {**compute_graph_stats(gb, edge_groups), "components": network.islands}
 
     network_stats = compute_network_stats(
         edge_groups,
@@ -94,20 +61,14 @@ def main() -> None:
     sim = simulate_flows(
         gb,
         edge_groups,
-        main_mask,
+        network.main_mask,
         od_points,
         od_streets,
         od_sides,
         max_snap_m=MAX_SNAP_DISTANCE_M,
     )
 
-    with step("detect_sidewalk_gaps"):
-        sidewalk_gap_stats = detect_sidewalk_gaps(
-            "sidewalk_roads_raw.geojson",
-            "sidewalk_footways_raw.geojson",
-            "cycleways_raw.geojson",
-            boundary=boundary,
-        )
+    checks = run_quality_checks(boundary)
 
     with step("export_sidewalk_roads"):
         sidewalk_road_stats = export_sidewalk_roads(
@@ -116,31 +77,8 @@ def main() -> None:
             separate_candidates_path=SEPARATE_CANDIDATES_FILE,
         )
 
-    with step("detect_missing_crossings"):
-        missing_crossing_stats = detect_missing_crossings(
-            "highways.geojson",
-            "sidewalk_footways_raw.geojson",
-            "sidewalk_roads_raw.geojson",
-            boundary=boundary,
-        )
-
     with step("compute_crossing_tag_stats"):
         crossing_tag_stats = compute_crossing_tag_stats("highways.geojson", boundary=boundary)
-
-    with step("detect_footway_connectivity_candidates"):
-        footway_connectivity_stats = detect_footway_connectivity_candidates(
-            "sidewalk_footways_raw.geojson",
-            "sidewalk_roads_raw.geojson",
-        )
-
-    with step("detect_tactile_paving_issues"):
-        tactile_paving_stats = detect_tactile_paving_issues(
-            "highways.geojson",
-            "sidewalk_footways_raw.geojson",
-            "kerbs_raw.geojson",
-            ("sidewalk_roads_raw.geojson", "service_roads_raw.geojson"),
-            boundary=boundary,
-        )
 
     report_skipped_geometries()
 
@@ -154,12 +92,12 @@ def main() -> None:
         routing_time_s=sim.routing.routing_time_s,
         graph_stats=graph_stats,
         flow_stats=sim.flow_stats,
-        sidewalk_gap_stats=sidewalk_gap_stats,
+        sidewalk_gap_stats=checks["sidewalk_gaps"],
         sidewalk_road_stats=sidewalk_road_stats,
-        missing_crossing_stats=missing_crossing_stats,
+        missing_crossing_stats=checks["missing_crossings"],
         crossing_tag_stats=crossing_tag_stats,
-        footway_connectivity_stats=footway_connectivity_stats,
-        tactile_paving_stats=tactile_paving_stats,
+        footway_connectivity_stats=checks["footway_connectivity_candidates"],
+        tactile_paving_stats=checks["tactile_paving_issues"],
         network_stats=network_stats,
         od_sampling_stats=sim.od_sampling_stats,
     )

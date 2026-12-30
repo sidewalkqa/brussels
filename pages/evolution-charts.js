@@ -1,6 +1,8 @@
 import { i18n } from '../shared/i18n.js';
+import { DEFECT_GROUPS, targetColor } from '../map/quality-layers.js';
 import { COLORS, CROSSING_STATUSES, PED_TYPES, categoryAxis, chartOptions, drawChart, drawDoughnut, replaceChartWithNote, restoreChart, valueAxis } from './charts.js';
 import { formatDay, formatKm, formatNumber, formatPercent, formatShare, formatSnapshot } from './format.js';
+import { defectCounts } from './stats-data.js';
 
 Chart.defaults.elements.line.tension = 0.25;
 Chart.defaults.elements.point.radius = 2.5;
@@ -260,6 +262,27 @@ function drawCrossingStatuses(entry) {
   drawDoughnut('c-xing-values', slices, count => formatShare(count, total));
 }
 
+function drawDefects(id, view, defects) {
+  const counts = view.data.map(d => d.defects ? defectCounts(d.defects) : {});
+  const lines = defects.map(({ target, labelKey }) => ({
+    label: i18n.t(labelKey),
+    color: targetColor(target),
+    values: counts.map(count => count[target] ?? null),
+  }));
+  if (lines.every(({ values }) => values.every(value => value === null))) {
+    replaceChartWithNote(id, i18n.t('evolution.defects.noData'));
+    return;
+  }
+  drawLines(id, view, lines);
+}
+
+export const DEFECT_VIEWS = DEFECT_GROUPS.map(({ titleKey, defects }) => ({
+  value: titleKey.split('.').pop(),
+  titleKey,
+  subtitleKey: 'evolution.defects.subtitle',
+  draw: (id, view) => drawDefects(id, view, defects),
+}));
+
 export const NETWORK_VIEWS = [
   { value: 'pedestrian', titleKey: 'evolution.network.pedTitle', subtitle: PED_TYPES.join(' + '), draw: drawPedestrianKm },
   { value: 'highway',    titleKey: 'evolution.network.hwTitle',  subtitleKey: 'evolution.network.hwSubtitle',  draw: drawHighwayKm },
@@ -272,7 +295,7 @@ export const COMPOSITION_VIEWS = [
   { value: 'roadType', titleKey: 'evolution.composition.roadTypeTitle', subtitleKey: 'evolution.composition.roadTypeSubtitle', draw: drawSidewalkByType },
 ];
 
-const PICKERS = { 'c-network': NETWORK_VIEWS, 'c-composition': COMPOSITION_VIEWS };
+const PICKERS = { 'c-defects': DEFECT_VIEWS, 'c-network': NETWORK_VIEWS, 'c-composition': COMPOSITION_VIEWS };
 let shownView = null;
 
 function drawPicked(id) {

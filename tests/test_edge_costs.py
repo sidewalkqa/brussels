@@ -100,9 +100,10 @@ def _routing_highway_types():
 
 
 def test_the_build_and_the_benchmark_read_the_same_routing_filters():
-    for name in ("build.yml", "bench.yml"):
-        workflow = (ROOT / ".github" / "workflows" / name).read_text()
-        assert workflow.count("--expressions=scripts/routing_filters.txt") == 1, name
+    bench = (ROOT / ".github" / "workflows" / "bench.yml").read_text()
+    prepare = (ROOT / "scripts" / "prepare_layers.sh").read_text()
+    assert bench.count("--expressions=scripts/routing_filters.txt") == 1
+    assert prepare.count('--expressions="$HERE/routing_filters.txt"') == 1
 
 
 def test_every_routed_highway_type_has_an_explicit_cost():

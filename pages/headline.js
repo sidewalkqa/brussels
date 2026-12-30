@@ -43,6 +43,12 @@ export function deltaCards(items, last, references, { linked = false } = {}) {
 
 export const snapshotBefore = (data, date) => data.filter(d => d.type !== 'daily' && d.date < date).pop() ?? null;
 
+export async function loadStats() {
+  const response = await fetch(i18n.dataUrl('stats.json'));
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+}
+
 export async function loadHistory() {
   const response = await fetch(`${i18n.dataUrl('history.json')}?t=${Date.now()}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(response.status);

@@ -72,7 +72,7 @@ def test_every_layer_read_by_app_js_is_built():
 
 
 def test_highways_slim_keeps_properties_read_by_app_js():
-    kept = slim_highway_props(read_text(".github/workflows/build.yml"))
+    kept = slim_highway_props(read_text("scripts/prepare_layers.sh"))
     assert LAYER_PROPS["highways"] <= kept
 
 

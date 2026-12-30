@@ -488,6 +488,11 @@
       "roadTypeTitle": "sidewalk-tags per wegtype",
       "roadTypeSubtitle": "Verdeling separate / yes / partial / no / geen tag per wegtype, op het laatste punt van de gekozen periode.",
       "noData": "Detail per straattype nog niet beschikbaar voor {{date}}. Het verschijnt na de volgende extractie."
+    },
+    "defects": {
+      "title": "Resterende fouten",
+      "subtitle": "Aantal fouten dat elke maand in OSM wordt gevonden, altijd met dezelfde controleregels. Het laatste punt komt uit de gegevens van vandaag.",
+      "noData": "Geen foutentellingen voor deze periode."
     }
   },
   "about": {

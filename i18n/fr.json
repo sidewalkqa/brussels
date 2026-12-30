@@ -488,6 +488,11 @@
       "roadTypeTitle": "Tags sidewalk par type de route",
       "roadTypeSubtitle": "Répartition separate / yes / partial / no / sans tag pour chaque type de route, au dernier point de la période choisie.",
       "noData": "Détail par type de route pas encore disponible pour le {{date}}. Il apparaîtra après la prochaine extraction."
+    },
+    "defects": {
+      "title": "Défauts restants",
+      "subtitle": "Nombre de défauts relevés chaque mois dans OSM, toujours avec les mêmes règles de contrôle. Le dernier point vient des données du jour.",
+      "noData": "Pas de relevé de défauts pour cette période."
     }
   },
   "about": {

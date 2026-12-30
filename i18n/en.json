@@ -488,6 +488,11 @@
       "roadTypeTitle": "Sidewalk tags by road type",
       "roadTypeSubtitle": "Share of separate / yes / partial / no / no tag for each road type, at the last point of the selected period.",
       "noData": "Detail by road type not yet available for {{date}}. It will appear after the next extraction."
+    },
+    "defects": {
+      "title": "Remaining issues",
+      "subtitle": "Number of issues found in OSM each month, always with the same checking rules. The last point comes from today's data.",
+      "noData": "No issue counts for this period."
     }
   },
   "about": {

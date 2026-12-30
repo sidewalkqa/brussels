@@ -3,7 +3,7 @@ import { i18n } from '../shared/i18n.js';
 import { DEFECT_GROUPS, targetColor } from '../map/quality-layers.js';
 import { chartCard, detailsSection } from './charts.js';
 import { ONE_DECIMAL, TWO_DECIMALS, formatKm, formatNumber, formatPercent } from './format.js';
-import { HEADLINES, deltaCard, deltaCards, loadHistory, snapshotBefore } from './headline.js';
+import { HEADLINES, deltaCard, deltaCards, loadHistory, loadStats, snapshotBefore } from './headline.js';
 import { CROSSING_TAG_CHARTS, drawStatsCharts } from './stats-charts.js';
 import { crossingCounts, defectCounts, indicators, share } from './stats-data.js';
 
@@ -264,9 +264,6 @@ fetch(i18n.dataUrl('state.txt')).then(r => r.text()).then(txt => {
       i18n.t('header.buildDate', { date: i18n.date(m[1].trim(), { dateStyle: 'short', timeStyle: 'short' }) });
   }
 }).catch(() => {});
-
-const loadStats = () => fetch(i18n.dataUrl('stats.json'))
-  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 
 Promise.all([loadStats(), loadHistory().catch(() => [])])
   .then(([s, history]) => render(s, history))
