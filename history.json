@@ -9707,7 +9707,33 @@
     "kerb_tagged_pct": 94.46,
     "kerb_tactile_pct": 96.17,
     "filename": "01_01_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 91,
+        "missing_crossing_tag": 205,
+        "wrong_crossing_tag": 158
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 53
+      },
+      "tactile_paving_issues": {
+        "flagged": 425,
+        "kerb_missing_points": 9834,
+        "kerb_untagged_points": 190
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2596
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 20,
+          "islands_isolated": 259,
+          "level_discontinuities": 21
+        }
+      }
+    }
   },
   {
     "date": "2025-02-01",
@@ -9891,7 +9917,33 @@
     "kerb_tagged_pct": 94.42,
     "kerb_tactile_pct": 96.25,
     "filename": "01_02_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 89,
+        "missing_crossing_tag": 203,
+        "wrong_crossing_tag": 150
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 50
+      },
+      "tactile_paving_issues": {
+        "flagged": 442,
+        "kerb_missing_points": 9785,
+        "kerb_untagged_points": 189
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2582
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 20,
+          "islands_isolated": 260,
+          "level_discontinuities": 21
+        }
+      }
+    }
   },
   {
     "date": "2025-03-01",
@@ -10075,7 +10127,33 @@
     "kerb_tagged_pct": 94.64,
     "kerb_tactile_pct": 96.37,
     "filename": "01_03_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 91,
+        "missing_crossing_tag": 202,
+        "wrong_crossing_tag": 144
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 50
+      },
+      "tactile_paving_issues": {
+        "flagged": 463,
+        "kerb_missing_points": 9683,
+        "kerb_untagged_points": 190
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2566
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 19,
+          "islands_isolated": 259,
+          "level_discontinuities": 23
+        }
+      }
+    }
   },
   {
     "date": "2025-04-01",
@@ -10259,7 +10337,33 @@
     "kerb_tagged_pct": 94.12,
     "kerb_tactile_pct": 96.17,
     "filename": "01_04_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 87,
+        "missing_crossing_tag": 199,
+        "wrong_crossing_tag": 145
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 48
+      },
+      "tactile_paving_issues": {
+        "flagged": 489,
+        "kerb_missing_points": 9560,
+        "kerb_untagged_points": 204
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2559
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 19,
+          "islands_isolated": 256,
+          "level_discontinuities": 24
+        }
+      }
+    }
   },
   {
     "date": "2025-05-05",
@@ -10443,7 +10547,33 @@
     "kerb_tagged_pct": 90.85,
     "kerb_tactile_pct": 93.83,
     "filename": "05_05_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 84,
+        "missing_crossing_tag": 197,
+        "wrong_crossing_tag": 145
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 50
+      },
+      "tactile_paving_issues": {
+        "flagged": 510,
+        "kerb_missing_points": 9304,
+        "kerb_untagged_points": 402
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2526
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 19,
+          "islands_isolated": 254,
+          "level_discontinuities": 24
+        }
+      }
+    }
   },
   {
     "date": "2025-06-01",
@@ -10627,7 +10757,33 @@
     "kerb_tagged_pct": 90.05,
     "kerb_tactile_pct": 93.58,
     "filename": "01_06_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 84,
+        "missing_crossing_tag": 197,
+        "wrong_crossing_tag": 145
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 50
+      },
+      "tactile_paving_issues": {
+        "flagged": 517,
+        "kerb_missing_points": 9217,
+        "kerb_untagged_points": 423
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2514
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 19,
+          "islands_isolated": 254,
+          "level_discontinuities": 24
+        }
+      }
+    }
   },
   {
     "date": "2025-07-01",
@@ -10811,7 +10967,33 @@
     "kerb_tagged_pct": 90.02,
     "kerb_tactile_pct": 93.46,
     "filename": "01_07_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 85,
+        "missing_crossing_tag": 196,
+        "wrong_crossing_tag": 147
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 48
+      },
+      "tactile_paving_issues": {
+        "flagged": 532,
+        "kerb_missing_points": 9195,
+        "kerb_untagged_points": 450
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2511
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 21,
+          "islands_isolated": 255,
+          "level_discontinuities": 24
+        }
+      }
+    }
   },
   {
     "date": "2025-08-01",
@@ -10995,7 +11177,33 @@
     "kerb_tagged_pct": 90.23,
     "kerb_tactile_pct": 93.55,
     "filename": "01_08_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 85,
+        "missing_crossing_tag": 197,
+        "wrong_crossing_tag": 149
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 47
+      },
+      "tactile_paving_issues": {
+        "flagged": 541,
+        "kerb_missing_points": 9159,
+        "kerb_untagged_points": 450
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2515
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 21,
+          "islands_isolated": 256,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2025-09-01",
@@ -11179,7 +11387,33 @@
     "kerb_tagged_pct": 87.3,
     "kerb_tactile_pct": 90.6,
     "filename": "01_09_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 86,
+        "missing_crossing_tag": 198,
+        "wrong_crossing_tag": 155
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 47
+      },
+      "tactile_paving_issues": {
+        "flagged": 550,
+        "kerb_missing_points": 8650,
+        "kerb_untagged_points": 841
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2520
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 21,
+          "islands_isolated": 257,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2025-10-01",
@@ -11363,7 +11597,33 @@
     "kerb_tagged_pct": 85.44,
     "kerb_tactile_pct": 88.78,
     "filename": "01_10_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 86,
+        "missing_crossing_tag": 195,
+        "wrong_crossing_tag": 152
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 46
+      },
+      "tactile_paving_issues": {
+        "flagged": 560,
+        "kerb_missing_points": 8526,
+        "kerb_untagged_points": 1069
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2521
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 22,
+          "islands_isolated": 257,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2025-11-01",
@@ -11547,7 +11807,33 @@
     "kerb_tagged_pct": 85.89,
     "kerb_tactile_pct": 88.97,
     "filename": "01_11_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 85,
+        "missing_crossing_tag": 198,
+        "wrong_crossing_tag": 150
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 46
+      },
+      "tactile_paving_issues": {
+        "flagged": 568,
+        "kerb_missing_points": 8426,
+        "kerb_untagged_points": 1062
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2512
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 23,
+          "islands_isolated": 254,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2025-12-01",
@@ -11731,7 +12017,33 @@
     "kerb_tagged_pct": 85.83,
     "kerb_tactile_pct": 88.72,
     "filename": "01_12_2025_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 86,
+        "missing_crossing_tag": 199,
+        "wrong_crossing_tag": 149
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 46
+      },
+      "tactile_paving_issues": {
+        "flagged": 573,
+        "kerb_missing_points": 8345,
+        "kerb_untagged_points": 1109
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2503
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 23,
+          "islands_isolated": 255,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2026-01-01",
@@ -11915,7 +12227,33 @@
     "kerb_tagged_pct": 85.6,
     "kerb_tactile_pct": 88.73,
     "filename": "01_01_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 86,
+        "missing_crossing_tag": 200,
+        "wrong_crossing_tag": 151
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 46
+      },
+      "tactile_paving_issues": {
+        "flagged": 581,
+        "kerb_missing_points": 8315,
+        "kerb_untagged_points": 1112
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2516
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 21,
+          "islands_isolated": 254,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2026-02-01",
@@ -12099,7 +12437,33 @@
     "kerb_tagged_pct": 83.63,
     "kerb_tactile_pct": 86.7,
     "filename": "01_02_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 86,
+        "missing_crossing_tag": 201,
+        "wrong_crossing_tag": 149
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 45
+      },
+      "tactile_paving_issues": {
+        "flagged": 591,
+        "kerb_missing_points": 8167,
+        "kerb_untagged_points": 1313
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2491
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 21,
+          "islands_isolated": 254,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2026-03-01",
@@ -12283,7 +12647,33 @@
     "kerb_tagged_pct": 83.97,
     "kerb_tactile_pct": 86.8,
     "filename": "01_03_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 86,
+        "missing_crossing_tag": 201,
+        "wrong_crossing_tag": 148
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 45
+      },
+      "tactile_paving_issues": {
+        "flagged": 604,
+        "kerb_missing_points": 8102,
+        "kerb_untagged_points": 1322
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2484
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 23,
+          "islands_isolated": 258,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2026-04-01",
@@ -12467,7 +12857,33 @@
     "kerb_tagged_pct": 82.97,
     "kerb_tactile_pct": 86.63,
     "filename": "01_04_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 89,
+        "missing_crossing_tag": 204,
+        "wrong_crossing_tag": 149
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 45
+      },
+      "tactile_paving_issues": {
+        "flagged": 610,
+        "kerb_missing_points": 8042,
+        "kerb_untagged_points": 1389
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2461
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 22,
+          "islands_isolated": 254,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2026-05-01",
@@ -12651,7 +13067,33 @@
     "kerb_tagged_pct": 80.77,
     "kerb_tactile_pct": 85.34,
     "filename": "01_05_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 81,
+        "missing_crossing_tag": 206,
+        "wrong_crossing_tag": 153
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 45
+      },
+      "tactile_paving_issues": {
+        "flagged": 627,
+        "kerb_missing_points": 7874,
+        "kerb_untagged_points": 1566
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2504
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 21,
+          "islands_isolated": 257,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2026-06-01",
@@ -12835,7 +13277,33 @@
     "kerb_tagged_pct": 77.68,
     "kerb_tactile_pct": 83.67,
     "filename": "01_06_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 71,
+        "missing_crossing_tag": 212,
+        "wrong_crossing_tag": 150
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 48
+      },
+      "tactile_paving_issues": {
+        "flagged": 639,
+        "kerb_missing_points": 7895,
+        "kerb_untagged_points": 1795
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2577
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 21,
+          "islands_isolated": 259,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2026-07-01",
@@ -13019,7 +13487,33 @@
     "kerb_tagged_pct": 77.08,
     "kerb_tactile_pct": 83.38,
     "filename": "01_07_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 46,
+        "missing_crossing_tag": 183,
+        "wrong_crossing_tag": 141
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 42
+      },
+      "tactile_paving_issues": {
+        "flagged": 655,
+        "kerb_missing_points": 7883,
+        "kerb_untagged_points": 1872
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2546
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 21,
+          "islands_isolated": 255,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2026-08-01",
@@ -13203,7 +13697,33 @@
     "kerb_tagged_pct": 76.49,
     "kerb_tactile_pct": 83.58,
     "filename": "01_08_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 44,
+        "missing_crossing_tag": 143,
+        "wrong_crossing_tag": 132
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 40
+      },
+      "tactile_paving_issues": {
+        "flagged": 664,
+        "kerb_missing_points": 7845,
+        "kerb_untagged_points": 1864
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2504
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 21,
+          "islands_isolated": 252,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2026-09-01",
@@ -13387,7 +13907,33 @@
     "kerb_tagged_pct": 74.79,
     "kerb_tactile_pct": 83.09,
     "filename": "01_09_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 42,
+        "missing_crossing_tag": 113,
+        "wrong_crossing_tag": 127
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 17
+      },
+      "tactile_paving_issues": {
+        "flagged": 576,
+        "kerb_missing_points": 7691,
+        "kerb_untagged_points": 1960
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2433
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 21,
+          "islands_isolated": 255,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2026-10-01",
@@ -13571,7 +14117,33 @@
     "kerb_tagged_pct": 74.04,
     "kerb_tactile_pct": 82.98,
     "filename": "01_10_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 41,
+        "missing_crossing_tag": 113,
+        "wrong_crossing_tag": 127
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 17
+      },
+      "tactile_paving_issues": {
+        "flagged": 576,
+        "kerb_missing_points": 7628,
+        "kerb_untagged_points": 1976
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2416
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 22,
+          "islands_isolated": 250,
+          "level_discontinuities": 25
+        }
+      }
+    }
   },
   {
     "date": "2026-11-01",
@@ -13755,7 +14327,33 @@
     "kerb_tagged_pct": 72.45,
     "kerb_tactile_pct": 83.43,
     "filename": "01_11_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 43,
+        "missing_crossing_tag": 108,
+        "wrong_crossing_tag": 74
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 12
+      },
+      "tactile_paving_issues": {
+        "flagged": 590,
+        "kerb_missing_points": 7077,
+        "kerb_untagged_points": 1948
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2383
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 20,
+          "islands_isolated": 251,
+          "level_discontinuities": 17
+        }
+      }
+    }
   },
   {
     "date": "2026-12-01",
@@ -13939,7 +14537,33 @@
     "kerb_tagged_pct": 72.16,
     "kerb_tactile_pct": 83.48,
     "filename": "01_12_2026_brussels_capital_region.pbf",
-    "type": "snapshot"
+    "type": "snapshot",
+    "defects": {
+      "rules": 1,
+      "missing_crossings": {
+        "missing_crossing_way": 22,
+        "missing_crossing_tag": 100,
+        "wrong_crossing_tag": 67
+      },
+      "footway_connectivity_candidates": {
+        "flagged": 13
+      },
+      "tactile_paving_issues": {
+        "flagged": 586,
+        "kerb_missing_points": 6977,
+        "kerb_untagged_points": 1954
+      },
+      "sidewalk_gaps": {
+        "one_side_gap": 2364
+      },
+      "graph": {
+        "components": {
+          "islands_unjoined": 20,
+          "islands_isolated": 251,
+          "level_discontinuities": 17
+        }
+      }
+    }
   },
   {
     "date": "2026-12-30",
