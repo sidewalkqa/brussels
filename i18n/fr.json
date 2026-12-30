@@ -412,7 +412,8 @@
       "crossingWays": "Ways footway=crossing",
       "sidewalksSeparate": "Trottoirs séparés",
       "over12Months": "{{delta}} sur 12 mois",
-      "moreTitle": "Autres chiffres"
+      "moreTitle": "Autres chiffres",
+      "kerbs": "Bordures (barrier=kerb)"
     },
     "compare": {
       "title": "Depuis le dernier relevé mensuel",
@@ -438,7 +439,10 @@
       "xingTitle": "Traversées : nœuds et ways",
       "xingSubtitle": "Nombre de nœuds highway=crossing et de ways footway=crossing. L'écart n'est pas un nombre d'erreurs : une traversée de service, cycleway ou track n'a pas toujours de way. Les traversées à corriger sont sur la page statistiques.",
       "accTitle": "Surface, smoothness et tactile_paving renseignés",
-      "accSubtitle": "% de chemins piétons avec surface=*, % de chemins piétons avec smoothness=*, % de traversées avec tactile_paving=*."
+      "accSubtitle": "% de chemins piétons avec surface=*, % de chemins piétons avec smoothness=*, % de traversées avec tactile_paving=*.",
+      "kerbTitle": "Bordures renseignées",
+      "kerbSubtitle": "% de nœuds barrier=kerb avec kerb=* et % avec tactile_paving=*. La part baisse quand on ajoute des bordures sans ces tags. Une bordure absente d'OSM n'est pas comptée.",
+      "kerbNoData": "Pas de bordure dans les relevés de cette période."
     },
     "crossingTags": {
       "title": "Tags des nœuds de traversée",

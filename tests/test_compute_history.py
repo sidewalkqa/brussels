@@ -168,3 +168,31 @@ def test_crossing_markings_and_signals():
     assert record["crossing_signals_pct"] == 50.0
     assert record["crossing_status"] == {"complete": 3, "legacy": 0, "partial": 0, "missing": 1}
     assert record["crossing_complete_pct"] == 75.0
+
+
+def test_kerbs():
+    record = _record(
+        _node({"barrier": "kerb", "kerb": "lowered", "tactile_paving": "yes"}),
+        _node({"barrier": "kerb", "kerb": "raised", "tactile_paving": "no"}),
+        _node({"barrier": "kerb", "tactile_paving": "no"}),
+        _node({"barrier": "kerb", "kerb": " "}),
+        _node({"highway": "crossing", "kerb": "no"}),
+        _node({"barrier": "bollard", "kerb": "lowered"}),
+    )
+    assert record["kerb_nodes"] == 4
+    assert record["kerb_with_kerb"] == 2
+    assert record["kerb_with_tactile"] == 3
+    assert record["kerb_tagged_pct"] == 50.0
+    assert record["kerb_tactile_pct"] == 75.0
+
+
+def test_a_crossing_with_tactile_paving_no_is_tagged_too():
+    record = _record(
+        _node({"highway": "crossing", "tactile_paving": "yes"}),
+        _node({"highway": "crossing", "tactile_paving": "no"}),
+        _node({"highway": "crossing", "tactile_paving": "incorrect"}),
+        _node({"highway": "crossing"}),
+    )
+    assert record["tactile_paving_pct"] == 25.0
+    assert record["crossing_tactile_tagged"] == 3
+    assert record["crossing_tactile_tagged_pct"] == 75.0

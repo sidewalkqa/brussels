@@ -13,6 +13,7 @@ const OTHER_DELTAS = [
   { labelKey: 'evolution.deltas.footwaySidewalk',   key: 'footway_sidewalk',      unit: '' },
   { labelKey: 'evolution.deltas.crossingNodes',     key: 'crossing_nodes',        unit: '' },
   { labelKey: 'evolution.deltas.crossingWays',      key: 'footway_crossing',      unit: '' },
+  { labelKey: 'evolution.deltas.kerbs',             key: 'kerb_nodes',            unit: '' },
   { labelKey: 'evolution.deltas.sidewalksSeparate', key: 'sidewalk_separate_pct', unit: '%' },
 ];
 
@@ -86,6 +87,7 @@ const qualitySection = () => html`
     ${chartCard({ id: 'c-sw-pct', title: i18n.t('evolution.quality.swTitle'), subtitle: i18n.t('evolution.quality.swSubtitle') })}
     ${chartCard({ id: 'c-xing', title: i18n.t('evolution.quality.xingTitle'), subtitle: i18n.t('evolution.quality.xingSubtitle') })}
     ${chartCard({ id: 'c-acc', title: i18n.t('evolution.quality.accTitle'), subtitle: i18n.t('evolution.quality.accSubtitle') })}
+    ${chartCard({ id: 'c-kerb', title: i18n.t('evolution.quality.kerbTitle'), subtitle: i18n.t('evolution.quality.kerbSubtitle'), withNote: true })}
   </div>`;
 
 const networkSection = () => html`

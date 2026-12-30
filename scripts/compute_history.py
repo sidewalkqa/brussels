@@ -22,6 +22,7 @@ from sidewalk_tags import (
     share_pct,
     stats_category,
 )
+from tag_values import clean_tag
 
 _TRACKED_HIGHWAY_TYPES = (
     frozenset(
@@ -74,6 +75,11 @@ class _BrusselsStatsHandler:
         self.n_crossing_with_tactile = 0
         self.crossing_tags = CrossingTagCounter()
         self.n_elevator_nodes = 0
+        self.n_crossing_tactile_tagged = 0
+
+        self.n_kerb_nodes = 0
+        self.n_kerb_with_kerb = 0
+        self.n_kerb_with_tactile = 0
 
         self.n_footway_ways = 0
         self.n_footway_sidewalk = 0
@@ -115,8 +121,16 @@ class _BrusselsStatsHandler:
             self.crossing_tags.add(tags)
             if tags.get("tactile_paving") in ("yes", "contrasted", "primitive"):
                 self.n_crossing_with_tactile += 1
+            if clean_tag(tags.get("tactile_paving")):
+                self.n_crossing_tactile_tagged += 1
         if tags.get("highway") == "elevator" or tags.get("amenity") == "elevator":
             self.n_elevator_nodes += 1
+        if tags.get("barrier") == "kerb":
+            self.n_kerb_nodes += 1
+            if clean_tag(tags.get("kerb")):
+                self.n_kerb_with_kerb += 1
+            if clean_tag(tags.get("tactile_paving")):
+                self.n_kerb_with_tactile += 1
 
     def _handle_way(self, tags: dict, coords: list[list[float]]) -> None:
         hw = tags.get("highway")
@@ -219,8 +233,12 @@ def _build_record(date_iso: str, h: _BrusselsStatsHandler) -> dict:
         "crossing_nodes": h.n_crossing_nodes,
         "crossing_continuous": h.n_crossing_continuous,
         "crossing_with_tactile": h.n_crossing_with_tactile,
+        "crossing_tactile_tagged": h.n_crossing_tactile_tagged,
         **history_fields(h.crossing_tags),
         "elevator_nodes": h.n_elevator_nodes,
+        "kerb_nodes": h.n_kerb_nodes,
+        "kerb_with_kerb": h.n_kerb_with_kerb,
+        "kerb_with_tactile": h.n_kerb_with_tactile,
         "footway_ways": h.n_footway_ways,
         "footway_sidewalk": h.n_footway_sidewalk,
         "footway_crossing": h.n_footway_crossing,
@@ -253,6 +271,9 @@ def _build_record(date_iso: str, h: _BrusselsStatsHandler) -> dict:
         "footway_surface_pct": share_pct(h.n_footway_with_surface, h.n_footway_ways),
         "footway_smoothness_pct": share_pct(h.n_footway_with_smoothness, h.n_footway_ways),
         "tactile_paving_pct": share_pct(h.n_crossing_with_tactile, h.n_crossing_nodes),
+        "crossing_tactile_tagged_pct": share_pct(h.n_crossing_tactile_tagged, h.n_crossing_nodes),
+        "kerb_tagged_pct": share_pct(h.n_kerb_with_kerb, h.n_kerb_nodes),
+        "kerb_tactile_pct": share_pct(h.n_kerb_with_tactile, h.n_kerb_nodes),
     }
 
 

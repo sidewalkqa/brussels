@@ -98,6 +98,9 @@ HISTORY_PATHS = frozenset(
         "footway_surface_pct",
         "footway_traffic_island",
         "footway_ways",
+        "kerb_nodes",
+        "kerb_tactile_pct",
+        "kerb_tagged_pct",
         "km_by_highway",
         "ped_km",
         "road_km",
@@ -372,7 +375,7 @@ def assert_layer_contract(geojson_path, layer: str) -> list:
     return real
 
 
-_HISTORY_PREFIXES = ("road_", "sidewalk_", "km_by", "footway_", "crossing_", "ped_", "cycleway_")
+_HISTORY_PREFIXES = ("road_", "sidewalk_", "km_by", "footway_", "crossing_", "ped_", "cycleway_", "kerb_")
 
 
 def history_reads(src: str) -> set:

@@ -139,6 +139,19 @@ function drawAccessibility(view) {
   ], { percent: true });
 }
 
+function drawKerbs(view) {
+  if (!view.data.some(d => d.kerb_nodes > 0)) {
+    replaceChartWithNote('c-kerb', i18n.t('evolution.quality.kerbNoData'));
+    return;
+  }
+  const lines = [
+    { label: 'kerb=*',           key: 'kerb_tagged_pct',  color: COLORS.cyan },
+    { label: 'tactile_paving=*', key: 'kerb_tactile_pct', color: COLORS.green },
+  ].map(line => ({ ...line, values: view.data.map(d => d.kerb_nodes > 0 ? d[line.key] : null) }));
+  restoreChart('c-kerb');
+  drawLines('c-kerb', view, lines, { percent: true });
+}
+
 function drawCrossingTags(view) {
   const lines = [
     { label: i18n.t('layer.crossingStatus.complete'), key: 'crossing_complete_pct', color: COLORS.green },
@@ -281,6 +294,7 @@ export function drawPeriodCharts(data, zoomed) {
   drawCrossings(shownView);
   drawCrossingTags(shownView);
   drawAccessibility(shownView);
+  drawKerbs(shownView);
   drawCrossingStatuses(data[data.length - 1]);
 }
 

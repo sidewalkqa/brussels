@@ -412,7 +412,8 @@
       "crossingWays": "footway=crossing ways",
       "sidewalksSeparate": "Separate sidewalks",
       "over12Months": "{{delta}} over 12 months",
-      "moreTitle": "Other figures"
+      "moreTitle": "Other figures",
+      "kerbs": "Kerbs (barrier=kerb)"
     },
     "compare": {
       "title": "Since the last monthly snapshot",
@@ -438,7 +439,10 @@
       "xingTitle": "Crossings: nodes and ways",
       "xingSubtitle": "Number of highway=crossing nodes and footway=crossing ways. The gap is not an error count: a crossing on a service road, cycleway or track does not always have a way. Crossings to fix are on the statistics page.",
       "accTitle": "Surface, smoothness and tactile_paving recorded",
-      "accSubtitle": "% of footways with surface, % of footways with smoothness, % of crossings with tactile_paving."
+      "accSubtitle": "% of footways with surface, % of footways with smoothness, % of crossings with tactile_paving.",
+      "kerbTitle": "Documented kerbs",
+      "kerbSubtitle": "% of barrier=kerb nodes with kerb=* and % with tactile_paving=*. The share drops when kerbs are added without these tags. A kerb missing from OSM is not counted.",
+      "kerbNoData": "No kerb in the snapshots of this period."
     },
     "crossingTags": {
       "title": "Tags on crossing nodes",

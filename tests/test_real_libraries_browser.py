@@ -267,7 +267,8 @@ def test_every_highway_type_keeps_its_name_and_the_colour_of_its_category(browse
             ]
         )
     }
-    stats = {**STATS, "network": {**STATS["network"], "km_by_highway": kms}}
+    stats = json.loads(json.dumps(STATS))
+    stats["network"]["km_by_highway"] = kms
     page.route("**/stats.json", lambda r: r.fulfill(body=json.dumps(stats), content_type="application/json"))
     page.goto(site + "stats.html")
     page.wait_for_selector("#c-hw", state="attached")

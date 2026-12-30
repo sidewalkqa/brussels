@@ -412,7 +412,8 @@
       "crossingWays": "Ways footway=crossing",
       "sidewalksSeparate": "Aparte trottoirs",
       "over12Months": "{{delta}} over 12 maanden",
-      "moreTitle": "Andere cijfers"
+      "moreTitle": "Andere cijfers",
+      "kerbs": "Stoepranden (barrier=kerb)"
     },
     "compare": {
       "title": "Sinds de laatste maandelijkse opname",
@@ -438,7 +439,10 @@
       "xingTitle": "Oversteekplaatsen: knopen en ways",
       "xingSubtitle": "Aantal knopen highway=crossing en ways footway=crossing. Het verschil is geen aantal fouten: een oversteekplaats op een service, cycleway of track heeft niet altijd een way. De te verbeteren oversteekplaatsen staan op de statistiekenpagina.",
       "accTitle": "Surface, smoothness en tactile_paving ingevuld",
-      "accSubtitle": "% voetpaden met surface=*, % voetpaden met smoothness=*, % oversteekplaatsen met tactile_paving=*."
+      "accSubtitle": "% voetpaden met surface=*, % voetpaden met smoothness=*, % oversteekplaatsen met tactile_paving=*.",
+      "kerbTitle": "Gedocumenteerde stoepranden",
+      "kerbSubtitle": "% barrier=kerb-nodes met kerb=* en % met tactile_paving=*. Het aandeel daalt als er stoepranden zonder deze tags bijkomen. Een stoeprand die niet in OSM staat, telt niet mee.",
+      "kerbNoData": "Geen stoepranden in de momentopnames van deze periode."
     },
     "crossingTags": {
       "title": "Tags op oversteekknopen",

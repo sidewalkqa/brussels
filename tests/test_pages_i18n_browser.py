@@ -133,6 +133,9 @@ def _entry(date, kind, step):
         "sidewalk_documented_pct": 60.2 + step / 10,
         "sidewalk_separate_pct": 30.1,
         "tactile_paving_pct": 40.3,
+        "kerb_nodes": 5000 + step,
+        "kerb_tagged_pct": 72.1,
+        "kerb_tactile_pct": 83.4,
         "footway_surface_pct": 55.5,
         "footway_smoothness_pct": 20.2,
         "road_ways": 15000,
@@ -461,7 +464,7 @@ def test_evolution_opens_with_four_figures_over_the_period_and_twelve_months(ser
         [[10.0, False], [110.0, False]],
     ]
     assert page.locator("details[open]").count() == 0
-    assert page.locator("details #deltas .delta").count() == 4
+    assert page.locator("details #deltas .delta").count() == 5
     page.close()
 
 
@@ -507,4 +510,18 @@ def test_a_chart_hidden_by_missing_data_comes_back_with_the_next_choice(server, 
     assert page.is_visible("#c-composition-note") and not page.is_visible("#c-composition-wrap")
     page.select_option("#c-composition-view", "sidewalk")
     assert page.is_visible("#c-composition-wrap") and not page.is_visible("#c-composition-note")
+    page.close()
+
+
+def test_the_kerb_chart_starts_with_the_first_kerb_and_gives_way_to_a_note_without_any(server, browser):
+    before = [{**HISTORY[0], "kerb_nodes": 0, "kerb_tagged_pct": 0.0, "kerb_tactile_pct": 0.0}]
+    old = {k: v for k, v in HISTORY[1].items() if not k.startswith("kerb_")}
+    page = _evolution(browser, server, [*before, old, *HISTORY[2:]])
+    kerbs = "window.__charts.filter((c) => c.datasets[0].label === 'kerb=*').map((c) => c.datasets.map((d) => d.data))"
+    assert page.evaluate(kerbs) == [[[None, None, 72.1, 72.1], [None, None, 83.4, 83.4]]]
+    assert page.is_visible("#c-kerb-wrap") and not page.is_visible("#c-kerb-note")
+    page.close()
+    page = _evolution(browser, server, [*before, old])
+    assert page.evaluate(kerbs) == []
+    assert page.is_visible("#c-kerb-note") and not page.is_visible("#c-kerb-wrap")
     page.close()
