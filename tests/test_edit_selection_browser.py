@@ -117,6 +117,24 @@ def test_different_sides_queue_only_once_both_are_chosen(session, fake):
     }
 
 
+def settled_box(page, selector):
+    return page.evaluate(
+        """async selector => {
+      const read = () => document.querySelector(selector).getBoundingClientRect().toJSON();
+      let box = read();
+      let since = performance.now();
+      while (performance.now() - since < 300) {
+        await new Promise(requestAnimationFrame);
+        const next = read();
+        if (next.x !== box.x || next.y !== box.y) since = performance.now();
+        box = next;
+      }
+      return box;
+    }""",
+        selector,
+    )
+
+
 def test_a_click_held_over_a_countdown_tick_still_counts(session, fake):
     three_streets(fake)
     s = session(
@@ -125,9 +143,8 @@ def test_a_click_held_over_a_countdown_tick_still_counts(session, fake):
     wait_candidates(s.page, 3)
     s.page.keyboard.press("ArrowRight")
     wait_selected(s.page, 101)
-    chip = s.page.locator('[data-side="both"][data-value="yes"]')
     wait(s.page, "() => !!document.querySelector('.edit-look')")
-    box = chip.bounding_box()
+    box = settled_box(s.page, '[data-side="both"][data-value="yes"]')
     s.page.mouse.move(box["x"] + 10, box["y"] + 10)
     s.page.mouse.down()
     time.sleep(1.3)
