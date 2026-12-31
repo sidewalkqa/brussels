@@ -3,6 +3,7 @@ mypy
 playwright
 pytest
 pytest-cov
+pytest-xdist
 pyyaml
 ruff
 types-PyYAML

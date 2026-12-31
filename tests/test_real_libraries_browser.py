@@ -10,16 +10,16 @@ from browser_support import require_playwright, serve
 
 require_playwright()
 
-from map_fixtures import CATCH_MAP_ERRORS, empty_pmtiles
+from map_fixtures import (
+    CATCH_MAP_ERRORS,
+    DEFAULT_STYLE_URL,
+    OFFLINE_STYLE,
+    OFFLINE_STYLE_URLS,
+    empty_pmtiles,
+)
 from test_pages_i18n_browser import HISTORY, STATS
 
 ROOT = Path(__file__).resolve().parent.parent
-LIBERTY_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
-OFFLINE_STYLE = {
-    "version": 8,
-    "sources": {},
-    "layers": [{"id": "background", "type": "background", "paint": {"background-color": "#f2efe9"}}],
-}
 ROUTE = {
     "type": "FeatureCollection",
     "features": [
@@ -87,8 +87,8 @@ def open_page(browser, site, path):
     )
 
     def offline(route):
-        if route.request.url.split("?")[0] == LIBERTY_STYLE_URL:
-            route.fulfill(body=json.dumps(OFFLINE_STYLE), content_type="application/json")
+        if route.request.url.split("?")[0] in OFFLINE_STYLE_URLS:
+            route.fulfill(body=OFFLINE_STYLE, content_type="application/json")
         else:
             route.abort()
 
@@ -137,6 +137,41 @@ def test_the_public_map_runs_on_the_pinned_maplibre_and_draws_through_its_worker
     assert drawn["rendered"] > 0
     assert page.evaluate("window.__mapErrors") == []
     assert problems == []
+    page.close()
+
+
+def current_basemap(page):
+    return page.evaluate("BPNMap.currentBasemap()")
+
+
+def test_the_map_opens_on_the_default_basemap_and_keeps_a_saved_choice(browser, site):
+    page, problems = open_page(browser, site, "index.html")
+    map_ready(page)
+    assert current_basemap(page) == "nb"
+    assert page.get_attribute(".basemap-option.active", "data-id") == "nb"
+    page.evaluate("BPNMap.setBasemap('liberty')")
+    page.wait_for_function("() => BPNMap.currentBasemap() === 'liberty'")
+    page.reload()
+    map_ready(page)
+    assert current_basemap(page) == "liberty"
+    assert problems == []
+    page.close()
+
+
+def test_the_map_falls_back_on_liberty_when_the_default_basemap_is_down(browser, site):
+    page = browser.new_page()
+
+    def liberty_only(route):
+        url = route.request.url.split("?")[0]
+        if url in OFFLINE_STYLE_URLS - {DEFAULT_STYLE_URL}:
+            route.fulfill(body=OFFLINE_STYLE, content_type="application/json")
+        else:
+            route.abort()
+
+    page.route(lambda url: urlparse(url).hostname not in ("127.0.0.1", None), liberty_only)
+    page.goto(site + "index.html")
+    map_ready(page)
+    assert current_basemap(page) == "liberty"
     page.close()
 
 

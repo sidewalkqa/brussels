@@ -21,8 +21,6 @@ L'historique contient le nombre de défauts restants pour chaque mois depuis jan
 
 La synthèse des pages Statistiques et Évolution est écrite dans le HTML au build par `prerender.mjs`. Rendu en local : `python3 build_site.py --stats stats.json --history history.json`.
 
-La synthèse des pages Statistiques et Évolution est écrite dans le HTML au build par `prerender.mjs`, avec les modules de `pages/`. Pour la voir en local : `python3 build_site.py --stats stats.json --history history.json`.
-
 ## Où se trouve le code
 
 | Dossier | Contenu |
