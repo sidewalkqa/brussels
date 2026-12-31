@@ -112,7 +112,7 @@ jobs:
           REQUIRE_BROWSER_TESTS: "1"
           REQUIRE_NODE_TESTS: "1"
           BROWSER_COVERAGE_DIR: ${{ github.workspace }}/coverage-js/raw
-        run: python -m pytest tests/ -v --cov --cov-report=term-missing:skip-covered
+        run: python -m pytest tests/ -v -n auto --dist loadfile --cov --cov-report=term-missing:skip-covered
 
       - name: JavaScript coverage (unit tests and browser scenarios)
         if: ${{ !cancelled() }}
