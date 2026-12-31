@@ -12,6 +12,7 @@ export const formatPoints = value => i18n.number(value, { ...ONE_DECIMAL, signDi
 
 const midnight = iso => `${iso}T00:00:00Z`;
 export const formatDay = iso => i18n.date(midnight(iso), { dateStyle: 'medium', timeZone: 'UTC' });
+export const formatMonth = iso => i18n.date(midnight(iso), { month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const formatSnapshot = ({ date, type }) => type === 'daily'
   ? `${i18n.date(midnight(date), { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' })} *`
   : i18n.date(midnight(date), { month: 'short', year: '2-digit', timeZone: 'UTC' });

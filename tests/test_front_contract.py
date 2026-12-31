@@ -109,7 +109,7 @@ def test_every_local_script_is_deployed_and_triggers_a_site_deploy():
 
 def test_every_site_source_triggers_a_site_deploy():
     triggers = push_trigger_paths(read_text(".github/workflows/site.yml"))
-    sources = {"build_site.py", "check_i18n.py", "templates/**", "i18n/**", *deployed_files()}
+    sources = {"build_site.py", "check_i18n.py", "prerender.mjs", "templates/**", "i18n/**", *deployed_files()}
     for source in sources:
         assert any(source == pattern or fnmatch.fnmatch(source, pattern) for pattern in triggers), source
 
@@ -130,6 +130,15 @@ def test_both_workflows_render_checked_pages():
     for name in ("build.yml", "site.yml"):
         workflow = read_text(f".github/workflows/{name}")
         assert workflow.index("python3 check_i18n.py") < workflow.index("python3 build_site.py --out _site")
+
+
+def test_both_workflows_write_the_published_figures_into_the_pages():
+    build = read_text(".github/workflows/build.yml")
+    site = read_text(".github/workflows/site.yml")
+    assert "--stats stats.json --history history.json" in build
+    assert "--stats published/stats.json --history history.json" in site
+    assert site.index("path: published") < site.index("python3 build_site.py --out _site")
+    assert read_text(".github/workflows/tests.yml").count('- "prerender.mjs"') == 2
 
 
 def test_every_site_render_receives_the_edit_allowlist():

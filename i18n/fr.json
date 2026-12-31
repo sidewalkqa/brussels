@@ -761,5 +761,34 @@
       },
       "continue": "Vous pouvez continuer sur d'autres rues : elles attendront le prochain envoi."
     }
+  },
+  "summary": {
+    "trend": {
+      "change": "En six mois, la part des routes bruxelloises dont les trottoirs sont documentés dans OpenStreetMap est passée de {{from}} à {{to}}.",
+      "steady": "En six mois, la part des routes bruxelloises dont les trottoirs sont documentés dans OpenStreetMap est restée à {{to}}.",
+      "fastestSince": "C'est la plus forte hausse sur six mois depuis {{date}}.",
+      "fastestEver": "C'est la plus forte hausse sur six mois depuis le début des relevés."
+    },
+    "changes": {
+      "title": "Ce qui a changé entre le {{from}} et le {{to}}",
+      "indicator": "Indicateur",
+      "change": "Variation",
+      "progress": "{{value}}, progrès",
+      "setback": "{{value}}, recul"
+    },
+    "stats": {
+      "documented": "À Bruxelles, {{documented}} routes sur {{total}} ont leurs trottoirs documentés dans OpenStreetMap, soit {{share}}.",
+      "asOf": "Données du {{date}}.",
+      "more_one": "C'est {{count}} point de plus qu'au {{date}}.",
+      "more_other": "C'est {{count}} points de plus qu'au {{date}}.",
+      "less_one": "C'est {{count}} point de moins qu'au {{date}}.",
+      "less_other": "C'est {{count}} points de moins qu'au {{date}}.",
+      "same": "C'est autant qu'au {{date}}.",
+      "remaining": "Il reste {{ways}} et {{tags}} à ajouter.",
+      "ways_one": "{{count}} way de traversée",
+      "ways_other": "{{count}} ways de traversée",
+      "tags_one": "{{count}} tag footway=crossing",
+      "tags_other": "{{count}} tags footway=crossing"
+    }
   }
 }

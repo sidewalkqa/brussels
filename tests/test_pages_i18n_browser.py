@@ -274,7 +274,7 @@ def _linked(counts: dict[str, int]) -> dict[str, list]:
 
 def test_stats_page_opens_with_the_defects_and_links_each_one_to_its_layer(server, browser):
     page = _stats_page(browser, server, STATS)
-    assert page.evaluate("document.querySelector('#main > .section').id") == "defects"
+    assert page.evaluate("document.querySelector('#content > .section').id") == "defects"
     assert _defects(page) == {
         **_linked(
             {

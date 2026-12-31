@@ -4,6 +4,7 @@ import { chartCard, chartPicker, detailsSection } from './charts.js';
 import { COMPOSITION_VIEWS, DEFECT_VIEWS, NETWORK_VIEWS, drawComparisonCharts, drawPeriodCharts, listenToPickers, pedestrianKmByType } from './evolution-charts.js';
 import { formatDay } from './format.js';
 import { HEADLINES, deltaCard, deltaCards, loadHistory, loadStats } from './headline.js';
+import { monthsBefore } from './summary-data.js';
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 const DEFAULT_MONTHS = 6;
@@ -16,12 +17,6 @@ const OTHER_DELTAS = [
   { labelKey: 'evolution.deltas.kerbs',             key: 'kerb_nodes',            unit: '' },
   { labelKey: 'evolution.deltas.sidewalksSeparate', key: 'sidewalk_separate_pct', unit: '%' },
 ];
-
-function monthsBefore(iso, months) {
-  const day = new Date(`${iso}T00:00:00Z`);
-  day.setUTCMonth(day.getUTCMonth() - months);
-  return day.toISOString().slice(0, 10);
-}
 
 function defaultStart(minDate, maxDate) {
   const start = monthsBefore(maxDate, DEFAULT_MONTHS);
@@ -130,7 +125,7 @@ function render(data) {
   const lastSnapshot = data.filter(d => d.type !== 'daily').pop();
   const showComparison = Boolean(dailyEntry && lastSnapshot && dailyEntry.date !== lastSnapshot.date);
 
-  document.getElementById('main').innerHTML = html`${[
+  document.getElementById('content').innerHTML = html`${[
     introSection(data, dailyEntry),
     headlineSection(),
     periodSection(data[0].date, last.date),

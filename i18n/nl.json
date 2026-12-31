@@ -761,5 +761,34 @@
       },
       "continue": "U kunt verdergaan met andere straten: die wachten op de volgende verzending."
     }
+  },
+  "summary": {
+    "trend": {
+      "change": "In zes maanden ging het aandeel Brusselse straten met gedocumenteerde trottoirs in OpenStreetMap van {{from}} naar {{to}}.",
+      "steady": "In zes maanden bleef het aandeel Brusselse straten met gedocumenteerde trottoirs in OpenStreetMap op {{to}}.",
+      "fastestSince": "Dat is de sterkste stijging over zes maanden sinds {{date}}.",
+      "fastestEver": "Dat is de sterkste stijging over zes maanden sinds de eerste opname."
+    },
+    "changes": {
+      "title": "Wat er veranderde tussen {{from}} en {{to}}",
+      "indicator": "Indicator",
+      "change": "Verschil",
+      "progress": "{{value}}, vooruitgang",
+      "setback": "{{value}}, achteruitgang"
+    },
+    "stats": {
+      "documented": "In Brussel hebben {{documented}} van de {{total}} straten gedocumenteerde trottoirs in OpenStreetMap, of {{share}}.",
+      "asOf": "Gegevens van {{date}}.",
+      "more_one": "Dat is {{count}} punt meer dan op {{date}}.",
+      "more_other": "Dat is {{count}} punten meer dan op {{date}}.",
+      "less_one": "Dat is {{count}} punt minder dan op {{date}}.",
+      "less_other": "Dat is {{count}} punten minder dan op {{date}}.",
+      "same": "Dat is evenveel als op {{date}}.",
+      "remaining": "Nog toe te voegen: {{ways}} en {{tags}}.",
+      "ways_one": "{{count}} way van een oversteekplaats",
+      "ways_other": "{{count}} ways van oversteekplaatsen",
+      "tags_one": "{{count}} tag footway=crossing",
+      "tags_other": "{{count}} tags footway=crossing"
+    }
   }
 }
