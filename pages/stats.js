@@ -1,11 +1,12 @@
 import { html } from '../shared/html.js';
 import { i18n } from '../shared/i18n.js';
-import { DEFECT_GROUPS, targetColor } from '../map/quality-layers.js';
+import { targetColor } from '../map/quality-layers.js';
 import { chartCard, detailsSection } from './charts.js';
 import { ONE_DECIMAL, TWO_DECIMALS, formatKm, formatNumber, formatPercent } from './format.js';
-import { HEADLINES, deltaCard, deltaCards, loadHistory, loadStats, snapshotBefore } from './headline.js';
+import { loadHistory, loadStats } from './headline.js';
 import { CROSSING_TAG_CHARTS, drawStatsCharts } from './stats-charts.js';
-import { crossingCounts, defectCounts, indicators, share } from './stats-data.js';
+import { crossingCounts, indicators, share } from './stats-data.js';
+import { defectsSection, documentationHeadline } from './stats-sections.js';
 
 const kpi = ({ label, value, unit, small, color, sub }) => html`
   <div class="kpi">
@@ -14,55 +15,12 @@ const kpi = ({ label, value, unit, small, color, sub }) => html`
     ${sub && html`<div class="kpi-sub">${sub}</div>`}
   </div>`;
 
-function defectRow({ target, labelKey, hintKey }, count, hintValues) {
-  const content = html`
-    <span class="defect-dot" style="background:${targetColor(target)}"></span>
-    <span class="defect-text"><span class="defect-label">${i18n.t(labelKey)}</span><span class="defect-hint">${i18n.t(hintKey, hintValues)}</span></span>
-    <span class="defect-count">${formatNumber(count)}</span>`;
-  // Un compte à 0 reste affiché sans lien : rien à voir sur la carte. Un compte absent (null) est retiré par defectsSection.
-  if (!(count > 0)) return html`<li><div class="defect" data-target="${target}">${content}</div></li>`;
-  return html`<li><a class="defect" data-target="${target}" href="./?layer=${target}" title="${i18n.t('stats.defects.show')}">${content}<span class="defect-go" aria-hidden="true">→</span></a></li>`;
-}
-
-function defectsSection(s) {
-  const gaps = s.sidewalk_gaps || {};
-  const counts = defectCounts(s);
-  const hintValues = { km: formatKm(gaps.gap_length_km) };
-  const groups = DEFECT_GROUPS
-    .map(({ titleKey, defects }) => ({ titleKey, defects: defects.filter(({ target }) => counts[target] != null) }))
-    .filter(({ defects }) => defects.length > 0);
-  return groups.length > 0 && html`
-    <div class="section" id="defects">
-      <div class="section-title">${i18n.t('stats.defects.title')}</div>
-      <div class="section-intro">${i18n.t('stats.defects.intro')}</div>
-      <div class="defects">
-        ${groups.map(({ titleKey, defects }) => html`
-        <div class="defect-group">
-          <h3>${i18n.t(titleKey)}</h3>
-          <ul>${defects.map(defect => defectRow(defect, counts[defect.target], hintValues))}</ul>
-        </div>`)}
-      </div>
-    </div>`;
-}
-
-function headlineCards(s, history) {
-  const today = history[history.length - 1];
-  if (today) {
-    const reference = { textKey: 'evolution.deltas.since', from: snapshotBefore(history, today.date) };
-    return deltaCards(HEADLINES, today, [reference], { linked: true });
-  }
-  const swRoad = s.sidewalk_roads || {};
-  const doc = swRoad.documentation || {};
-  return deltaCard({ label: i18n.t('evolution.headline.sidewalks'), value: doc.documented_pct, unit: '%' });
-}
-
 function documentationSection(s, history) {
   const swRoad = s.sidewalk_roads || {};
   const doc = swRoad.documentation || {};
   return html`
     <div class="section" id="documentation">
-      <div class="section-title">${i18n.t('stats.documentation.title')}</div>
-      <div class="headline-grid">${headlineCards(s, history)}</div>
+      ${documentationHeadline(s, history)}
       <div class="indicators">
         ${indicators(s).map(({ labelKey, hintKey, pct }) => html`
         <div class="indicator">
@@ -246,7 +204,7 @@ function simulationDetails(s) {
 }
 
 function render(s, history) {
-  document.getElementById('main').innerHTML = html`${[
+  document.getElementById('content').innerHTML = html`${[
     defectsSection(s),
     documentationSection(s, history),
     crossingsSection(s),

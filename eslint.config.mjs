@@ -88,7 +88,7 @@ export default [
     languageOptions: { ecmaVersion: 2023, sourceType: "commonjs", globals: globals.node },
   },
   {
-    files: ["eslint.config.mjs"],
+    files: ["eslint.config.mjs", "prerender.mjs"],
     languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: globals.node },
   },
 ];

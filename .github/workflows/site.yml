@@ -7,6 +7,7 @@ on:
       - ".github/workflows/site.yml"
       - "build_site.py"
       - "check_i18n.py"
+      - "prerender.mjs"
       - "templates/**"
       - "i18n/**"
       - "robots.txt"
@@ -59,16 +60,6 @@ jobs:
       - name: Check translations
         run: python3 check_i18n.py
 
-      - name: Render pages
-        env:
-          BPN_EDIT_PROD: ${{ vars.BPN_EDIT_PROD }}
-          BPN_EDIT_ALLOWLIST: ${{ vars.BPN_EDIT_ALLOWLIST }}
-          BPN_EDIT_ALLOWLIST_DEV: ${{ vars.BPN_EDIT_ALLOWLIST_DEV }}
-          BPN_EDIT_ALLOWLIST_PROD: ${{ vars.BPN_EDIT_ALLOWLIST_PROD }}
-          BPN_EDIT_ALLOWED_UIDS_DEV: ${{ vars.BPN_EDIT_ALLOWED_UIDS_DEV }}
-          BPN_EDIT_ALLOWED_UIDS_PROD: ${{ vars.BPN_EDIT_ALLOWED_UIDS_PROD }}
-        run: python3 build_site.py --out _site --lastmod "$(date -u +%Y-%m-%d)"
-
       - name: Fetch published data
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -84,6 +75,16 @@ jobs:
             communes.geojson
             edit_candidates.json
           sparse-checkout-cone-mode: false
+
+      - name: Render pages
+        env:
+          BPN_EDIT_PROD: ${{ vars.BPN_EDIT_PROD }}
+          BPN_EDIT_ALLOWLIST: ${{ vars.BPN_EDIT_ALLOWLIST }}
+          BPN_EDIT_ALLOWLIST_DEV: ${{ vars.BPN_EDIT_ALLOWLIST_DEV }}
+          BPN_EDIT_ALLOWLIST_PROD: ${{ vars.BPN_EDIT_ALLOWLIST_PROD }}
+          BPN_EDIT_ALLOWED_UIDS_DEV: ${{ vars.BPN_EDIT_ALLOWED_UIDS_DEV }}
+          BPN_EDIT_ALLOWED_UIDS_PROD: ${{ vars.BPN_EDIT_ALLOWED_UIDS_PROD }}
+        run: python3 build_site.py --out _site --lastmod "$(date -u +%Y-%m-%d)" --stats published/stats.json --history history.json
 
       - name: Reuse published data
         run: |

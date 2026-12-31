@@ -212,7 +212,7 @@ jobs:
           BPN_EDIT_ALLOWED_UIDS_DEV: ${{ vars.BPN_EDIT_ALLOWED_UIDS_DEV }}
           BPN_EDIT_ALLOWED_UIDS_PROD: ${{ vars.BPN_EDIT_ALLOWED_UIDS_PROD }}
         run: |
-          python3 build_site.py --out _site --lastmod "$(date -u +%Y-%m-%d)"
+          python3 build_site.py --out _site --lastmod "$(date -u +%Y-%m-%d)" --stats stats.json --history history.json
           cp state.txt stats.json graph.json pedestrian.pmtiles history.json _site/
           if [[ -s edit_candidates.json ]]; then cp edit_candidates.json _site/; else echo "::warning::edit_candidates.json missing, Next in the prod editor stays within the loaded tiles."; fi
           if [[ -s communes.geojson ]]; then cp communes.geojson _site/; else echo "::warning::communes.geojson missing, changeset comments fall back to the action only."; fi

@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,6 +26,7 @@ STATIC = (
     "lang.js",
 )
 STATIC_DIRS = ("shared", "map", "edit", "pages")
+PRERENDER = ROOT / "prerender.mjs"
 PACKAGE_JSON = ROOT / "package.json"
 NODE_MODULES = ROOT / "node_modules"
 VENDOR_DIR = "vendor"
@@ -89,6 +91,15 @@ DEVTEST_LAND = "test-api/land.html"
 DEVTEST_LANG = "fr"
 PROD_PAGE = "index.html"
 PROD_LAND = "land.html"
+
+
+class PublishedPage(TypedDict):
+    description: str | None
+    summary: str
+    content: str
+
+
+NOTHING_PUBLISHED: PublishedPage = {"description": None, "summary": "", "content": ""}
 
 
 class EditEnv(TypedDict):
@@ -442,7 +453,41 @@ def environment():
     return env
 
 
-def render_page(lang, page, config=None, env=None, dictionary=None, dictionaries=None, prod_access=None):
+def read_data(path):
+    if path is None:
+        return None
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        print(f"[WARN] {path} is not usable, the pages are rendered without it: {e}", file=sys.stderr)
+        return None
+
+
+def published_pages(lang, conf, time_zone, dictionary, stats=None, history=None) -> dict[str, PublishedPage]:
+    if not stats and not history:
+        return {}
+    data = {
+        "lang": lang,
+        "locale": conf["locale"],
+        "timeZone": time_zone,
+        "dictionary": dictionary,
+        "stats": stats,
+        "history": history,
+    }
+    try:
+        result = subprocess.run(
+            ["node", str(PRERENDER)], input=json.dumps(data), capture_output=True, encoding="utf-8", check=True
+        )
+    except FileNotFoundError as e:
+        raise ValueError("node is needed to write the figures into the pages") from e
+    except subprocess.CalledProcessError as e:
+        raise ValueError(f"{PRERENDER.name} failed for {lang}: {e.stderr.strip()}") from e
+    return json.loads(result.stdout)
+
+
+def render_page(
+    lang, page, config=None, env=None, dictionary=None, dictionaries=None, prod_access=None, published=None
+):
     editing = page == PROD_PAGE and prod_access is not None
     config = config or load_languages()
     env = env or environment()
@@ -451,6 +496,7 @@ def render_page(lang, page, config=None, env=None, dictionary=None, dictionaries
     conf = config["languages"][lang]
     links = alternates(config, lang, page, dictionaries)
     is_root = conf["path"] == ""
+    published = published or NOTHING_PUBLISHED
     return env.get_template(f"{page}.j2").render(
         lang=lang,
         reference=config["reference"],
@@ -476,6 +522,11 @@ def render_page(lang, page, config=None, env=None, dictionary=None, dictionaries
         edit_env="prod" if editing else None,
         edit_access=prod_access if editing else None,
         noindex=False,
+        published={
+            "description": published["description"],
+            "summary": Markup(published["summary"]),
+            "content": Markup(published["content"]),
+        },
     )
 
 
@@ -639,13 +690,14 @@ def write_sitemap(out, config, lastmod):
     (out / SITEMAP).write_text(sitemap_xml(config, lastmod), encoding="utf-8")
 
 
-def build(out, langs=None, lastmod=None, pseudo=False, access=None, edit_prod=None):
+def build(out, langs=None, lastmod=None, pseudo=False, access=None, edit_prod=None, stats=None, history=None):
     out = Path(out).resolve()
     if out == ROOT or out in ROOT.parents:
         raise ValueError(f"refusing to wipe {out}")
     access = edit_access() if access is None else access
     edit_prod = edit_prod_enabled() if edit_prod is None else edit_prod
     prod_access = access["prod"] if edit_prod else None
+    stats, history = read_data(stats), read_data(history)
     config = load_languages()
     built = selected_languages(config, langs)
     env = environment()
@@ -656,18 +708,28 @@ def build(out, langs=None, lastmod=None, pseudo=False, access=None, edit_prod=No
         dictionary = page_dictionary(config, lang)
         target = out / config["languages"][lang]["path"]
         target.mkdir(parents=True, exist_ok=True)
+        published = published_pages(
+            lang, config["languages"][lang], config["timeZone"], dictionary, stats=stats, history=history
+        )
         for page in PAGES:
             (target / page).write_text(
-                render_page(lang, page, config, env, dictionary, dictionaries, prod_access), encoding="utf-8"
+                render_page(lang, page, config, env, dictionary, dictionaries, prod_access, published.get(page)),
+                encoding="utf-8",
             )
     if pseudo:
         pseudo_config = with_pseudo_language(config)
         dictionary = pseudo_dictionary(page_dictionary(config, config["reference"]))
         target = out / PSEUDO_CONF["path"]
         target.mkdir(parents=True, exist_ok=True)
+        published = published_pages(
+            PSEUDO_LANG, PSEUDO_CONF, config["timeZone"], dictionary, stats=stats, history=history
+        )
         for page in PAGES:
             (target / page).write_text(
-                render_page(PSEUDO_LANG, page, pseudo_config, env, dictionary, dictionaries), encoding="utf-8"
+                render_page(
+                    PSEUDO_LANG, page, pseudo_config, env, dictionary, dictionaries, published=published.get(page)
+                ),
+                encoding="utf-8",
             )
         built.append(PSEUDO_LANG)
     for path, spec in all_edit_pages(config).items():
@@ -695,6 +757,8 @@ def main(argv=None):
         "--lang", action="append", help="language to build, repeatable; default: every published language"
     )
     parser.add_argument("--lastmod", help="sitemap lastmod date (YYYY-MM-DD); default: today in UTC")
+    parser.add_argument("--stats", help="published stats.json, to write its figures into the pages")
+    parser.add_argument("--history", help="history.json, to write the monthly summary into the pages")
     parser.add_argument(
         "--pseudo",
         action="store_true",
@@ -704,7 +768,7 @@ def main(argv=None):
     try:
         access = edit_access()
         edit_prod = edit_prod_enabled()
-        built = build(Path(args.out), args.lang, args.lastmod, args.pseudo, access, edit_prod)
+        built = build(Path(args.out), args.lang, args.lastmod, args.pseudo, access, edit_prod, args.stats, args.history)
     except ValueError as e:
         print(f"[ERROR] {e}", file=sys.stderr)
         return 1

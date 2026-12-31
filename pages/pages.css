@@ -59,6 +59,26 @@ main a { color: #1d5fa8; }
   padding-bottom: 6px;
   border-bottom: 1px solid var(--border);
 }
+.summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+}
+.summary-lead { font-size: 18px; line-height: 1.45; max-width: 860px; }
+.summary h2 { font-size: 15px; font-weight: 650; margin: 16px 0 6px; }
+.summary h2:first-child { margin-top: 0; }
+.summary-changes { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.summary-changes th, .summary-changes td { padding: 6px 8px; border-bottom: 1px solid #e8eaec; text-align: right; }
+.summary-changes th:first-child { padding-left: 0; text-align: left; }
+.summary-changes th:last-child, .summary-changes td:last-child { padding-right: 0; }
+.summary-changes thead th { border-bottom-color: var(--border); font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.summary-changes tbody th { font-weight: 400; }
+.summary-changes tbody tr:last-child > * { border-bottom: 0; padding-bottom: 0; }
+.summary-changes .before, .summary-changes .neutral { color: var(--text-dim); }
+.summary-changes .progress { color: var(--green); font-weight: 600; }
+.summary-changes .setback { color: #9a5b12; font-weight: 600; }
 .chart-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -108,4 +128,8 @@ summary.section-title:hover { color: #1d5fa8; }
 }
 @media (max-width: 600px) {
   .headline-grid .delta-val { font-size: 24px; }
+  .summary { padding: 14px; }
+  .summary-lead { font-size: 16px; }
+  .summary-changes { font-size: 12px; }
+  .summary-changes th, .summary-changes td { padding-left: 4px; padding-right: 4px; }
 }

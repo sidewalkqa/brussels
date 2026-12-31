@@ -10,8 +10,8 @@ export const HEADLINES = [
 ];
 
 const withUnit = (text, unit) => unit ? `${text} ${unit}` : text;
-const showValue = (value, unit) => unit === '%' ? formatPercent(value) : withUnit(formatKm(value), unit);
-const showDelta = (delta, unit) => unit === '%'
+export const showValue = (value, unit) => unit === '%' ? formatPercent(value) : withUnit(formatKm(value), unit);
+export const showDelta = (delta, unit) => unit === '%'
   ? i18n.t('evolution.deltas.points', { value: formatPoints(delta) })
   : withUnit(formatChange(delta), unit);
 
@@ -43,6 +43,8 @@ export function deltaCards(items, last, references, { linked = false } = {}) {
 
 export const snapshotBefore = (data, date) => data.filter(d => d.type !== 'daily' && d.date < date).pop() ?? null;
 
+export const sortHistory = data => Array.isArray(data) ? data.sort((a, b) => a.date.localeCompare(b.date)) : [];
+
 export async function loadStats() {
   const response = await fetch(i18n.dataUrl('stats.json'));
   if (!response.ok) throw new Error(response.status);
@@ -52,6 +54,5 @@ export async function loadStats() {
 export async function loadHistory() {
   const response = await fetch(`${i18n.dataUrl('history.json')}?t=${Date.now()}`, { cache: 'no-store' });
   if (!response.ok) throw new Error(response.status);
-  const data = await response.json();
-  return Array.isArray(data) ? data.sort((a, b) => a.date.localeCompare(b.date)) : [];
+  return sortHistory(await response.json());
 }

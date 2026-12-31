@@ -761,5 +761,34 @@
       },
       "continue": "You can carry on with other streets: they will wait for the next sending."
     }
+  },
+  "summary": {
+    "trend": {
+      "change": "In six months, the share of Brussels roads with documented sidewalks in OpenStreetMap went from {{from}} to {{to}}.",
+      "steady": "In six months, the share of Brussels roads with documented sidewalks in OpenStreetMap stayed at {{to}}.",
+      "fastestSince": "This is the largest six-month rise since {{date}}.",
+      "fastestEver": "This is the largest six-month rise since the first snapshot."
+    },
+    "changes": {
+      "title": "What changed between {{from}} and {{to}}",
+      "indicator": "Indicator",
+      "change": "Change",
+      "progress": "{{value}}, progress",
+      "setback": "{{value}}, setback"
+    },
+    "stats": {
+      "documented": "In Brussels, {{documented}} of {{total}} roads have documented sidewalks in OpenStreetMap, or {{share}}.",
+      "asOf": "Data from {{date}}.",
+      "more_one": "That is {{count}} point more than on {{date}}.",
+      "more_other": "That is {{count}} points more than on {{date}}.",
+      "less_one": "That is {{count}} point less than on {{date}}.",
+      "less_other": "That is {{count}} points less than on {{date}}.",
+      "same": "That is the same as on {{date}}.",
+      "remaining": "Still to add: {{ways}} and {{tags}}.",
+      "ways_one": "{{count}} crossing way",
+      "ways_other": "{{count}} crossing ways",
+      "tags_one": "{{count}} footway=crossing tag",
+      "tags_other": "{{count}} footway=crossing tags"
+    }
   }
 }
