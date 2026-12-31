@@ -65,7 +65,10 @@ export const BASEMAPS = [
 
 export const BASEMAP_STORAGE_KEY = "bpn-basemap";
 const basemapStyleCache = {};
-let currentBasemap = "liberty";
+const DEFAULT_BASEMAP = "nb";
+const FALLBACK_BASEMAP = "liberty";
+const basemap = id => BASEMAPS.find(bm => bm.id === id);
+let currentBasemap = DEFAULT_BASEMAP;
 let allowedBasemaps = null;
 let basemapRequest = 0;
 
@@ -170,7 +173,7 @@ export function setBasemapWhitelist(ids) {
 }
 
 export async function setBasemap(id) {
-  const bm = BASEMAPS.find(b => b.id === id);
+  const bm = basemap(id);
   if (!bm || id === currentBasemap || !store.map || !store.map.getSource("pedestrian")) return;
   const request = ++basemapRequest;
   const btn = document.querySelector(`.basemap-option[data-id="${id}"]`);
@@ -217,7 +220,7 @@ export function setupBasemapControl() {
 export function savedBasemap() {
   let saved = null;
   try { saved = localStorage.getItem(BASEMAP_STORAGE_KEY); } catch {}
-  return BASEMAPS.find(b => b.id === saved) || BASEMAPS[0];
+  return basemap(saved) || basemap(DEFAULT_BASEMAP);
 }
 
 export async function loadInitialBasemap() {
@@ -226,8 +229,8 @@ export async function loadInitialBasemap() {
   try {
     style = await loadBasemapStyle(bm);
   } catch (err) {
-    console.warn("Fond de carte enregistré indisponible :", err);
-    bm = BASEMAPS[0];
+    console.warn("Fond de carte indisponible :", err);
+    bm = basemap(FALLBACK_BASEMAP);
     style = await loadBasemapStyle(bm);
   }
   currentBasemap = bm.id;

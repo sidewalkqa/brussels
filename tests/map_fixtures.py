@@ -1,6 +1,17 @@
 import json
 import struct
 
+LIBERTY_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
+DEFAULT_STYLE_URL = "https://pasloin.github.io/ZinnekeTiles/style.nb.json"
+OFFLINE_STYLE_URLS = {LIBERTY_STYLE_URL, DEFAULT_STYLE_URL}
+OFFLINE_STYLE = json.dumps(
+    {
+        "version": 8,
+        "sources": {},
+        "layers": [{"id": "background", "type": "background", "paint": {"background-color": "#f2efe9"}}],
+    }
+)
+
 CATCH_MAP_ERRORS = """
 (() => {
 window.__mapErrors = [];

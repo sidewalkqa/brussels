@@ -9,8 +9,8 @@ from browser_support import require_playwright, serve
 
 require_playwright()
 
-from map_fixtures import empty_pmtiles
-from test_real_libraries_browser import GRAPH, LIBERTY_STYLE_URL, OFFLINE_STYLE
+from map_fixtures import OFFLINE_STYLE, OFFLINE_STYLE_URLS, empty_pmtiles
+from test_real_libraries_browser import GRAPH
 
 EDITOR = "test-api/devtest.html"
 ACTIVE = "() => document.getElementById('nav-btn').classList.contains('active')"
@@ -70,8 +70,8 @@ def opened(browser, site):
         track(page.context, page, site)
 
         def offline(route):
-            if route.request.url.split("?")[0] == LIBERTY_STYLE_URL:
-                route.fulfill(body=json.dumps(OFFLINE_STYLE), content_type="application/json")
+            if route.request.url.split("?")[0] in OFFLINE_STYLE_URLS:
+                route.fulfill(body=OFFLINE_STYLE, content_type="application/json")
             else:
                 route.abort()
 
