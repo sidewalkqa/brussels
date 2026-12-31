@@ -9,14 +9,17 @@ flowchart TD
     C --> D[tippecanoe : tuiles de la carte]
     C --> E[stats.json et edit_candidates.json]
     H[history.yml : relevés mensuels] --> F[build_site.py : pages FR et EN]
+    E --> F
     D --> G[GitHub Pages]
     E --> G
     F --> G
 ```
 
-Chaque nuit, `history.yml` met à jour l'historique, puis `build.yml` recalcule les données et publie le site. L'historique garde aussi, pour chaque mois depuis janvier 2025, le nombre de défauts restants. Si tu changes la règle d'un contrôle, augmente `DEFECT_RULES_VERSION` dans `scripts/config.py` : ces mois seront recomptés, sinon la courbe ferait un saut qui ne vient pas des contributeurs.
+Chaque nuit, `history.yml` met à jour l'historique, puis `build.yml` recalcule les données et publie le site. Les changements limités aux pages passent par `site.yml`, qui reprend les données déjà en ligne.
 
-Un changement qui ne touche que les pages passe par `site.yml`, qui reprend les données déjà en ligne.
+L'historique contient le nombre de défauts restants pour chaque mois depuis janvier 2025. Toute modification d'une règle de contrôle doit s'accompagner d'une augmentation de `DEFECT_RULES_VERSION` dans `scripts/config.py`, afin que ces mois soient recomptés avec la nouvelle règle.
+
+La synthèse des pages Statistiques et Évolution est écrite dans le HTML au build par `prerender.mjs`. Rendu en local : `python3 build_site.py --stats stats.json --history history.json`.
 
 ## Où se trouve le code
 
