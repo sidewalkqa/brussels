@@ -138,7 +138,7 @@ def settled_box(page, selector):
 def test_a_click_held_over_a_countdown_tick_still_counts(session, fake):
     three_streets(fake)
     s = session(
-        settings={"minLookMs": "3000", "lookMsPerMeter": "1000", "lookMode": '"warn"', "lookQuickTolerance": "0"}
+        settings={"minLookMs": "60000", "lookMsPerMeter": "1000", "lookMode": '"warn"', "lookQuickTolerance": "0"}
     )
     wait_candidates(s.page, 3)
     s.page.keyboard.press("ArrowRight")
