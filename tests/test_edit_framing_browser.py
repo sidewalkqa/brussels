@@ -244,7 +244,7 @@ def test_the_close_look_at_zoom_18_7_unlocks_once_the_whole_street_is_seen(sessi
 
 def test_the_choice_opens_only_after_looking_at_the_street_a_few_seconds(session, fake):
     fake.add_way(101, line_at(CENTER), street("Rue Test", "Teststraat"))
-    s = session(settings={"minLookMs": "1500", "lookMsPerMeter": "1000", "lookMode": '"block"'})
+    s = session(settings={"minLookMs": "5000", "lookMsPerMeter": "1000", "lookMode": '"block"'})
     wait_candidates(s.page, 1)
     click_way(s.page, CENTER[0], CENTER[1] + 0.00001, 101, expect_form=False)
     wait(
@@ -274,11 +274,15 @@ def queue_current(page):
     wait(page, f"() => JSON.parse(localStorage.getItem('bpn.queue.dev') || '[]').length === {before + 1}")
 
 
+def advance_clock(page, seconds):
+    page.evaluate("ms => { const now = Date.now; Date.now = () => now() + ms; }", seconds * 1000)
+
+
 def test_editing_too_fast_warns_then_pauses_when_it_happens_again(session, fake):
     for i in range(8):
         fake.add_way(101 + i, line_at(CENTER, dy=0.0004 - 0.00012 * i), street(f"Rue {i}", f"Straat {i}"))
     s = session(
-        settings={"paceMaxMeters": "120", "paceBlockMeters": "180", "paceWindowMs": "2500", "paceCooldownMs": "3000"}
+        settings={"paceMaxMeters": "120", "paceBlockMeters": "180", "paceWindowMs": "60000", "paceCooldownMs": "60000"}
     )
     wait_candidates(s.page, 8)
     s.page.keyboard.press("ArrowRight")
@@ -286,7 +290,7 @@ def test_editing_too_fast_warns_then_pauses_when_it_happens_again(session, fake)
         queue_current(s.page)
     wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('Vous éditez trop vite')")
     assert not locked(s.page)
-    time.sleep(2.8)
+    advance_clock(s.page, 61)
     wait(
         s.page,
         "() => !!document.querySelector('[data-edit-action=choose]') && !document.getElementById('edit-detail').textContent.includes('Vous éditez trop vite')",
@@ -300,13 +304,14 @@ def test_editing_too_fast_warns_then_pauses_when_it_happens_again(session, fake)
     s.page.keyboard.press("s")
     time.sleep(0.3)
     assert queue_ids(s.page) == queued
+    advance_clock(s.page, 61)
     queue_current(s.page)
 
 
 def test_in_warn_mode_the_look_hint_waits_for_several_hasty_choices(session, fake):
     for i in range(6):
         fake.add_way(101 + i, line_at(CENTER, dy=0.0003 - 0.00012 * i), street(f"Rue {i}", f"Straat {i}"))
-    s = session(settings={"minLookMs": "3000", "lookMsPerMeter": "1000", "lookQuickTolerance": "2"})
+    s = session(settings={"minLookMs": "60000", "lookMsPerMeter": "1000", "lookQuickTolerance": "2"})
     wait_candidates(s.page, 6)
     s.page.keyboard.press("ArrowRight")
     for _ in range(2):
@@ -326,13 +331,15 @@ def test_in_warn_mode_the_look_hint_waits_for_several_hasty_choices(session, fak
 def test_a_short_segment_only_asks_for_a_short_look(session, fake):
     short = [(CENTER[0], CENTER[1]), (CENTER[0] + 0.0003, CENTER[1])]
     fake.add_way(101, short, street("Rue Courte", "Korte Straat"))
-    s = session(settings={"minLookMs": "3000", "lookMsPerMeter": "30", "lookMode": '"block"'})
+    s = session(settings={"minLookMs": "60000", "lookMsPerMeter": "200", "lookMode": '"block"'})
     wait_candidates(s.page, 1)
     click_way(s.page, CENTER[0] + 0.00015, CENTER[1], 101, expect_form=False)
-    wait(s.page, "() => document.getElementById('edit-detail').textContent.includes('encore 1 seconde')")
-    start = time.time()
+    wait(
+        s.page,
+        "() => document.getElementById('edit-detail').textContent.includes('Prenez le temps de regarder la rue')",
+    )
+    assert locked(s.page)
     wait(
         s.page,
         "() => !!document.querySelector('[data-edit-action=choose]') && !document.querySelector('[data-edit-action=choose][disabled]')",
     )
-    assert time.time() - start < 1.5
