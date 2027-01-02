@@ -1,0 +1,15 @@
+{
+  "uuid": "9e9f0dfe-fd91-4dbe-815e-4388cbe7a8f2",
+  "timestamp": "2027-01-01T07:25:04Z",
+  "size_bytes": 47699388,
+  "elapsed": 167.71183111,
+  "bbox": [
+    50.749369,
+    4.202947,
+    50.94491,
+    4.512645
+  ],
+  "boundary_relation": 54094,
+  "boundary_poly_url": "https://raw.githubusercontent.com/PasLoin/Osm-python-analyse_Belgium/main/pbf_analyse/54094.poly",
+  "buffer_meters": 100
+}build_timestamp=2027-01-02T07:58:19Z

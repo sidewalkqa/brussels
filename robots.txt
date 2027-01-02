@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sidewalkqa.github.io/brussels/sitemap.xml
